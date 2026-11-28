@@ -6,7 +6,8 @@ y editable por el cliente con [Pages CMS](https://pagescms.org).
 
 **Estado actual:** `/cartas` (la del QR) ya tiene el diseño definitivo: redes arriba y una tarjeta
 por local con chip de ubicación (Google Maps), menú, Zapan o reserva por teléfono.
-`/` sigue con un hero "en construcción": logo, "Familia El Abasto" y un aviso editable.
+`/` es la principal: portada, nuestra historia, nuestra cocina, los tres locales y pie de contacto,
+todo editable desde "Página principal" en el panel (cada sección se puede apagar).
 
 > **Fotos y logos provisorios:** los de `public/fotos/` se recortaron del PDF del diseño
 > (`El Abasto web nueva.pdf`). Reemplazarlos por los originales de la carpeta `fotos/`
@@ -59,7 +60,7 @@ npx wrangler deploy --dry-run   # chequea la config sin publicar
 | Qué | Dónde |
 | --- | --- |
 | Textos, locales, teléfonos, links y redes | `src/contenido/sitio.json` |
-| Textos de la página en construcción | `src/contenido/en-construccion.json` |
+| Textos y fotos de la página principal (`/`) | `src/contenido/inicio.json` (secciones en `src/componentes/inicio/`) |
 | Textos de `/cartas` (títulos y botón de historia) | `src/contenido/cartas.json` |
 | Carta de cada local con `cartaSlug` (hoy `/las-barricas-del-abasto`) | se trae de smaalacarta al publicar; página en `src/componentes/CartaLocal.astro`, generada desde `src/pages/[slug].astro` |
 | Carta de ejemplo para `npm run dev` sin conexión | `src/contenido/carta-barricas.ejemplo.json` |

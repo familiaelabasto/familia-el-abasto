@@ -1,0 +1,74 @@
+---
+// Nuestra historia: texto a la izquierda y hasta tres fotos (una grande y dos chicas) a la derecha.
+import Foto from './Foto.astro';
+import { inicio, mostrar, ANCLAS_DE_INICIO } from '../../lib/contenido';
+import { linkExistente } from '../../lib/publicaciones';
+
+const { historia } = inicio;
+const etiqueta = mostrar(historia.etiqueta);
+const parrafos = (historia.parrafos ?? []).map(mostrar).filter(Boolean);
+const fotos = (historia.fotos ?? [])
+  .map((f) => ({ src: mostrar(f.foto), alt: mostrar(f.fotoAlt) }))
+  .filter((f) => f.src)
+  .slice(0, 3);
+const textoBoton = mostrar(historia.boton?.texto);
+const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)) : '';
+---
+<section class="historia seccion seccion--papel" id={ANCLAS_DE_INICIO.historia.slice(1)} aria-labelledby="historia-titulo">
+  <div class="seccion__interior historia__grilla">
+    <div class="historia__texto">
+      {etiqueta && <p class="etiqueta">{etiqueta}</p>}
+      <h2 id="historia-titulo" class="titulo-seccion">{mostrar(historia.titulo)}</h2>
+      {parrafos.map((p) => <p>{p}</p>)}
+      {linkBoton && <a class="boton boton--vino historia__boton" href={linkBoton}>{textoBoton}</a>}
+    </div>
+    {fotos.length > 0 && (
+      <div class={`historia__fotos historia__fotos--${fotos.length}`}>
+        {fotos.map((f, i) => (
+          <Foto
+            src={f.src}
+            alt={f.alt}
+            sizes={i === 0 || fotos.length === 1 ? '(min-width: 60rem) 36rem, 100vw' : '(min-width: 60rem) 18rem, 50vw'}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .historia__grilla {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .historia__texto p:not(.etiqueta) {
+    margin: 1rem 0 0;
+    max-width: 38rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--texto-suave);
+  }
+  .historia__boton { margin-top: 1.75rem; }
+  .historia__fotos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .historia__fotos :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    aspect-ratio: 3 / 2;
+  }
+  /* La primera foto ocupa todo el ancho; las otras dos van chicas, lado a lado. */
+  .historia__fotos :global(img:first-child) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  @media (min-width: 60rem) {
+    .historia__grilla {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
+  }
+</style>

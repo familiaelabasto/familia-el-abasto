@@ -44,3 +44,21 @@ export function formatearFecha(fecha: Date): string {
 export function fechaISO(fecha: Date): string {
   return fecha.toISOString().slice(0, 10);
 }
+
+/**
+ * Devuelve el link listo para usar, o '' si es una ruta del sitio que no existe (evita mandar a un 404).
+ * Los links externos (https://...), las anclas (#contacto) y tel:/mailto: pasan tal cual.
+ */
+export async function linkExistente(link: string): Promise<string> {
+  const limpio = link.trim().replace(/(.)\/$/, '$1');
+  if (!limpio.startsWith('/')) return limpio;
+  const [paginas, notas] = await Promise.all([obtenerPaginas(), obtenerNotas()]);
+  const rutas = new Set([
+    '/',
+    '/cartas',
+    ...sitio.locales.flatMap((l) => rutaDeCarta(l.cartaSlug) ?? []),
+    ...paginas.map((p) => `/${p.id}`),
+    ...(notas.length ? ['/blog', ...notas.map((n) => `/blog/${n.id}`)] : []),
+  ]);
+  return rutas.has(limpio.split('#')[0]) ? limpio : '';
+}

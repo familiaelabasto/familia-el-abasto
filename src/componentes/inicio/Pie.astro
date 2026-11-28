@@ -1,0 +1,106 @@
+---
+// Pie de contacto: teléfonos para reservar, redes y pedidos en Zapan, todo desde sitio.json.
+import { sitio, inicio, mostrar, linkTelefono, ANCLAS_DE_INICIO } from '../../lib/contenido';
+
+const { pie } = inicio;
+const corto = (l: (typeof sitio.locales)[number]) => mostrar(l.nombreCorto) || l.nombre;
+
+const telefonos = sitio.locales
+  .map((l) => ({ nombre: corto(l), completo: l.nombre, telefono: mostrar(l.telefono), tel: linkTelefono(l.telefono) }))
+  .filter((t) => t.tel);
+
+const redes = sitio.locales.flatMap((l) =>
+  [
+    { texto: `Instagram ${corto(l)}`, url: mostrar(l.instagram), titulo: `Instagram de ${l.nombre}` },
+    { texto: `Facebook ${corto(l)}`, url: mostrar(l.facebook), titulo: `Facebook de ${l.nombre}` },
+  ].filter((r) => r.url),
+);
+
+const conZapan = sitio.locales.filter((l) => mostrar(l.zapan));
+const pedidos = conZapan.map((l) => ({
+  texto: conZapan.length === 1 ? 'Pedí en Zapan' : `Pedí a ${corto(l)} en Zapan`,
+  url: mostrar(l.zapan),
+  titulo: `Pedí a ${l.nombre} en Zapan`,
+}));
+
+const titulo = mostrar(pie.titulo);
+const tituloRedes = mostrar(pie.tituloRedes) || 'Redes';
+const tituloPedidos = mostrar(pie.tituloPedidos) || 'Pedidos';
+---
+<footer class="pie seccion seccion--pizarron" id={ANCLAS_DE_INICIO.pie.slice(1)} aria-label="Contacto">
+  <div class="seccion__interior pie__grilla">
+    {telefonos.length > 0 && (
+      <div class="pie__reservas">
+        {titulo && <h2 class="pie__titulo">{titulo}</h2>}
+        <ul role="list">
+          {telefonos.map((t) => (
+            <li>{t.nombre}: <a href={t.tel} aria-label={`Llamar a ${t.completo}: ${t.telefono}`}>{t.telefono}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {redes.length > 0 && (
+      <div>
+        <h2 class="pie__etiqueta">{tituloRedes}</h2>
+        <ul role="list">
+          {redes.map((r) => (
+            <li><a href={r.url} rel="noopener me" aria-label={r.titulo}>{r.texto}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {pedidos.length > 0 && (
+      <div>
+        <h2 class="pie__etiqueta">{tituloPedidos}</h2>
+        <ul role="list">
+          {pedidos.map((p) => (
+            <li><a class="pie__zapan" href={p.url} rel="noopener" aria-label={p.titulo}>{p.texto}</a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</footer>
+
+<style>
+  .pie { padding-block: 3.5rem; }
+  .pie__grilla {
+    display: grid;
+    gap: 2.25rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li { color: rgb(244 238 227 / 0.8); }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: 4px;
+  }
+  .pie__reservas li { min-height: 2.25rem; }
+  .pie__reservas a { min-height: 2.25rem; text-decoration: none; }
+  .pie__reservas a:hover { text-decoration: underline; }
+  .pie__titulo {
+    margin: 0 0 0.75rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    color: var(--papel);
+  }
+  .pie__etiqueta {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(244 238 227 / 0.6);
+  }
+  .pie__zapan { color: var(--dorado); font-weight: 600; }
+  @media (min-width: 48rem) {
+    .pie__grilla { grid-template-columns: 1.3fr 1fr 1fr; gap: 3rem; }
+  }
+</style>

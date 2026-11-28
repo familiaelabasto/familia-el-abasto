@@ -1,7 +1,7 @@
 // Única puerta de entrada al contenido editable (src/contenido/*.json).
 // Los componentes nunca leen los JSON directamente: siempre pasan por acá.
 import sitioJson from '../contenido/sitio.json';
-import enConstruccionJson from '../contenido/en-construccion.json';
+import inicioJson from '../contenido/inicio.json';
 import cartasJson from '../contenido/cartas.json';
 import { rutaDeCarta } from './carta';
 
@@ -59,10 +59,53 @@ export interface Sitio {
   locales: Local[];
 }
 
-export interface EnConstruccion {
-  aviso: string;
-  botonCartas: string;
-  linkCartas: string;
+export interface Boton {
+  texto: string;
+  link: string;
+}
+
+export interface Foto {
+  foto: string;
+  fotoAlt: string;
+}
+
+/** Contenido de la página principal (/). Cada sección se puede apagar con `mostrar: false`. */
+export interface Inicio {
+  seo: { titulo: string; descripcion: string; imagen: string; imagenAlt: string };
+  /** Links del encabezado: { texto: "Historia", ancla: "#historia" }. */
+  menu: { texto: string; ancla: string }[];
+  portada: {
+    mostrar: boolean;
+    /** Frase manuscrita arriba del título. */
+    frase: string;
+    /** El H1 de la página. */
+    titulo: string;
+    foto: string;
+    fotoAlt: string;
+    botonPrincipal: Boton;
+    botonSecundario: Boton;
+  };
+  historia: {
+    mostrar: boolean;
+    etiqueta: string;
+    titulo: string;
+    /** Un párrafo entre corchetes no se muestra. */
+    parrafos: string[];
+    /** De 1 a 3 fotos: la primera grande, las otras dos chicas. */
+    fotos: Foto[];
+    /** Opcional. Si lleva a una página del sitio que no existe, no se muestra. */
+    boton?: Boton;
+  };
+  cocina: {
+    mostrar: boolean;
+    frase: string;
+    titulo: string;
+    platos: ({ titulo: string; texto: string } & Foto)[];
+  };
+  /** Las tarjetas salen de los locales (sitio.json). */
+  locales: { mostrar: boolean; titulo: string; bajada?: string };
+  /** Teléfonos, redes y Zapan salen de los locales (sitio.json). */
+  pie: { mostrar: boolean; titulo: string; tituloRedes: string; tituloPedidos: string };
 }
 
 /** Textos de /cartas, la entrada del QR. */
@@ -78,7 +121,7 @@ export interface Cartas {
 }
 
 export const sitio: Sitio = sitioJson;
-export const enConstruccion: EnConstruccion = enConstruccionJson;
+export const inicio: Inicio = inicioJson;
 export const cartas: Cartas = cartasJson;
 
 /** Un dato entre corchetes es un dato que todavía falta confirmar. */
@@ -119,4 +162,44 @@ export function linkDeMenu(local: Local): string | null {
   const interna = rutaDeCarta(local.cartaSlug);
   if (interna) return interna;
   return esPendiente(local.menu) ? null : local.menu.trim();
+}
+
+/** El valor sin espacios de más, o '' si falta o está pendiente (entre corchetes). */
+export function mostrar(valor: string | undefined | null): string {
+  return esPendiente(valor ?? undefined) ? '' : (valor ?? '').trim();
+}
+
+/** Ancla de cada sección de la principal, para el menú y los botones que apuntan a ella. */
+export const ANCLAS_DE_INICIO = {
+  historia: '#historia',
+  cocina: '#cocina',
+  locales: '#restaurantes',
+  pie: '#contacto',
+} as const;
+
+/**
+ * Qué secciones de la principal se muestran: las que tienen `mostrar` encendido
+ * y los datos mínimos (título, al menos un párrafo, un plato, un local, un dato de contacto).
+ */
+export function seccionesVisiblesDeInicio() {
+  const { portada, historia, cocina, locales, pie } = inicio;
+  const contacto = sitio.locales.some(
+    (l) => linkTelefono(l.telefono) || mostrar(l.instagram) || mostrar(l.facebook) || mostrar(l.zapan),
+  );
+  return {
+    portada: portada.mostrar !== false && !!mostrar(portada.titulo),
+    historia: historia.mostrar !== false && !!mostrar(historia.titulo) && (historia.parrafos ?? []).some((p) => mostrar(p)),
+    cocina: cocina.mostrar !== false && !!mostrar(cocina.titulo) && (cocina.platos ?? []).some((p) => mostrar(p.titulo)),
+    locales: locales.mostrar !== false && !!mostrar(locales.titulo) && sitio.locales.length > 0,
+    pie: pie.mostrar !== false && contacto,
+  };
+}
+
+/** Un link de la principal que apunta a una sección apagada ("#contacto" sin pie) no se muestra. */
+export function anclaVisible(link: string): boolean {
+  const visibles = seccionesVisiblesDeInicio();
+  const seccion = (Object.keys(ANCLAS_DE_INICIO) as (keyof typeof ANCLAS_DE_INICIO)[]).find(
+    (k) => ANCLAS_DE_INICIO[k] === link.trim(),
+  );
+  return !seccion || visibles[seccion];
 }

@@ -273,21 +273,233 @@ content:
         type: string
         description: La página principal del sitio, ej. /. Si queda vacío, el botón no se muestra.
 
-  - name: en-construccion
-    label: Página "en construcción" (/)
+  - name: inicio
+    label: Página principal (/)
     type: file
-    path: src/contenido/en-construccion.json
+    path: src/contenido/inicio.json
     format: json
     fields:
-      - name: aviso
-        label: Aviso debajo del nombre
-        type: string
-        description: Si queda vacío no se muestra.
-      - name: botonCartas
-        label: Texto del botón a las cartas
-        type: string
-        description: Ej. "Ver las cartas". Si queda vacío, se usa "Ver las cartas" (el botón siempre está, para no dejar a nadie sin salida).
-      - name: linkCartas
-        label: Link del botón a las cartas
-        type: string
-        description: Conviene dejarlo en /cartas, que es la página del QR. Si queda vacío, lleva a /cartas.
+      - name: seo
+        label: Google y redes
+        type: object
+        description: Cómo aparece la página principal en Google y al compartirla por WhatsApp o redes.
+        fields:
+          - name: titulo
+            label: Título para Google
+            type: string
+            description: 'Qué + dónde, ej. "Dónde comer en San Martín de los Andes | Familia El Abasto". Hasta unos 65 caracteres.'
+            options:
+              maxlength: 70
+          - name: descripcion
+            label: Descripción para Google
+            type: text
+            description: Una o dos oraciones con la ciudad y qué se come. Es lo que aparece debajo del título en Google.
+            options:
+              maxlength: 160
+          - name: imagen
+            label: Foto para compartir
+            type: image
+            description: La que se ve al mandar el link por WhatsApp o redes.
+          - name: imagenAlt
+            label: Descripción de la foto
+            type: string
+            description: Qué se ve en la foto, para quien no la puede ver y para Google.
+      - name: menu
+        label: Menú de arriba
+        type: object
+        description: Los links del encabezado. Si la sección a la que llevan está apagada, el link no se muestra.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{texto}"
+        fields:
+          - name: texto
+            label: Texto del link
+            type: string
+            required: true
+          - name: ancla
+            label: Sección a la que lleva
+            type: select
+            required: true
+            options:
+              values:
+                - { value: "#historia", label: Nuestra historia }
+                - { value: "#cocina", label: Nuestra cocina }
+                - { value: "#restaurantes", label: Restaurantes }
+                - { value: "#contacto", label: Contacto }
+      - name: portada
+        label: Portada (lo primero que se ve)
+        type: object
+        fields:
+          - name: mostrar
+            label: Mostrar la portada
+            type: boolean
+            default: true
+          - name: frase
+            label: Frase a mano (dorada)
+            type: string
+            description: Va arriba del título. Ej. "San Martín de los Andes, desde 2021". Si queda vacía no se muestra.
+          - name: titulo
+            label: Título grande
+            type: string
+            description: El título principal de la página, el que más pesa para Google. Si queda vacío, la portada no se muestra.
+          - name: foto
+            label: Foto de fondo
+            type: image
+            description: Conviene una foto horizontal y oscura (el texto va encima, en claro).
+          - name: fotoAlt
+            label: Descripción de la foto
+            type: string
+            description: Qué se ve en la foto. Ej. "Salón de El Abasto con la barra y el pizarrón".
+          - name: botonPrincipal
+            label: Botón principal (bordó)
+            type: object
+            fields:
+              - name: texto
+                label: Texto del botón
+                type: string
+                description: Ej. "Ver los menús". Si queda vacío no se muestra.
+              - name: link
+                label: Link del botón
+                type: string
+                description: Una página del sitio (ej. /cartas), una sección (ej. #contacto) o una dirección completa con https://.
+          - name: botonSecundario
+            label: Botón secundario (con borde)
+            type: object
+            fields:
+              - name: texto
+                label: Texto del botón
+                type: string
+                description: Ej. "Reservar mesa". Si queda vacío no se muestra.
+              - name: link
+                label: Link del botón
+                type: string
+                description: Ej. #contacto (lleva a los teléfonos del pie).
+      - name: historia
+        label: Nuestra historia
+        type: object
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: etiqueta
+            label: Texto chico arriba del título
+            type: string
+            description: Ej. "Nuestra historia". Si queda vacío no se muestra.
+          - name: titulo
+            label: Título
+            type: string
+            description: Si queda vacío, la sección no se muestra.
+          - name: parrafos
+            label: Párrafos
+            type: text
+            description: Un párrafo por casilla. Los que estén entre corchetes [así] no se muestran.
+            list: true
+          - name: fotos
+            label: Fotos (de 1 a 3)
+            type: object
+            description: La primera va grande; la segunda y la tercera, chicas debajo.
+            list:
+              max: 3
+              collapsible:
+                collapsed: true
+                summary: "{fotoAlt}"
+            fields:
+              - name: foto
+                label: Foto
+                type: image
+              - name: fotoAlt
+                label: Descripción de la foto
+                type: string
+                description: Qué se ve en la foto. Ej. "Salón lleno de gente cenando".
+          - name: boton
+            label: Botón (opcional)
+            type: object
+            fields:
+              - name: texto
+                label: Texto del botón
+                type: string
+                description: Ej. "Conocé más". Si queda vacío no se muestra.
+              - name: link
+                label: Link del botón
+                type: string
+                description: Ej. /nuestra-historia. Si la página no existe, el botón no se muestra.
+      - name: cocina
+        label: Nuestra cocina
+        type: object
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: frase
+            label: Frase a mano (dorada)
+            type: string
+            description: Va arriba del título. Ej. "del pizarrón".
+          - name: titulo
+            label: Título
+            type: string
+            description: Si queda vacío, la sección no se muestra.
+          - name: platos
+            label: Platos
+            type: object
+            description: Cada uno con foto, nombre y un texto corto. Se ven de a tres en la compu y uno abajo del otro en el celu.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{titulo}"
+            fields:
+              - name: titulo
+                label: Nombre
+                type: string
+                required: true
+                description: Ej. "Pastas caseras".
+              - name: texto
+                label: Texto
+                type: text
+                description: Dos o tres líneas.
+              - name: foto
+                label: Foto
+                type: image
+              - name: fotoAlt
+                label: Descripción de la foto
+                type: string
+                description: Qué se ve en la foto. Ej. "Plato de ñoquis caseros con salsa de tomate".
+      - name: locales
+        label: Restaurantes
+        type: object
+        description: Las tarjetas (dirección, teléfono, horario y menú) salen de "Datos del grupo y los locales".
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: titulo
+            label: Título
+            type: string
+            description: Ej. "Tres casas, una misma cocina". Si queda vacío, la sección no se muestra.
+          - name: bajada
+            label: Texto debajo del título (opcional)
+            type: string
+      - name: pie
+        label: Pie de contacto
+        type: object
+        description: Los teléfonos, las redes y los links de Zapan salen de "Datos del grupo y los locales".
+        fields:
+          - name: mostrar
+            label: Mostrar el pie
+            type: boolean
+            default: true
+          - name: titulo
+            label: Título de los teléfonos
+            type: string
+            description: Ej. "Reservá tu mesa".
+          - name: tituloRedes
+            label: Título de las redes
+            type: string
+            description: Ej. "Redes".
+          - name: tituloPedidos
+            label: Título de los pedidos
+            type: string
+            description: Ej. "Pedidos".
