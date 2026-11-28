@@ -4,13 +4,14 @@
 //   X-Goog-Api-Key: GOOGLE_PLACES_API_KEY
 //   X-Goog-FieldMask: rating,userRatingCount,reviews,googleMapsUri
 //
+// Solo se consulta en el build de producción (ver traerExternos en entorno.ts).
 // Si falta la clave, Google no responde o no hay reseñas que sirvan, se usan las manuales del panel.
 // Nunca corta el build: solo avisa en la consola.
 //
 // No se publican como AggregateRating/Review en el JSON-LD: Google no muestra estrellas
 // de reseñas propias del negocio y puede tomarlo como marcado engañoso.
 import { sitio, inicio, mostrar, type Local } from './contenido';
-import { variable, pedirJson, motivo } from './entorno';
+import { variable, pedirJson, motivo, traerExternos } from './entorno';
 
 export interface Resena {
   autor: string;
@@ -113,6 +114,10 @@ async function traerResenas(): Promise<Resenas> {
   const minimo = numero(inicio.resenas.estrellasMinimas, 4);
   const cantidad = Math.max(1, Math.round(numero(inicio.resenas.cantidad, 6)));
   if (inicio.resenas.mostrar === false) return { deGoogle: false, resenas: [], resumenes: [] };
+  if (!traerExternos()) {
+    console.info('[reseñas] Vista previa/local: se usan las manuales (Google solo se consulta al publicar main).');
+    return manuales(minimo, cantidad);
+  }
 
   const clave = variable('GOOGLE_PLACES_API_KEY');
   const conCodigo = sitio.locales.filter((l) => mostrar(l.googlePlaceId));
