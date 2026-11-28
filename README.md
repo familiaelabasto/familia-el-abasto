@@ -105,6 +105,25 @@ Si alguien lo intenta, el build falla con un mensaje claro y la web publicada si
   y no hay URLs canónicas. Después de publicarlo, dar de alta el sitio en
   [Google Search Console](https://search.google.com/search-console) y enviar `https://elabastorestaurant.com.ar/sitemap.xml`.
 
+## Reseñas de Google e Instagram en la principal
+
+Se traen **solas al armar la web**: en cada publicación y todos los días a las 06:00 con "Republicar la web".
+Nunca cortan el build: si algo falla, avisan en la consola (`[reseñas]`, `[instagram]`) y se usa el respaldo.
+
+| Qué | Variable de compilación | De dónde sale | Si falta o falla |
+| --- | --- | --- | --- |
+| Reseñas de Google (`src/lib/resenas.ts`) | `GOOGLE_PLACES_API_KEY` (secreto) | Places API (New), una consulta por local con "Código de Google del local" (`googlePlaceId`) cargado | Se muestran las "Reseñas manuales" del panel; si no hay, la sección no aparece |
+| Últimos posteos (`src/lib/instagram.ts`) | `BEHOLD_FEED_URL` | Feed JSON de [Behold](https://behold.so) conectado al Instagram | Se muestran las "Fotos manuales" del panel; si no hay, la sección no aparece |
+
+- En Cloudflare: Worker `familia-el-abasto` → Settings → Build → Variables. En local: las mismas en `.env`
+  (ignorado por git). Las claves solo se usan al compilar: no llegan al navegador ni a `dist/`.
+- Cada pedido espera como máximo 8 segundos.
+- Por condiciones de Google, se muestra "Reseñas de Google" y el nombre de cada autor tal como viene.
+- Las reseñas **no** van al JSON-LD (`AggregateRating`/`Review`): Google no muestra estrellas de reseñas
+  propias del negocio y puede tomarlo como marcado engañoso.
+- Las preguntas frecuentes se editan en el panel y salen en el JSON-LD `FAQPage` y en `llms-full.txt`.
+  Las que están entre corchetes no se publican.
+
 ## Publicación (Cloudflare, Worker con assets estáticos)
 
 El sitio se publica como un **Worker de Cloudflare que solo sirve archivos estáticos**: Cloudflare
