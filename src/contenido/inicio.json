@@ -6,10 +6,22 @@
     "imagenAlt": "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos"
   },
   "menu": [
-    { "texto": "Historia", "ancla": "#historia" },
-    { "texto": "Nuestra cocina", "ancla": "#cocina" },
-    { "texto": "Restaurantes", "ancla": "#restaurantes" },
-    { "texto": "Contacto", "ancla": "#contacto" }
+    {
+      "texto": "Historia",
+      "ancla": "#historia"
+    },
+    {
+      "texto": "Nuestra cocina",
+      "ancla": "#cocina"
+    },
+    {
+      "texto": "Restaurantes",
+      "ancla": "#restaurantes"
+    },
+    {
+      "texto": "Contacto",
+      "ancla": "#contacto"
+    }
   ],
   "portada": {
     "mostrar": true,
@@ -17,8 +29,14 @@
     "titulo": "Cocina patagónica, hecha en casa todos los días",
     "foto": "/fotos/el-abasto-salon.webp",
     "fotoAlt": "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos",
-    "botonPrincipal": { "texto": "Ver los menús", "link": "/cartas" },
-    "botonSecundario": { "texto": "Reservar mesa", "link": "#contacto" }
+    "botonPrincipal": {
+      "texto": "Ver los menús",
+      "link": "/cartas"
+    },
+    "botonSecundario": {
+      "texto": "Reservar mesa",
+      "link": "#contacto"
+    }
   },
   "historia": {
     "mostrar": true,
@@ -29,11 +47,23 @@
       "[Espacio para que cuenten más: cómo empezó, quién está en la cocina, por qué el nombre. Este texto lo pueden cambiar ustedes.]"
     ],
     "fotos": [
-      { "foto": "/fotos/el-abasto-salon.webp", "fotoAlt": "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos" },
-      { "foto": "/fotos/las-barricas-cava.webp", "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino" },
-      { "foto": "/fotos/luisa-plato.webp", "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso" }
+      {
+        "foto": "/fotos/el-abasto-salon.webp",
+        "fotoAlt": "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos"
+      },
+      {
+        "foto": "/fotos/las-barricas-cava.webp",
+        "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
+      },
+      {
+        "foto": "/fotos/luisa-plato.webp",
+        "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
+      }
     ],
-    "boton": { "texto": "Conocé más", "link": "/nuestra-historia" }
+    "boton": {
+      "texto": "Conocé más",
+      "link": "/nuestra-historia"
+    }
   },
   "cocina": {
     "mostrar": true,
@@ -64,6 +94,46 @@
     "mostrar": true,
     "titulo": "Tres casas, una misma cocina",
     "bajada": ""
+  },
+  "resenas": {
+    "mostrar": true,
+    "titulo": "Lo que dicen de nosotros",
+    "estrellasMinimas": 4,
+    "cantidad": 6,
+    "manuales": []
+  },
+  "instagram": {
+    "mostrar": true,
+    "titulo": "Seguinos en Instagram",
+    "cuenta": "https://www.instagram.com/elabasto.restaurant/",
+    "cantidad": 6,
+    "manuales": []
+  },
+  "preguntas": {
+    "mostrar": true,
+    "titulo": "Preguntas frecuentes",
+    "lista": [
+      {
+        "pregunta": "¿Dónde comer en San Martín de los Andes?",
+        "respuesta": "En el centro tenés nuestras tres casas: El Abasto, en Av. San Martín 1234, a metros de la Plaza Sarmiento; Luisa del Abasto, en Av. San Martín 545, y Las Barricas del Abasto, en Rivadavia 759. En las tres hay cocina patagónica hecha en casa: pastas caseras, ciervo, cordero y trucha."
+      },
+      {
+        "pregunta": "¿Hay que reservar?",
+        "respuesta": "[Contar si hace falta reservar y en qué épocas conviene hacerlo. Se reserva por teléfono: El Abasto (02972) 42-1454, Luisa del Abasto (02972) 41-2223 y Las Barricas del Abasto (02972) 42-3122.]"
+      },
+      {
+        "pregunta": "¿Qué horarios tienen?",
+        "respuesta": "Abrimos todos los días. El Abasto, de 11 a 00 h; Luisa del Abasto, de 11 a 2 h, y Las Barricas del Abasto, de 12 a 00 h."
+      },
+      {
+        "pregunta": "¿Se puede pedir para llevar?",
+        "respuesta": "Sí: a El Abasto y a Luisa del Abasto les podés pedir por Zapan."
+      },
+      {
+        "pregunta": "¿Dónde están?",
+        "respuesta": "Los tres locales están en el centro de San Martín de los Andes, Neuquén: El Abasto en Av. San Martín 1234, Luisa del Abasto en Av. San Martín 545 y Las Barricas del Abasto en Rivadavia 759."
+      }
+    ]
   },
   "pie": {
     "mostrar": true,

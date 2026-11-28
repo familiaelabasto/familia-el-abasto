@@ -207,6 +207,10 @@ content:
             label: Link de Google Maps (opcional)
             type: string
             description: En Google Maps, "Compartir" → "Copiar vínculo". Si queda vacío, el chip busca el local por nombre y dirección.
+          - name: googlePlaceId
+            label: Código de Google del local
+            type: string
+            description: 'Sirve para traer solas las reseñas de Google a la página principal. Se saca del "Place ID Finder" de Google (buscar "Place ID Finder" en Google, escribir el nombre del local y copiar el código que empieza con "ChIJ"). Si queda vacío, de este local no se traen reseñas.'
           - name: telefono
             label: Teléfono
             type: string
@@ -482,6 +486,141 @@ content:
           - name: bajada
             label: Texto debajo del título (opcional)
             type: string
+      - name: resenas
+        label: Reseñas de Google
+        type: object
+        description: Las reseñas se traen solas de Google al publicar la web (todos los días a las 6). Las manuales se muestran solo si Google no trae ninguna.
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: titulo
+            label: Título
+            type: string
+            description: Ej. "Lo que dicen de nosotros".
+          - name: estrellasMinimas
+            label: Estrellas mínimas
+            type: number
+            default: 4
+            description: Solo se muestran las reseñas con esta cantidad de estrellas o más.
+            options:
+              min: 1
+              max: 5
+          - name: cantidad
+            label: Cuántas reseñas mostrar
+            type: number
+            default: 6
+            options:
+              min: 1
+              max: 12
+          - name: manuales
+            label: Reseñas manuales (respaldo)
+            type: object
+            description: Se usan solo si no se pudieron traer las de Google. Copiarlas tal cual, con el nombre de quien la escribió.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{autor}"
+            fields:
+              - name: autor
+                label: Quién la escribió
+                type: string
+                required: true
+              - name: local
+                label: Local
+                type: string
+                description: Ej. "El Abasto".
+              - name: estrellas
+                label: Estrellas
+                type: number
+                default: 5
+                options:
+                  min: 1
+                  max: 5
+              - name: texto
+                label: Reseña
+                type: text
+                required: true
+              - name: link
+                label: Link a la reseña en Google (opcional)
+                type: string
+                description: Dirección completa, empezando con https://
+      - name: instagram
+        label: Instagram
+        type: object
+        description: Los últimos posteos se traen solos al publicar la web. Las fotos manuales se muestran solo si no se pudieron traer.
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: titulo
+            label: Título
+            type: string
+            description: Ej. "Seguinos en Instagram".
+          - name: cuenta
+            label: Link al perfil de Instagram
+            type: string
+            description: Para el botón "Ver más en Instagram". Dirección completa, empezando con https://
+          - name: cantidad
+            label: Cuántos posteos mostrar
+            type: number
+            default: 6
+            description: Se ven de a tres en la compu y de a dos en el celu, así que conviene un número par (6 queda justo).
+            options:
+              min: 1
+              max: 12
+          - name: manuales
+            label: Fotos manuales (respaldo)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fotoAlt}"
+            fields:
+              - name: foto
+                label: Foto
+                type: image
+                description: Conviene cuadrada.
+              - name: fotoAlt
+                label: Descripción de la foto
+                type: string
+                description: Qué se ve en la foto. Ej. "Tabla de quesos y fiambres con una copa de vino".
+              - name: link
+                label: Link al posteo
+                type: string
+                description: En Instagram, "..." → "Copiar enlace". Dirección completa, empezando con https://
+      - name: preguntas
+        label: Preguntas frecuentes
+        type: object
+        description: Las leen Google y los asistentes de IA cuando alguien pregunta dónde comer. Respuestas cortas y con datos concretos.
+        fields:
+          - name: mostrar
+            label: Mostrar la sección
+            type: boolean
+            default: true
+          - name: titulo
+            label: Título
+            type: string
+            description: Ej. "Preguntas frecuentes".
+          - name: lista
+            label: Preguntas
+            type: object
+            description: Si la pregunta o la respuesta queda entre corchetes [así], no se publica.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{pregunta}"
+            fields:
+              - name: pregunta
+                label: Pregunta
+                type: string
+                required: true
+              - name: respuesta
+                label: Respuesta
+                type: text
+                required: true
       - name: pie
         label: Pie de contacto
         type: object

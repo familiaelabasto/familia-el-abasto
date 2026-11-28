@@ -22,6 +22,11 @@ export interface Local {
   codigoPostal: string;
   /** Link de Google Maps. Si queda vacío se arma solo con el nombre y la dirección. */
   mapa: string;
+  /**
+   * Código de Google del local (Place ID, "ChIJ..."). Con él se traen las reseñas de Google al publicar.
+   * Vacío = sin reseñas automáticas de ese local.
+   */
+  googlePlaceId: string;
   telefono: string;
   /** Horario como se lee en la web ("Todos los días de 12 a 00 h"). */
   horario: string;
@@ -69,6 +74,16 @@ export interface Foto {
   fotoAlt: string;
 }
 
+export interface ResenaManual {
+  autor: string;
+  /** Nombre del local ("El Abasto"). */
+  local: string;
+  estrellas: number;
+  texto: string;
+  /** Link a la reseña en Google (opcional). */
+  link: string;
+}
+
 /** Contenido de la página principal (/). Cada sección se puede apagar con `mostrar: false`. */
 export interface Inicio {
   seo: { titulo: string; descripcion: string; imagen: string; imagenAlt: string };
@@ -104,6 +119,29 @@ export interface Inicio {
   };
   /** Las tarjetas salen de los locales (sitio.json). */
   locales: { mostrar: boolean; titulo: string; bajada?: string };
+  /** Reseñas de Google: se traen solas al publicar; las manuales son el respaldo. */
+  resenas: {
+    mostrar: boolean;
+    titulo: string;
+    estrellasMinimas: number;
+    cantidad: number;
+    manuales: ResenaManual[];
+  };
+  /** Últimas de Instagram (feed de Behold); las manuales son el respaldo. */
+  instagram: {
+    mostrar: boolean;
+    titulo: string;
+    /** Link al perfil, para el botón "Ver más en Instagram". */
+    cuenta: string;
+    cantidad: number;
+    manuales: ({ link: string } & Foto)[];
+  };
+  preguntas: {
+    mostrar: boolean;
+    titulo: string;
+    /** Una pregunta o respuesta entre corchetes no se publica. */
+    lista: { pregunta: string; respuesta: string }[];
+  };
   /** Teléfonos, redes y Zapan salen de los locales (sitio.json). */
   pie: { mostrar: boolean; titulo: string; tituloRedes: string; tituloPedidos: string };
 }
@@ -193,6 +231,15 @@ export function seccionesVisiblesDeInicio() {
     locales: locales.mostrar !== false && !!mostrar(locales.titulo) && sitio.locales.length > 0,
     pie: pie.mostrar !== false && contacto,
   };
+}
+
+/** Preguntas frecuentes que se publican: sin datos pendientes ni vacíos. */
+export function preguntasPublicadas(): { pregunta: string; respuesta: string }[] {
+  const { preguntas } = inicio;
+  if (preguntas.mostrar === false) return [];
+  return (preguntas.lista ?? [])
+    .map((p) => ({ pregunta: mostrar(p.pregunta), respuesta: mostrar(p.respuesta) }))
+    .filter((p) => p.pregunta && p.respuesta);
 }
 
 /** Un link de la principal que apunta a una sección apagada ("#contacto" sin pie) no se muestra. */
