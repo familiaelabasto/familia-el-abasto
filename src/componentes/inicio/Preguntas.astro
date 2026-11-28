@@ -1,0 +1,76 @@
+---
+// Preguntas frecuentes: <details>/<summary>, sin JavaScript. Las que tienen datos pendientes no se publican.
+import { inicio, mostrar, preguntasPublicadas } from '../../lib/contenido';
+
+const titulo = mostrar(inicio.preguntas.titulo) || 'Preguntas frecuentes';
+const preguntas = preguntasPublicadas();
+---
+<section class="preguntas seccion seccion--papel" id="preguntas" aria-labelledby="preguntas-titulo">
+  <div class="seccion__interior preguntas__interior">
+    <h2 id="preguntas-titulo" class="titulo-seccion">{titulo}</h2>
+    <div class="preguntas__lista">
+      {preguntas.map((p) => (
+        <details>
+          <summary><h3>{p.pregunta}</h3></summary>
+          <p>{p.respuesta}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .preguntas__lista {
+    margin-top: 2rem;
+    border-top: 1px solid rgb(28 33 30 / 0.15);
+  }
+  details { border-bottom: 1px solid rgb(28 33 30 / 0.15); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  /* Más / menos dibujado con dos rayitas. */
+  summary::after {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat;
+    color: var(--vino);
+    transition: transform 0.2s ease;
+  }
+  details[open] summary::after {
+    background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  summary:hover h3 { color: var(--vino); }
+  details p {
+    margin: 0 0 1.25rem;
+    max-width: 44rem;
+    color: var(--texto-suave);
+    line-height: 1.7;
+  }
+  @media (min-width: 60rem) {
+    .preguntas__interior {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .preguntas__lista { margin-top: 0; }
+  }
+</style>

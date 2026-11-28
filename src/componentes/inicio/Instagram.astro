@@ -1,0 +1,71 @@
+---
+// Seguinos en Instagram: los últimos posteos (o las fotos manuales del panel) en grilla, cada uno con link al posteo.
+import { inicio, mostrar } from '../../lib/contenido';
+import type { Publicaciones } from '../../lib/instagram';
+
+interface Props {
+  datos: Publicaciones;
+}
+const { datos } = Astro.props;
+const titulo = mostrar(inicio.instagram.titulo) || 'Seguinos en Instagram';
+const cuenta = /^https:\/\//.test(mostrar(inicio.instagram.cuenta)) ? mostrar(inicio.instagram.cuenta) : '';
+const srcset = (p: Publicaciones['posteos'][number]) =>
+  p.tamanos.length ? [p.imagen, ...p.tamanos].map((t) => `${t.url} ${t.ancho}w`).join(', ') : undefined;
+---
+<section class="instagram seccion seccion--papel" id="instagram" aria-labelledby="instagram-titulo">
+  <div class="seccion__interior">
+    <h2 id="instagram-titulo" class="titulo-seccion">{titulo}</h2>
+    <ul class="instagram__grilla" role="list">
+      {datos.posteos.map((p) => (
+        <li>
+          <a href={p.link} target="_blank" rel="noopener">
+            <img
+              src={p.imagen.url}
+              srcset={srcset(p)}
+              sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 33vw, 50vw"
+              alt={p.alt}
+              width="400"
+              height="400"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="visualmente-oculto"> (abre Instagram)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {cuenta && (
+      <a class="boton boton--vino instagram__boton" href={cuenta} target="_blank" rel="noopener me">Ver más en Instagram</a>
+    )}
+  </div>
+</section>
+
+<style>
+  .instagram__grilla {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .instagram__grilla a {
+    display: block;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgb(28 33 30 / 0.08);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .instagram__grilla a:hover img { transform: scale(1.03); }
+  .instagram__boton { margin-top: 2rem; }
+  @media (min-width: 48rem) {
+    .instagram__grilla { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  }
+</style>
