@@ -1,5 +1,5 @@
 // Lista de todas las direcciones publicadas: la usan el sitemap y llms.txt.
-import { sitio, esPendiente, linkMapa, linkDeMenu, type Local } from './contenido';
+import { sitio, inicio, esPendiente, mostrar, linkMapa, linkDeMenu, seccionesVisiblesDeInicio, type Local } from './contenido';
 import { obtenerPaginas, obtenerNotas, fechaISO } from './publicaciones';
 import { obtenerCarta, rutaDeCarta, textoPrecio, type Carta } from './carta';
 
@@ -51,10 +51,34 @@ async function entradasDeCartas(): Promise<Entrada[]> {
   );
 }
 
+/** Texto de la página principal en Markdown, para llms-full.txt: solo las secciones que se ven. */
+function inicioEnMarkdown(): string {
+  const ver = seccionesVisiblesDeInicio();
+  const partes: string[] = [];
+  if (ver.portada) partes.push(mostrar(inicio.portada.titulo));
+  if (ver.historia) {
+    const parrafos = inicio.historia.parrafos.map(mostrar).filter(Boolean);
+    partes.push(`### ${mostrar(inicio.historia.titulo)}\n\n${parrafos.join('\n\n')}`);
+  }
+  if (ver.cocina) {
+    const platos = inicio.cocina.platos
+      .filter((p) => mostrar(p.titulo))
+      .map((p) => `- ${mostrar(p.titulo)}${mostrar(p.texto) ? `: ${mostrar(p.texto)}` : ''}`);
+    partes.push(`### ${mostrar(inicio.cocina.titulo)}\n\n${platos.join('\n')}`);
+  }
+  return partes.join('\n\n');
+}
+
 export async function obtenerIndice(): Promise<Entrada[]> {
   const [paginas, notas, cartasInternas] = await Promise.all([obtenerPaginas(), obtenerNotas(), entradasDeCartas()]);
   return [
-    { ruta: '/', titulo: sitio.nombre, descripcion: sitio.historia, tipo: 'principal' },
+    {
+      ruta: '/',
+      titulo: mostrar(inicio.seo.titulo) || sitio.nombre,
+      descripcion: mostrar(inicio.seo.descripcion) || sitio.historia,
+      tipo: 'principal',
+      cuerpo: inicioEnMarkdown(),
+    },
     { ruta: '/cartas', titulo: 'Cartas de los tres locales', descripcion: `Cartas, teléfonos y reservas de ${sitio.locales.map((l) => l.nombre).join(', ')}.`, tipo: 'principal' },
     ...cartasInternas,
     ...paginas.map((p) => ({ ruta: `/${p.id}`, titulo: p.data.titulo, descripcion: p.data.descripcion, tipo: 'pagina' as const, cuerpo: p.body })),
