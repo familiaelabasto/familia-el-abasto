@@ -1,7 +1,7 @@
 # Web de Familia El Abasto
 
 Web de Familia El Abasto: El Abasto, Luisa del Abasto y Las Barricas del Abasto (San Martín de los Andes).
-Sitio estático hecho con [Astro](https://astro.build), publicado en Cloudflare Pages
+Sitio estático hecho con [Astro](https://astro.build), publicado en Cloudflare (Worker con assets estáticos)
 y editable por el cliente con [Pages CMS](https://pagescms.org).
 
 **Estado actual:** `/cartas` (la del QR) ya tiene el diseño definitivo: redes arriba y una tarjeta
@@ -29,7 +29,7 @@ redirección de la vieja en `public/_redirects`.
 
 ## Ramas
 
-- `main`: producción. Cada push publica el sitio en Cloudflare Pages. Pages CMS también guarda acá.
+- `main`: producción. Cada push publica el sitio en Cloudflare. Pages CMS también guarda acá.
 - `dev`: donde se trabaja y se prueba (local y vista previa). Pasa a `main` cuando está aprobado.
 
 El detalle del flujo está en `CLAUDE.md`.
@@ -45,8 +45,14 @@ npm run build     # genera dist/
 npm run preview   # sirve dist/ para probar el build
 ```
 
-`npm run dev` no aplica `_redirects` (eso lo hace Cloudflare): para probar las
-redirecciones hay que usar la vista previa de Cloudflare Pages.
+`npm run dev` no aplica `_redirects` ni `_headers` (eso lo hace Cloudflare). Para probar el sitio
+tal como queda publicado, con redirecciones, cabeceras y la página 404:
+
+```bash
+npm run build
+npx wrangler dev                # http://localhost:8787 (sirve dist/ igual que Cloudflare)
+npx wrangler deploy --dry-run   # chequea la config sin publicar
+```
 
 ## Dónde está cada cosa
 
@@ -98,10 +104,22 @@ Si alguien lo intenta, el build falla con un mensaje claro y la web publicada si
   y no hay URLs canónicas. Después de publicarlo, dar de alta el sitio en
   [Google Search Console](https://search.google.com/search-console) y enviar `https://elabastorestaurant.com.ar/sitemap.xml`.
 
-## Publicación (Cloudflare Pages)
+## Publicación (Cloudflare, Worker con assets estáticos)
 
-El sitio lo publica **Cloudflare Pages**: `main` es producción y cada push a `main`
-(también los guardados desde Pages CMS) se publica solo en uno o dos minutos.
+El sitio se publica como un **Worker de Cloudflare que solo sirve archivos estáticos**: Cloudflare
+corre `npm run build` y después `npx wrangler deploy`, que sube `dist/` según `wrangler.jsonc`.
+`main` es producción y cada push a `main` (también los guardados desde Pages CMS) se publica solo
+en uno o dos minutos.
+
+`wrangler.jsonc` (en la raíz) define el nombre del Worker, la carpeta `dist`, la página 404
+(`not_found_handling: "404-page"`) y las URLs sin barra final (`html_handling: "drop-trailing-slash"`,
+igual que `trailingSlash: 'never'` de Astro). No tiene `main` porque no hay código de Worker.
+`public/_redirects` y `public/_headers` se copian a `dist/` y Cloudflare los aplica igual que antes.
+`wrangler` está fijado como devDependency para que el build no lo baje cada vez.
+
+> **No agregar el adaptador `@astrojs/cloudflare`** ni borrar `wrangler.jsonc`. Sin ese archivo,
+> `wrangler deploy` se autoconfigura, suma el adaptador y el build falla (el prerender usa `sharp`,
+> que no existe en el runtime de Workers). El sitio es 100 % estático y no lo necesita.
 
 ### Republicar después de cambiar precios en smaalacarta
 
@@ -118,23 +136,24 @@ Si el secreto falta, el workflow falla avisándolo.
 
 ### Cómo está configurado el proyecto en Cloudflare
 
-1. **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git** → este repositorio.
+1. **Workers & Pages** → **Create** → **Workers** → **Import a repository** → este repositorio.
 2. Configuración del build:
-   - Framework preset: **Astro**
    - Build command: `npm run build`
-   - Build output directory: `dist`
+   - Deploy command: `npx wrangler deploy`
    - Rama de producción: `main`
    - Variable de entorno: `NODE_VERSION` = `22` (también está en `.node-version`).
    - Variable de entorno opcional: `CARTAS_API`, para leer la carta de otra API.
      Si no se carga, usa `https://api.smaalacarta.com.ar`.
-3. Deploy hook (para republicar): proyecto → **Settings** → **Builds** → **Deploy hooks**,
+3. Deploy hook (para republicar): Worker → **Settings** → **Builds** → **Deploy hooks**,
    rama `main`. La URL va en el secreto `CF_DEPLOY_HOOK` de GitHub.
+   **Pendiente de revisar:** si `CF_DEPLOY_HOOK` todavía tiene la URL de un hook del viejo proyecto
+   de Pages, hay que crear el hook en el Worker y reemplazar el secreto.
 
 ### Conectar el dominio
 
 El dominio está registrado en nic.ar y sus DNS ya están en Cloudflare.
 
-1. En el proyecto de Pages: **Custom domains** → **Set up a custom domain**.
+1. En el Worker: **Settings** → **Domains & Routes** → **Add** → **Custom domain**.
 2. Escribir `elabastorestaurant.com.ar` y confirmar. Como el DNS está en la misma cuenta de
    Cloudflare, el registro se crea solo.
 3. Repetir con `www.elabastorestaurant.com.ar`.
@@ -147,4 +166,4 @@ El dominio está registrado en nic.ar y sus DNS ya están en Cloudflare.
 2. Elegir el repositorio y la rama `main`.
 3. Editar "Datos del grupo y los locales", "Página en construcción" o "Textos de /cartas (la página del QR)" y guardar.
    Los platos y precios de las cartas se editan en smaalacarta (ver "Republicar" más arriba).
-4. Cada guardado es un commit; Cloudflare Pages publica el cambio en uno o dos minutos.
+4. Cada guardado es un commit; Cloudflare publica el cambio en uno o dos minutos.

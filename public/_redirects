@@ -1,4 +1,4 @@
-# Redirecciones de Cloudflare Pages (se aplican en orden, la primera que coincide gana,
+# Redirecciones de Cloudflare (Worker con assets estáticos) (se aplican en orden, la primera que coincide gana,
 # y tienen prioridad sobre las páginas del sitio).
 #
 # IMPORTANTE: /cartas va impreso en el QR de los folletos. Esa ruta no se cambia nunca
