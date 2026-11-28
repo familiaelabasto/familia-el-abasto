@@ -1,0 +1,74 @@
+{
+  "seo": {
+    "titulo": "Dónde comer en San Martín de los Andes | Familia El Abasto",
+    "descripcion": "Cocina patagónica casera en San Martín de los Andes: pastas, ciervo, cordero y trucha en El Abasto, Luisa del Abasto y Las Barricas del Abasto.",
+    "imagen": "/fotos/el-abasto-salon.webp",
+    "imagenAlt": "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos"
+  },
+  "menu": [
+    { "texto": "Historia", "ancla": "#historia" },
+    { "texto": "Nuestra cocina", "ancla": "#cocina" },
+    { "texto": "Restaurantes", "ancla": "#restaurantes" },
+    { "texto": "Contacto", "ancla": "#contacto" }
+  ],
+  "portada": {
+    "mostrar": true,
+    "frase": "San Martín de los Andes, desde 2021",
+    "titulo": "Cocina patagónica, hecha en casa todos los días",
+    "foto": "/fotos/el-abasto-salon.webp",
+    "fotoAlt": "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos",
+    "botonPrincipal": { "texto": "Ver los menús", "link": "/cartas" },
+    "botonSecundario": { "texto": "Reservar mesa", "link": "#contacto" }
+  },
+  "historia": {
+    "mostrar": true,
+    "etiqueta": "Nuestra historia",
+    "titulo": "Un bodegón con esencia argentina, a metros de la plaza",
+    "parrafos": [
+      "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto. Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes.",
+      "[Espacio para que cuenten más: cómo empezó, quién está en la cocina, por qué el nombre. Este texto lo pueden cambiar ustedes.]"
+    ],
+    "fotos": [
+      { "foto": "/fotos/el-abasto-salon.webp", "fotoAlt": "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos" },
+      { "foto": "/fotos/las-barricas-cava.webp", "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino" },
+      { "foto": "/fotos/luisa-plato.webp", "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso" }
+    ],
+    "boton": { "texto": "Conocé más", "link": "/nuestra-historia" }
+  },
+  "cocina": {
+    "mostrar": true,
+    "frase": "del pizarrón",
+    "titulo": "Nuestra cocina",
+    "platos": [
+      {
+        "titulo": "Pastas caseras",
+        "texto": "Las hacemos a mano todos los días: tallarines, ñoquis y rellenas con sabores de la Patagonia, como trucha, ciervo y cordero.",
+        "foto": "/fotos/luisa-plato.webp",
+        "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
+      },
+      {
+        "titulo": "Platos regionales",
+        "texto": "Ciervo, cordero, trucha y cortes como bife de chorizo y ojo de bife. Y de postre, nuestro famoso \"El volcán\".",
+        "foto": "/fotos/el-abasto-salon.webp",
+        "fotoAlt": "Salón de El Abasto con el pizarrón de los platos regionales del día"
+      },
+      {
+        "titulo": "Bebidas y cava",
+        "texto": "Cócteles propios, cervezas artesanales, opciones sin alcohol y una cava de tintos, blancos, rosados y champán para acompañar cada plato.",
+        "foto": "/fotos/las-barricas-cava.webp",
+        "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
+      }
+    ]
+  },
+  "locales": {
+    "mostrar": true,
+    "titulo": "Tres casas, una misma cocina",
+    "bajada": ""
+  },
+  "pie": {
+    "mostrar": true,
+    "titulo": "Reservá tu mesa",
+    "tituloRedes": "Redes",
+    "tituloPedidos": "Pedidos"
+  }
+}

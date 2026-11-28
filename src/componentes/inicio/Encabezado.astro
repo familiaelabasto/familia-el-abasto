@@ -1,0 +1,168 @@
+---
+// Encabezado de la principal: logo, nombre y menú de anclas a las secciones.
+// En el celu el menú se pliega detrás de un botón; sin JavaScript queda abierto.
+import { sitio, inicio, mostrar, anclaVisible } from '../../lib/contenido';
+
+const logo = mostrar(sitio.logo);
+const enlaces = (inicio.menu ?? [])
+  .map((e) => ({ texto: mostrar(e.texto), ancla: mostrar(e.ancla) }))
+  .filter((e) => e.texto && e.ancla && anclaVisible(e.ancla));
+---
+<header class="encabezado" data-encabezado>
+  <div class="encabezado__interior">
+    <a class="marca" href="/">
+      {logo && <img class="marca__logo" src={logo} alt="" width="40" height="38" />}
+      <span class="marca__nombre">{sitio.nombre}</span>
+    </a>
+    {enlaces.length > 0 && (
+      <>
+        <button class="encabezado__boton" type="button" aria-expanded="false" aria-controls="menu-principal" hidden>
+          <span class="encabezado__icono" aria-hidden="true"></span>
+          Menú
+        </button>
+        <nav id="menu-principal" class="menu" aria-label="Secciones de la página">
+          <ul role="list">
+            {enlaces.map((e) => (
+              <li><a href={e.ancla}>{e.texto}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </>
+    )}
+  </div>
+</header>
+
+<script>
+  // Menú plegable en el celu: el botón aparece solo si hay JavaScript.
+  const encabezado = document.querySelector<HTMLElement>('[data-encabezado]');
+  const boton = encabezado?.querySelector<HTMLButtonElement>('.encabezado__boton');
+  if (encabezado && boton) {
+    encabezado.classList.add('con-js');
+    boton.hidden = false;
+    const cerrar = () => {
+      boton.setAttribute('aria-expanded', 'false');
+      encabezado.classList.remove('abierto');
+    };
+    boton.addEventListener('click', () => {
+      const abrir = boton.getAttribute('aria-expanded') !== 'true';
+      boton.setAttribute('aria-expanded', String(abrir));
+      encabezado.classList.toggle('abierto', abrir);
+    });
+    encabezado.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', cerrar));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && encabezado.classList.contains('abierto')) {
+        cerrar();
+        boton.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .encabezado {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--pizarron);
+    color: var(--papel);
+    border-bottom: 1px solid rgb(244 238 227 / 0.08);
+  }
+  .encabezado__interior {
+    max-width: var(--ancho-inicio);
+    margin: 0 auto;
+    padding: 0.625rem var(--margen-inicio);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    min-height: 4rem;
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    min-height: 44px;
+  }
+  .marca { gap: 0.5rem; }
+  .marca__logo { width: 34px; height: auto; }
+  .marca__nombre {
+    font-family: var(--fuente-titulo);
+    font-size: 1.0625rem;
+    line-height: 1;
+  }
+  @media (min-width: 30rem) {
+    .marca { gap: 0.75rem; }
+    .marca__logo { width: 40px; }
+    .marca__nombre { font-size: 1.25rem; }
+  }
+  .encabezado__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid rgb(244 238 227 / 0.35);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .encabezado__boton[hidden] { display: none; }
+  /* Tres rayitas que pasan a cruz al abrir. */
+  .encabezado__icono,
+  .encabezado__icono::before,
+  .encabezado__icono::after {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .encabezado__icono { position: relative; }
+  .encabezado__icono::before,
+  .encabezado__icono::after { content: ''; position: absolute; left: 0; }
+  .encabezado__icono::before { top: -6px; }
+  .encabezado__icono::after { top: 6px; }
+  .abierto .encabezado__icono { background: transparent; }
+  .abierto .encabezado__icono::before { transform: translateY(6px) rotate(45deg); }
+  .abierto .encabezado__icono::after { transform: translateY(-6px) rotate(-45deg); }
+
+  .menu { flex-basis: 100%; }
+  .con-js .menu { display: none; }
+  .abierto .menu { display: block; }
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.5rem;
+  }
+  .menu a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-top: 1px solid rgb(244 238 227 / 0.1);
+  }
+  .menu a:hover { color: var(--dorado); }
+
+  @media (min-width: 48rem) {
+    .encabezado__boton:not([hidden]) { display: none; }
+    .menu,
+    .con-js .menu { display: block; flex-basis: auto; }
+    .menu ul { display: flex; gap: 0 1.5rem; padding: 0; }
+    .menu a {
+      min-height: 44px;
+      font-size: 0.9375rem;
+      border-top: 0;
+      border-bottom: 2px solid transparent;
+    }
+    .menu a:hover { border-bottom-color: var(--dorado); color: inherit; }
+  }
+</style>

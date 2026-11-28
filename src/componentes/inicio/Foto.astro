@@ -1,0 +1,27 @@
+---
+// Foto de la principal con sus medidas reales (width/height) leídas en el build.
+// Carga diferida salvo la de la portada (prioridad alta).
+import { medidasDeFoto } from '../../lib/fotos';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** Tamaño en pantalla, para el navegador ("(min-width: 60rem) 33vw, 100vw"). */
+  sizes?: string;
+  prioridad?: boolean;
+  class?: string;
+}
+const { src, alt, sizes, prioridad = false, class: clase } = Astro.props;
+const { ancho, alto } = await medidasDeFoto(src);
+---
+<img
+  class={clase}
+  src={src}
+  alt={alt}
+  width={ancho}
+  height={alto}
+  sizes={sizes}
+  loading={prioridad ? 'eager' : 'lazy'}
+  decoding={prioridad ? 'sync' : 'async'}
+  fetchpriority={prioridad ? 'high' : undefined}
+/>

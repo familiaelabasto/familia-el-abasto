@@ -1,0 +1,99 @@
+---
+// Tres casas, una misma cocina: una tarjeta por local con los datos de sitio.json.
+import { sitio, inicio, mostrar, linkTelefono, linkDeMenu, ANCLAS_DE_INICIO } from '../../lib/contenido';
+
+const { locales: seccion } = inicio;
+const bajada = mostrar(seccion.bajada);
+const locales = sitio.locales.map((local) => {
+  const menu = linkDeMenu(local) ?? '';
+  return {
+    nombre: local.nombre,
+    // En la tarjeta va la calle; la ciudad es la misma para los tres.
+    calle: mostrar(local.direccion).split(',')[0].trim(),
+    telefono: mostrar(local.telefono),
+    tel: linkTelefono(local.telefono),
+    horario: mostrar(local.horario),
+    menu,
+    textoMenu: mostrar(local.textoMenu) || (menu.startsWith('/') ? 'Ver carta' : 'Ver menú'),
+    externo: /^https?:/.test(menu),
+  };
+});
+---
+<section class="locales seccion seccion--papel" id={ANCLAS_DE_INICIO.locales.slice(1)} aria-labelledby="locales-titulo">
+  <div class="seccion__interior">
+    <h2 id="locales-titulo" class="titulo-seccion">{mostrar(seccion.titulo)}</h2>
+    {bajada && <p class="locales__bajada">{bajada}</p>}
+    <ul class="locales__lista" role="list">
+      {locales.map((l) => (
+        <li class="local">
+          <h3>{l.nombre}</h3>
+          <address>
+            {l.calle && <span>{l.calle}</span>}
+            {l.telefono && (l.tel ? <span>Tel. <a href={l.tel}>{l.telefono}</a></span> : <span>Tel. {l.telefono}</span>)}
+            {l.horario && <span>{l.horario}</span>}
+          </address>
+          {l.menu && (
+            <a class="local__menu" href={l.menu} {...(l.externo ? { rel: 'noopener' } : {})}>
+              {l.textoMenu}<span class="visualmente-oculto"> de {l.nombre}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .locales__bajada {
+    margin: 0.75rem 0 0;
+    max-width: 38rem;
+    color: var(--texto-suave);
+    font-size: 1.0625rem;
+  }
+  .locales__lista {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .local {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.25rem;
+    background: var(--tarjeta);
+    border: 1px solid rgb(28 33 30 / 0.12);
+    border-radius: 10px;
+  }
+  h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+  address {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-style: normal;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  address a { color: inherit; text-underline-offset: 3px; }
+  .local__menu {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    color: var(--vino);
+    font-weight: 600;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+  }
+  .local__menu:hover { color: var(--vino-oscuro); }
+  @media (min-width: 48rem) {
+    .locales__lista { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; }
+  }
+</style>

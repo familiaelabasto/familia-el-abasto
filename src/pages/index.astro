@@ -1,5 +1,123 @@
 ---
-// Inicio provisorio mientras la web está en construcción.
-import EnConstruccion from '../componentes/EnConstruccion.astro';
+// Página principal. Todo el texto y las fotos salen de src/contenido/inicio.json
+// ("Página principal" en Pages CMS); los locales, de sitio.json.
+// Cada sección se puede apagar desde el panel: desaparecen ella y su link del menú.
+import Base from '../layouts/Base.astro';
+import Encabezado from '../componentes/inicio/Encabezado.astro';
+import Portada from '../componentes/inicio/Portada.astro';
+import Historia from '../componentes/inicio/Historia.astro';
+import Cocina from '../componentes/inicio/Cocina.astro';
+import Locales from '../componentes/inicio/Locales.astro';
+import Pie from '../componentes/inicio/Pie.astro';
+import { sitio, inicio, mostrar, seccionesVisiblesDeInicio } from '../lib/contenido';
+import { datosDelGrupo } from '../lib/seo';
+
+const ver = seccionesVisiblesDeInicio();
+const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}`;
+const descripcion = mostrar(inicio.seo.descripcion) || `${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`;
+const imagen = mostrar(inicio.seo.imagen) || undefined;
+const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
 ---
-<EnConstruccion pantalla="inicio" />
+<Base
+  titulo={titulo}
+  descripcion={descripcion}
+  imagen={imagen}
+  imagenAlt={mostrar(inicio.seo.imagenAlt) || undefined}
+  precargar={fotoPortada || undefined}
+  fuenteMano={ver.portada && !!mostrar(inicio.portada.frase)}
+  datosEstructurados={datosDelGrupo(Astro.site)}
+>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <Encabezado />
+  <main id="contenido">
+    {ver.portada ? <Portada /> : <h1 class="visualmente-oculto">{sitio.nombre}, {sitio.ciudad}</h1>}
+    {ver.historia && <Historia />}
+    {ver.cocina && <Cocina />}
+    {ver.locales && <Locales />}
+    {/* Lugar previsto para el prompt 11: reseñas de Google, Instagram y preguntas frecuentes. */}
+  </main>
+  {ver.pie && <Pie />}
+</Base>
+
+<style is:global>
+  :root {
+    --ancho-inicio: 76rem;
+    --margen-inicio: 1rem;
+  }
+  @media (min-width: 48rem) {
+    :root { --margen-inicio: 2.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  /* Las anclas no quedan tapadas por el encabezado fijo. */
+  [id] { scroll-margin-top: 4.5rem; }
+
+  .saltar {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 20;
+    padding: 0.5rem 1rem;
+    background: var(--papel);
+    color: var(--pizarron);
+    border-radius: 6px;
+  }
+  .saltar:focus { top: 0.75rem; }
+
+  .seccion { padding-block: 4rem; }
+  .seccion--papel { background: var(--papel); color: var(--pizarron); }
+  .seccion--papel :focus-visible { outline-color: var(--vino); }
+  .seccion--pizarron { background: var(--pizarron); color: var(--papel); }
+  .seccion__interior {
+    max-width: var(--ancho-inicio);
+    margin: 0 auto;
+    padding-inline: var(--margen-inicio);
+  }
+  @media (min-width: 48rem) {
+    .seccion { padding-block: 6rem; }
+  }
+
+  .titulo-seccion {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(2rem, 6vw, 2.875rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .historia .titulo-seccion { max-width: 16ch; }
+  .etiqueta {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+  .frase-mano {
+    margin: 0 0 0.125rem;
+    font-family: var(--fuente-mano);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--dorado);
+  }
+
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .boton--vino { background: var(--vino); color: var(--papel); border: 1px solid var(--vino); }
+  .boton--vino:hover { background: var(--vino-oscuro); border-color: var(--vino-oscuro); }
+  .boton--borde { border: 1px solid rgb(244 238 227 / 0.85); color: var(--papel); }
+  .boton--borde:hover { background: rgb(244 238 227 / 0.12); }
+</style>
