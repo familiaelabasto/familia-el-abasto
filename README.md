@@ -21,9 +21,15 @@ tiene que funcionar siempre: no se renombra, no se borra y no se mueve.
 `/menus` (la ruta anterior), `/menu`, `/menú`, `/qr` y `/carta` redirigen a `/cartas`
 (`public/_redirects` en Cloudflare, y páginas de redirección en `src/pages/` para hostings sin `_redirects`).
 
+**Cartas de cada local:** la carta de un local vive en `/<código de la carta>`, el mismo `cartaSlug`
+de smaalacarta (hoy `/las-barricas-del-abasto`). Si a El Abasto o a Luisa se les carga el código,
+su carta sale sola en `/el-abasto` o `/luisa-del-abasto`. La ruta anterior `/barricas` redirige (301)
+a `/las-barricas-del-abasto`. Cambiar un código ya publicado cambia la dirección: si pasa, sumar la
+redirección de la vieja en `public/_redirects`.
+
 ## Ramas
 
-- `main`: producción. Cada push publica el sitio. Pages CMS también guarda acá.
+- `main`: producción. Cada push publica el sitio en Cloudflare Pages. Pages CMS también guarda acá.
 - `dev`: donde se trabaja y se prueba (local y vista previa). Pasa a `main` cuando está aprobado.
 
 El detalle del flujo está en `CLAUDE.md`.
@@ -49,7 +55,8 @@ redirecciones hay que usar la vista previa de Cloudflare Pages.
 | Textos, locales, teléfonos, links y redes | `src/contenido/sitio.json` |
 | Textos de la página en construcción | `src/contenido/en-construccion.json` |
 | Textos de `/cartas` (títulos y botón de historia) | `src/contenido/cartas.json` |
-| Carta de Las Barricas | `src/contenido/carta-barricas.json` |
+| Carta de cada local con `cartaSlug` (hoy `/las-barricas-del-abasto`) | se trae de smaalacarta al publicar; página en `src/componentes/CartaLocal.astro`, generada desde `src/pages/[slug].astro` |
+| Carta de ejemplo para `npm run dev` sin conexión | `src/contenido/carta-barricas.ejemplo.json` |
 | Lectura del contenido (los componentes nunca leen los JSON directo) | `src/lib/contenido.ts` |
 | Carta: `obtenerCarta()` hoy lee el JSON; mañana, el panel de Zapan | `src/lib/carta.ts` |
 | Fotos que sube el cliente | `public/fotos/` |
@@ -58,6 +65,9 @@ redirecciones hay que usar la vista previa de Cloudflare Pages.
 | Notas del blog (cada archivo es `/blog/<nombre>`) | `src/contenido/blog/*.md` |
 | Esquema de páginas y blog | `src/content.config.ts` |
 | Sitemap, robots, `llms.txt`, `llms-full.txt` | `src/pages/*.ts` |
+| `<head>` de todas las páginas (SEO, redes, JSON-LD `WebSite` y migas de pan) | `src/layouts/Base.astro`, `src/lib/seo.ts` |
+| Imágenes para compartir en redes y WhatsApp (1200×630, se arman solas de cada foto de `public/fotos/`) | `src/pages/og/[nombre].jpg.ts`, `src/lib/compartir.ts` |
+| Manifest (ícono al agregar la web al celular) | `src/pages/manifest.webmanifest.ts` |
 | Panel de edición | `.pages.yml` |
 
 **Datos pendientes:** se escriben entre corchetes, por ejemplo `[Dirección de Luisa del Abasto]`.
@@ -74,7 +84,8 @@ Desde el panel, el admin puede:
 - **Escribir una nota** (sección "Blog"): queda en `https://elabastorestaurant.com.ar/blog/<nombre-de-la-nota>`.
 - Marcar **Borrador** para guardar sin publicar.
 
-Hay direcciones reservadas que una página no puede usar (`cartas`, `menus`, `blog`, `barricas`, `qr`, etc.).
+Hay direcciones reservadas que una página no puede usar (`cartas`, `menus`, `blog`, `barricas`, `qr`, etc.)
+y tampoco el código de carta de un local (ej. `las-barricas-del-abasto`).
 Si alguien lo intenta, el build falla con un mensaje claro y la web publicada sigue como estaba.
 
 ## Google y modelos de IA
@@ -87,44 +98,37 @@ Si alguien lo intenta, el build falla con un mensaje claro y la web publicada si
   y no hay URLs canónicas. Después de publicarlo, dar de alta el sitio en
   [Google Search Console](https://search.google.com/search-console) y enviar `https://elabastorestaurant.com.ar/sitemap.xml`.
 
-## Publicación provisoria en GitHub Pages
+## Publicación (Cloudflare Pages)
 
-Mientras se termina de configurar Cloudflare Pages, el sitio se publica con GitHub Pages
-(`.github/workflows/github-pages.yml`, en cada push a `main`).
+El sitio lo publica **Cloudflare Pages**: `main` es producción y cada push a `main`
+(también los guardados desde Pages CMS) se publica solo en uno o dos minutos.
 
-1. El repo tiene que ser **público**, o la cuenta tener GitHub Pro (Pages no anda en repos privados del plan gratis).
-2. GitHub → repo → **Settings → Pages** → Source: **GitHub Actions**.
-3. En Custom domain: `elabastorestaurant.com.ar` → Save. Cuando el certificado esté listo, marcar **Enforce HTTPS**.
-4. DNS en Cloudflare (todos en **DNS only**, nube gris):
+### Republicar después de cambiar precios en smaalacarta
 
-   | Tipo | Nombre | Valor |
-   | --- | --- | --- |
-   | A | `@` | `185.199.108.153` |
-   | A | `@` | `185.199.109.153` |
-   | A | `@` | `185.199.110.153` |
-   | A | `@` | `185.199.111.153` |
-   | AAAA | `@` | `2606:50c0:8000::153` |
-   | AAAA | `@` | `2606:50c0:8001::153` |
-   | AAAA | `@` | `2606:50c0:8002::153` |
-   | AAAA | `@` | `2606:50c0:8003::153` |
-   | CNAME | `www` | `familiaelabasto.github.io` |
+La carta de Las Barricas (`/las-barricas-del-abasto`) se arma en el build con los datos de smaalacarta.
+Si se cambian precios o platos allá, la web los muestra recién cuando se vuelve a publicar:
 
-GitHub Pages no lee `_redirects`: por eso `/menu`, `/qr` y `/carta` también existen como
-páginas que redirigen a `/cartas` (`src/pages/menu.astro`, etc.).
-Al pasar a Cloudflare Pages: borrar los registros de arriba y desactivar Pages en GitHub.
+1. GitHub → repo → **Actions** → **Republicar la web (traer precios de smaalacarta)**.
+2. **Run workflow** → **Run workflow**. En uno o dos minutos la web queda actualizada.
 
-## Publicar en Cloudflare Pages
+Si no hay apuro, no hace falta hacer nada: el mismo workflow corre solo todos los días a las 06:00
+(hora de Argentina). Está en `.github/workflows/republicar.yml` y llama al deploy hook de Cloudflare,
+guardado en el secreto `CF_DEPLOY_HOOK` del repo (GitHub → Settings → Secrets and variables → Actions).
+Si el secreto falta, el workflow falla avisándolo.
 
-1. Subir este repositorio a GitHub, en la cuenta del cliente.
-2. En Cloudflare: **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git**.
-3. Autorizar GitHub y elegir este repositorio.
-4. Configuración del build:
+### Cómo está configurado el proyecto en Cloudflare
+
+1. **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git** → este repositorio.
+2. Configuración del build:
    - Framework preset: **Astro**
    - Build command: `npm run build`
    - Build output directory: `dist`
+   - Rama de producción: `main`
    - Variable de entorno: `NODE_VERSION` = `22` (también está en `.node-version`).
-5. **Save and Deploy**. Queda publicado en `https://<proyecto>.pages.dev`.
-   Desde ahí, cada commit en `main` se publica solo.
+   - Variable de entorno opcional: `CARTAS_API`, para leer la carta de otra API.
+     Si no se carga, usa `https://api.smaalacarta.com.ar`.
+3. Deploy hook (para republicar): proyecto → **Settings** → **Builds** → **Deploy hooks**,
+   rama `main`. La URL va en el secreto `CF_DEPLOY_HOOK` de GitHub.
 
 ### Conectar el dominio
 
@@ -141,5 +145,6 @@ El dominio está registrado en nic.ar y sus DNS ya están en Cloudflare.
 
 1. Entrar en https://app.pagescms.org con la cuenta de GitHub que tiene acceso al repositorio.
 2. Elegir el repositorio y la rama `main`.
-3. Editar "Datos del grupo y los locales", "Página en construcción" o "Carta de Las Barricas" y guardar.
+3. Editar "Datos del grupo y los locales", "Página en construcción" o "Textos de /cartas (la página del QR)" y guardar.
+   Los platos y precios de las cartas se editan en smaalacarta (ver "Republicar" más arriba).
 4. Cada guardado es un commit; Cloudflare Pages publica el cambio en uno o dos minutos.

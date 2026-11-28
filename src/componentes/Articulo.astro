@@ -14,7 +14,7 @@ const { titulo, imagen, imagenAlt } = Astro.props;
     <slot name="despues-del-titulo" />
   </header>
   {imagen && (
-    <img class="articulo__foto" src={imagen} alt={imagenAlt ?? ''} loading="eager" decoding="async" />
+    <img class="articulo__foto" src={imagen} alt={imagenAlt ?? ''} loading="eager" fetchpriority="high" decoding="async" />
   )}
   <div class="prosa">
     <slot />

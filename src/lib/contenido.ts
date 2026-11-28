@@ -39,7 +39,7 @@ export interface Local {
   menu: string;
   /**
    * Slug de la carta en smaalacarta ("las-barricas-del-abasto").
-   * Si tiene, "Ver carta" lleva a la página interna de la carta (ej. /barricas) en vez de `menu`.
+   * Si tiene, "Ver carta" lleva a la página interna de la carta (ej. /las-barricas-del-abasto) en vez de `menu`.
    */
   cartaSlug: string;
   zapan: string;
@@ -113,7 +113,7 @@ export function linkMapa(local: Local): string | null {
 
 /**
  * A dónde lleva "Ver carta" / "Ver menú": la página interna de la carta si el local
- * tiene `cartaSlug` (ej. "/barricas"); si no, el link de `menu`. null si no hay ninguno.
+ * tiene `cartaSlug` (ej. "/las-barricas-del-abasto"); si no, el link de `menu`. null si no hay ninguno.
  */
 export function linkDeMenu(local: Local): string | null {
   const interna = rutaDeCarta(local.cartaSlug);

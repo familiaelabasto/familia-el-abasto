@@ -21,6 +21,7 @@ const linkCartas = mostrar(enConstruccion.linkCartas) || '/cartas';
 <Base
   titulo={pantalla === 'cartas' ? `Cartas · ${sitio.nombre}` : `${sitio.nombre} · ${sitio.ciudad}`}
   descripcion={`${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`}
+  precargar={logo || undefined}
   datosEstructurados={datosDelGrupo(Astro.site)}
 >
   <main class="hero">

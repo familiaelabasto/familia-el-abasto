@@ -26,8 +26,13 @@ El README explica la estructura; acá van las reglas de trabajo.
 
 | Rama | Para qué | Se publica |
 | --- | --- | --- |
-| `main` | Producción. Solo recibe merges desde `dev`. El cliente también guarda acá desde Pages CMS. | Sí, cada push a `main` publica el sitio. |
-| `dev` | Donde se trabaja: en local (`npm run dev`) y en la vista previa. | No (vista previa cuando esté Cloudflare Pages). |
+| `main` | Producción. Solo recibe merges desde `dev`. El cliente también guarda acá desde Pages CMS. | Sí, en Cloudflare Pages: cada push a `main` publica el sitio. |
+| `dev` | Donde se trabaja: en local (`npm run dev`) y en la vista previa. | No (vista previa en Cloudflare Pages). |
+
+**Republicar sin commit:** `.github/workflows/republicar.yml` llama al deploy hook de Cloudflare
+(secreto `CF_DEPLOY_HOOK`) para volver a armar `main` y traer los precios nuevos de smaalacarta.
+Corre a mano (Actions → "Republicar la web") y todos los días a las 06:00 de Argentina.
+GitHub Pages ya no se usa: no volver a agregar su workflow ni `public/CNAME`.
 
 1. Al empezar: `git switch dev` (y `git pull` cuando `dev` ya esté en GitHub) y traer lo que el cliente haya guardado en producción:
    `git fetch origin && git merge origin/main`.

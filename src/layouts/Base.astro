@@ -1,16 +1,26 @@
 ---
 import { rutaLimpia } from '../lib/rutas';
+import { sitio } from '../lib/contenido';
+import { imagenParaCompartir } from '../lib/compartir';
+import { datosDelSitio, datosDeMigas, grafo, type Miga } from '../lib/seo';
 interface Props {
   titulo: string;
   descripcion: string;
   indexar?: boolean;
   /** "pizarron": fondo oscuro (portadas). "papel": fondo claro (páginas y blog, para leer cómodo). */
   tema?: 'pizarron' | 'papel';
-  /** Foto para compartir en redes (ruta tipo /fotos/salon.jpg). */
+  /** Foto principal de la página (ruta tipo /fotos/salon.webp). Se usa para compartir y se precarga. */
   imagen?: string;
+  imagenAlt?: string;
+  /** Imagen que se ve primero, si no es `imagen` (ej. el logo de la portada). Se precarga con prioridad alta. */
+  precargar?: string;
+  /** La página usa la letra manuscrita (Caveat) arriba de todo: se precarga. */
+  fuenteMano?: boolean;
   tipo?: 'website' | 'article';
   /** Datos estructurados schema.org (JSON-LD) para Google y los modelos de IA. */
   datosEstructurados?: Record<string, unknown>;
+  /** Migas de pan para Google (BreadcrumbList), sin "Inicio": [{ nombre: 'Cartas', ruta: '/cartas' }, { nombre: 'Carta de ...' }]. */
+  migas?: Miga[];
 }
 const {
   titulo,
@@ -18,14 +28,23 @@ const {
   indexar = true,
   tema = 'pizarron',
   imagen,
+  imagenAlt,
+  precargar = imagen,
+  fuenteMano = false,
   tipo = 'website',
   datosEstructurados,
+  migas,
 } = Astro.props;
 
-const canonica = Astro.site ? new URL(rutaLimpia(Astro.url.pathname), Astro.site).href : undefined;
-const imagenAbsoluta = imagen && Astro.site ? new URL(imagen, Astro.site).href : undefined;
+const ruta = rutaLimpia(Astro.url.pathname);
+const canonica = Astro.site ? new URL(ruta, Astro.site).href : undefined;
+// Imagen para compartir de 1200×630 (src/pages/og/): la de la foto de la página o la de por defecto.
+const compartir = imagenParaCompartir(imagen, imagenAlt);
+const imagenOg = Astro.site ? new URL(compartir.ruta, Astro.site).href : undefined;
+// WebSite en todas las páginas, más los datos propios de cada una y sus migas de pan, en un solo @graph.
 // "</" dentro del JSON cerraría el <script>: se escapa.
-const jsonLd = datosEstructurados ? JSON.stringify(datosEstructurados).replace(/</g, '\\u003c') : undefined;
+const datos = grafo(datosDelSitio(Astro.site), datosEstructurados, migas ? datosDeMigas(migas, ruta, Astro.site) : undefined);
+const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -34,24 +53,33 @@ const jsonLd = datosEstructurados ? JSON.stringify(datosEstructurados).replace(/
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    {!indexar && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={indexar ? 'max-image-preview:large' : 'noindex'} />
     {canonica && <link rel="canonical" href={canonica} />}
     <meta name="theme-color" content={tema === 'papel' ? '#f4eee3' : '#1c211e'} />
+    {/* Fuentes servidas desde el propio sitio (public/fuentes/). Se precargan las que se ven arriba de todo. */}
+    <link rel="preload" href="/fuentes/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fuentes/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
+    {fuenteMano && <link rel="preload" href="/fuentes/caveat-600.woff2" as="font" type="font/woff2" crossorigin />}
+    {precargar && <link rel="preload" href={precargar} as="image" fetchpriority="high" />}
     <meta property="og:type" content={tipo} />
+    <meta property="og:site_name" content={sitio.nombre} />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     {canonica && <meta property="og:url" content={canonica} />}
-    {imagenAbsoluta && <meta property="og:image" content={imagenAbsoluta} />}
+    {imagenOg && <meta property="og:image" content={imagenOg} />}
+    {imagenOg && <meta property="og:image:type" content="image/jpeg" />}
+    {imagenOg && <meta property="og:image:width" content={String(compartir.ancho)} />}
+    {imagenOg && <meta property="og:image:height" content={String(compartir.alto)} />}
+    {imagenOg && <meta property="og:image:alt" content={compartir.alt} />}
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="text/plain" title="Resumen para modelos de IA" href="/llms.txt" />
-    {/* Fuentes servidas desde el propio sitio (public/fuentes/). Se precargan las dos que se ven primero. */}
-    <link rel="preload" href="/fuentes/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fuentes/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
-    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    <script type="application/ld+json" set:html={jsonLd} />
   </head>
   <body class={`tema-${tema}`}>
     <slot />

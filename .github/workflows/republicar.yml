@@ -1,0 +1,31 @@
+# Vuelve a publicar la web en Cloudflare Pages sin hacer un commit.
+# Sirve para traer los precios nuevos de smaalacarta (la carta se arma en el build).
+# Se corre a mano (Actions → "Republicar la web" → Run workflow) y todos los días a las 06:00 de Argentina.
+name: Republicar la web (traer precios de smaalacarta)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *" # 09:00 UTC = 06:00 en Argentina
+
+permissions: {}
+
+concurrency:
+  group: republicar
+  cancel-in-progress: false
+
+jobs:
+  republicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar el deploy hook de Cloudflare Pages
+        env:
+          CF_DEPLOY_HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$CF_DEPLOY_HOOK" ]; then
+            echo "::error::Falta el secreto CF_DEPLOY_HOOK. Cargalo en GitHub → Settings → Secrets and variables → Actions con la URL del deploy hook de Cloudflare Pages."
+            exit 1
+          fi
+          curl -fsS -X POST "$CF_DEPLOY_HOOK"
+          echo
+          echo "Listo: Cloudflare Pages está armando la web de nuevo (tarda uno o dos minutos)."

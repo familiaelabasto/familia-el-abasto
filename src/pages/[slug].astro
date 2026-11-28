@@ -1,22 +1,41 @@
 ---
-// Páginas que crea el admin desde el panel (src/contenido/paginas/*.md).
+// Páginas de la raíz que no son fijas:
+// - las que crea el admin desde el panel (src/contenido/paginas/*.md);
+// - la carta de cada local con cartaSlug (ej. /las-barricas-del-abasto), desde smaalacarta.
+// Van en el mismo archivo porque Astro no admite dos rutas dinámicas al mismo nivel.
+// Los cartaSlug están reservados (src/lib/publicaciones.ts): una página del admin no los puede tapar.
 import { render } from 'astro:content';
 import Contenido from '../layouts/Contenido.astro';
 import Articulo from '../componentes/Articulo.astro';
+import CartaLocal from '../componentes/CartaLocal.astro';
 import { obtenerPaginas, type Pagina } from '../lib/publicaciones';
-import { sitio } from '../lib/contenido';
+import { sitio, type Local } from '../lib/contenido';
+import { rutaDeCarta } from '../lib/carta';
 
 export async function getStaticPaths() {
   const paginas = await obtenerPaginas();
-  return paginas.map((pagina) => ({ params: { slug: pagina.id }, props: { pagina } }));
+  const cartas = sitio.locales.flatMap((local) => {
+    const ruta = rutaDeCarta(local.cartaSlug);
+    return ruta ? [{ params: { slug: ruta.slice(1) }, props: { local } }] : [];
+  });
+  return [...cartas, ...paginas.map((pagina) => ({ params: { slug: pagina.id }, props: { pagina } }))];
 }
 
-const { pagina } = Astro.props as { pagina: Pagina };
-const { Content } = await render(pagina);
-const { titulo, descripcion, imagen, imagenAlt } = pagina.data;
+const { pagina, local } = Astro.props as { pagina?: Pagina; local?: Local };
+const contenido = pagina ? await render(pagina) : undefined;
+const datos = pagina?.data;
 ---
-<Contenido titulo={`${titulo} · ${sitio.nombre}`} descripcion={descripcion} imagen={imagen || undefined}>
-  <Articulo titulo={titulo} imagen={imagen || undefined} imagenAlt={imagenAlt}>
-    <Content />
-  </Articulo>
-</Contenido>
+{local && <CartaLocal local={local} />}
+{pagina && datos && contenido && (
+  <Contenido
+    titulo={`${datos.titulo} · ${sitio.nombre}`}
+    descripcion={datos.descripcion}
+    imagen={datos.imagen || undefined}
+    imagenAlt={datos.imagenAlt}
+    migas={[{ nombre: datos.titulo }]}
+  >
+    <Articulo titulo={datos.titulo} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
+      <contenido.Content />
+    </Articulo>
+  </Contenido>
+)}
