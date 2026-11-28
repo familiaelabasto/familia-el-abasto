@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit c2974aa)
 
 # 07 · Limpiar la publicación (el sitio ya está en Cloudflare Pages)
 
