@@ -15,3 +15,7 @@
 /qr/           /cartas  301
 /carta         /cartas  301
 /carta/        /cartas  301
+
+# Ruta anterior de la carta de Las Barricas (ya estaba publicada)
+/barricas      /las-barricas-del-abasto  301
+/barricas/     /las-barricas-del-abasto  301

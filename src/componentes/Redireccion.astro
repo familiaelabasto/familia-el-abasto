@@ -3,8 +3,10 @@
 // En Cloudflare Pages, public/_redirects resuelve antes y esta página no se llega a usar.
 interface Props {
   destino: string;
+  /** Texto del link, por si la redirección automática no anda. */
+  texto?: string;
 }
-const { destino } = Astro.props;
+const { destino, texto = 'Ir a las cartas' } = Astro.props;
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -18,6 +20,6 @@ const { destino } = Astro.props;
     <style>body{margin:0;padding:2rem 1rem;background:#1c211e;color:#f4eee3;font-family:system-ui,sans-serif;text-align:center}a{color:#e3b766}</style>
   </head>
   <body>
-    <p><a href={destino}>Ir a las cartas</a></p>
+    <p><a href={destino}>{texto}</a></p>
   </body>
 </html>

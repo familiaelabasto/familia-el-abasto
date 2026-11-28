@@ -21,6 +21,12 @@ tiene que funcionar siempre: no se renombra, no se borra y no se mueve.
 `/menus` (la ruta anterior), `/menu`, `/menú`, `/qr` y `/carta` redirigen a `/cartas`
 (`public/_redirects` en Cloudflare, y páginas de redirección en `src/pages/` para hostings sin `_redirects`).
 
+**Cartas de cada local:** la carta de un local vive en `/<código de la carta>`, el mismo `cartaSlug`
+de smaalacarta (hoy `/las-barricas-del-abasto`). Si a El Abasto o a Luisa se les carga el código,
+su carta sale sola en `/el-abasto` o `/luisa-del-abasto`. La ruta anterior `/barricas` redirige (301)
+a `/las-barricas-del-abasto`. Cambiar un código ya publicado cambia la dirección: si pasa, sumar la
+redirección de la vieja en `public/_redirects`.
+
 ## Ramas
 
 - `main`: producción. Cada push publica el sitio en Cloudflare Pages. Pages CMS también guarda acá.
@@ -49,7 +55,8 @@ redirecciones hay que usar la vista previa de Cloudflare Pages.
 | Textos, locales, teléfonos, links y redes | `src/contenido/sitio.json` |
 | Textos de la página en construcción | `src/contenido/en-construccion.json` |
 | Textos de `/cartas` (títulos y botón de historia) | `src/contenido/cartas.json` |
-| Carta de Las Barricas | `src/contenido/carta-barricas.json` |
+| Carta de cada local con `cartaSlug` (hoy `/las-barricas-del-abasto`) | se trae de smaalacarta al publicar; página en `src/componentes/CartaLocal.astro`, generada desde `src/pages/[slug].astro` |
+| Carta de ejemplo para `npm run dev` sin conexión | `src/contenido/carta-barricas.ejemplo.json` |
 | Lectura del contenido (los componentes nunca leen los JSON directo) | `src/lib/contenido.ts` |
 | Carta: `obtenerCarta()` hoy lee el JSON; mañana, el panel de Zapan | `src/lib/carta.ts` |
 | Fotos que sube el cliente | `public/fotos/` |
@@ -74,7 +81,8 @@ Desde el panel, el admin puede:
 - **Escribir una nota** (sección "Blog"): queda en `https://elabastorestaurant.com.ar/blog/<nombre-de-la-nota>`.
 - Marcar **Borrador** para guardar sin publicar.
 
-Hay direcciones reservadas que una página no puede usar (`cartas`, `menus`, `blog`, `barricas`, `qr`, etc.).
+Hay direcciones reservadas que una página no puede usar (`cartas`, `menus`, `blog`, `barricas`, `qr`, etc.)
+y tampoco el código de carta de un local (ej. `las-barricas-del-abasto`).
 Si alguien lo intenta, el build falla con un mensaje claro y la web publicada sigue como estaba.
 
 ## Google y modelos de IA
@@ -94,7 +102,7 @@ El sitio lo publica **Cloudflare Pages**: `main` es producción y cada push a `m
 
 ### Republicar después de cambiar precios en smaalacarta
 
-La carta de Las Barricas (`/barricas`) se arma en el build con los datos de smaalacarta.
+La carta de Las Barricas (`/las-barricas-del-abasto`) se arma en el build con los datos de smaalacarta.
 Si se cambian precios o platos allá, la web los muestra recién cuando se vuelve a publicar:
 
 1. GitHub → repo → **Actions** → **Republicar la web (traer precios de smaalacarta)**.
@@ -134,5 +142,6 @@ El dominio está registrado en nic.ar y sus DNS ya están en Cloudflare.
 
 1. Entrar en https://app.pagescms.org con la cuenta de GitHub que tiene acceso al repositorio.
 2. Elegir el repositorio y la rama `main`.
-3. Editar "Datos del grupo y los locales", "Página en construcción" o "Carta de Las Barricas" y guardar.
+3. Editar "Datos del grupo y los locales", "Página en construcción" o "Textos de /cartas (la página del QR)" y guardar.
+   Los platos y precios de las cartas se editan en smaalacarta (ver "Republicar" más arriba).
 4. Cada guardado es un commit; Cloudflare Pages publica el cambio en uno o dos minutos.

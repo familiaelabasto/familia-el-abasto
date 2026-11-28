@@ -33,15 +33,13 @@ export interface Carta {
   categorias: Categoria[];
 }
 
-/** Página interna de cada carta. Un slug sin página acá no genera link (evita un 404). */
-const RUTAS: Record<string, string> = {
-  'las-barricas-del-abasto': '/barricas',
-};
-
-/** Ruta interna de la carta del local ("/barricas"), o null si no tiene. */
+/**
+ * Ruta interna de la carta del local: sale del cartaSlug ("las-barricas-del-abasto" → "/las-barricas-del-abasto").
+ * Cada local con cartaSlug tiene su página (src/pages/[slug].astro). null si no tiene o el slug no es válido.
+ */
 export function rutaDeCarta(cartaSlug: string | undefined): string | null {
   const slug = (cartaSlug ?? '').trim();
-  return RUTAS[slug] ?? null;
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? `/${slug}` : null;
 }
 
 const API_POR_DEFECTO = 'https://api.smaalacarta.com.ar';
@@ -56,7 +54,7 @@ const ejemplos: Record<string, Carta> = {
   'las-barricas-del-abasto': cartaEjemplo as Carta,
 };
 
-// Una sola llamada por slug en cada build (la usan /barricas, llms.txt y llms-full.txt).
+// Una sola llamada por slug en cada build (la usan la página de la carta, llms.txt y llms-full.txt).
 const enCurso = new Map<string, Promise<Carta>>();
 
 export function obtenerCarta(slug: string): Promise<Carta> {

@@ -34,7 +34,7 @@ const locales = sitio.locales.map((local) => {
     fotoAlt: mostrar(local.fotoAlt),
     logo: mostrar(local.logo),
     logoAlt: mostrar(local.logoAlt),
-    // Si el local tiene carta propia en el sitio (/barricas), el botón va ahí; si no, al menú externo.
+    // Si el local tiene carta propia en el sitio (/las-barricas-del-abasto), el botón va ahí; si no, al menú externo.
     menu,
     textoMenu: mostrar(local.textoMenu) || (menu.startsWith('/') ? 'Ver carta' : 'Ver menú'),
     zapan,
