@@ -1,0 +1,13 @@
+// Publicación en Cloudflare: Worker solo con assets estáticos (la carpeta dist que arma Astro).
+// No hay "main" porque no hay código de Worker. No agregar @astrojs/cloudflare: el sitio es
+// estático y el prerender con ese adaptador falla (sharp no existe en workerd).
+// public/_redirects y public/_headers se copian a dist y Cloudflare los aplica igual.
+{
+  "name": "familia-el-abasto",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}
