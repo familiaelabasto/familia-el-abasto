@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit 239c958)
 
 # 08 · Ruta /las-barricas-del-abasto y SEO completo en el `<head>`
 
