@@ -1,5 +1,5 @@
 ---
-// Página que solo redirige a otra. Hace falta en hostings sin _redirects (GitHub Pages).
+// Página que solo redirige a otra. Hace falta en hostings sin _redirects (y en `npm run dev`, que no lee _redirects).
 // En Cloudflare Pages, public/_redirects resuelve antes y esta página no se llega a usar.
 interface Props {
   destino: string;
