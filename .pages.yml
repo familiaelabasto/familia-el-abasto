@@ -226,7 +226,7 @@ content:
           - name: cartaSlug
             label: Carta en la web (código de smaalacarta)
             type: string
-            description: 'El código de la carta en smaalacarta, ej. "las-barricas-del-abasto". Los platos y precios se editan en smaalacarta y la web los trae sola al publicarse. Si tiene código, "Ver carta" lleva a la página de la carta dentro de la web. Si queda vacío, el botón usa el "Link al menú".'
+            description: 'El código de la carta en smaalacarta, ej. "las-barricas-del-abasto". Los platos y precios se editan en smaalacarta y la web los trae sola al publicarse. Si tiene código, "Ver carta" lleva a la página de la carta dentro de la web, que queda en elabastorestaurant.com.ar/<código>. Cambiar un código ya publicado cambia esa dirección. Si queda vacío, el botón usa el "Link al menú".'
           - name: zapan
             label: Link para pedir en Zapan
             type: string

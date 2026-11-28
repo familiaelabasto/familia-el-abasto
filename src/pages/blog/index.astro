@@ -9,6 +9,7 @@ const notas = await obtenerNotas();
   titulo={`Blog · ${sitio.nombre}`}
   descripcion={`Novedades, recetas e historias de ${sitio.nombre}, en ${sitio.ciudad}.`}
   indexar={notas.length > 0}
+  migas={[{ nombre: 'Blog' }]}
 >
   <h1>Blog</h1>
   {notas.length === 0 ? (

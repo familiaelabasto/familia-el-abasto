@@ -29,7 +29,7 @@ function cartaEnMarkdown(carta: Carta): string {
 }
 
 /**
- * Una entrada por cada local con carta propia en la web (ej. /barricas).
+ * Una entrada por cada local con carta propia en la web (ej. /las-barricas-del-abasto).
  * Si smaalacarta falla en el build, obtenerCarta corta el build: no se atrapa el error acá.
  */
 async function entradasDeCartas(): Promise<Entrada[]> {
@@ -68,7 +68,7 @@ export function absoluta(ruta: string, site?: URL): string {
   return site ? new URL(ruta, site).href : ruta;
 }
 
-/** Link de la carta: si es una ruta del sitio ("/barricas") se completa con el dominio. */
+/** Link de la carta: si es una ruta del sitio ("/las-barricas-del-abasto") se completa con el dominio. */
 function absolutaSiInterna(link: string | null, site?: URL): string {
   if (!link) return '';
   return link.startsWith('/') ? absoluta(link, site) : link;

@@ -23,7 +23,8 @@ const locales = sitio.locales.map((l) => ({
   tel: linkTelefono(l.telefono),
 }));
 ---
-<Base {...props} tema="papel">
+{/* El logo del encabezado ("Familia", en Caveat) se ve arriba de todo: se precarga esa fuente. */}
+<Base {...props} tema="papel" fuenteMano>
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="encabezado">
     <div class="encabezado__interior">
