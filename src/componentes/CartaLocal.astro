@@ -69,7 +69,10 @@ const descripcion = `${titulo} en ${ciudad}: platos y precios. ${
   titulo={`${titulo} · ${ciudad}`}
   descripcion={descripcion}
   imagen={mostrar(local.foto) || undefined}
+  imagenAlt={mostrar(local.fotoAlt) || undefined}
+  precargar={logo || undefined}
   datosEstructurados={datosDeCarta(carta, local, Astro.site)}
+  migas={[{ nombre: 'Cartas', ruta: '/cartas' }, { nombre: titulo }]}
   tema="papel"
 >
   <header class="portada">

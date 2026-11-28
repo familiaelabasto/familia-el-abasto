@@ -23,8 +23,10 @@ const imagenAbsoluta = imagen && Astro.site ? new URL(imagen, Astro.site).href :
   titulo={`${titulo} · ${sitio.nombre}`}
   descripcion={descripcion}
   imagen={imagen || undefined}
+  imagenAlt={imagenAlt}
   tipo="article"
-  datosEstructurados={datosDeNota({ titulo, descripcion, fecha: fechaISO(fecha), url, imagen: imagenAbsoluta })}
+  datosEstructurados={datosDeNota({ titulo, descripcion, fecha: fechaISO(fecha), url, imagen: imagenAbsoluta, site: Astro.site })}
+  migas={[{ nombre: 'Blog', ruta: '/blog' }, { nombre: titulo }]}
 >
   <Articulo titulo={titulo} imagen={imagen || undefined} imagenAlt={imagenAlt}>
     <a slot="antes-del-titulo" class="volver" href="/blog">Volver al blog</a>

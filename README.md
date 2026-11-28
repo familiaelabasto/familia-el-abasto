@@ -65,6 +65,9 @@ redirecciones hay que usar la vista previa de Cloudflare Pages.
 | Notas del blog (cada archivo es `/blog/<nombre>`) | `src/contenido/blog/*.md` |
 | Esquema de páginas y blog | `src/content.config.ts` |
 | Sitemap, robots, `llms.txt`, `llms-full.txt` | `src/pages/*.ts` |
+| `<head>` de todas las páginas (SEO, redes, JSON-LD `WebSite` y migas de pan) | `src/layouts/Base.astro`, `src/lib/seo.ts` |
+| Imágenes para compartir en redes y WhatsApp (1200×630, se arman solas de cada foto de `public/fotos/`) | `src/pages/og/[nombre].jpg.ts`, `src/lib/compartir.ts` |
+| Manifest (ícono al agregar la web al celular) | `src/pages/manifest.webmanifest.ts` |
 | Panel de edición | `.pages.yml` |
 
 **Datos pendientes:** se escriben entre corchetes, por ejemplo `[Dirección de Luisa del Abasto]`.

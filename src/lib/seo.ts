@@ -80,16 +80,70 @@ function restaurante(local: Local, site?: URL) {
   };
 }
 
+/** @id de la organización del grupo ("https://.../#organizacion"), el mismo en todas las páginas. */
+const idDelGrupo = (site?: URL) => (site ? `${site.href.replace(/\/$/, '')}/#organizacion` : undefined);
+
 /** Organización del grupo con sus tres restaurantes. Va en el inicio y en /cartas. */
 export function datosDelGrupo(site?: URL) {
+  const logo = valor(sitio.logo);
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': idDelGrupo(site),
     name: sitio.nombre,
     description: sitio.historia,
     url: site?.href,
+    logo: logo && site ? new URL(logo, site).href : undefined,
     subOrganization: sitio.locales.map((local) => restaurante(local, site)),
   };
+}
+
+/** El sitio (WebSite). Va en todas las páginas. */
+export function datosDelSitio(site?: URL) {
+  return {
+    '@type': 'WebSite',
+    '@id': site ? `${site.href.replace(/\/$/, '')}/#sitio` : undefined,
+    name: sitio.nombre,
+    url: site?.href,
+    inLanguage: 'es-AR',
+    publisher: site ? { '@id': idDelGrupo(site) } : { '@type': 'Organization', name: sitio.nombre },
+  };
+}
+
+export interface Miga {
+  nombre: string;
+  /** Ruta del sitio ("/cartas"). La última miga (la página actual) puede ir sin ruta. */
+  ruta?: string;
+}
+
+/**
+ * Migas de pan (BreadcrumbList): Inicio › ... › página actual.
+ * Sin dominio cargado no hay URLs absolutas y no se arma.
+ */
+export function datosDeMigas(migas: Miga[], rutaActual: string, site?: URL) {
+  if (!site || !migas.length) return undefined;
+  const todas: Miga[] = [{ nombre: 'Inicio', ruta: '/' }, ...migas];
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: todas.map((miga, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: miga.nombre,
+      item: new URL(miga.ruta ?? rutaActual, site).href,
+    })),
+  };
+}
+
+type Nodo = Record<string, unknown>;
+
+/** Junta varios bloques de datos estructurados en un solo @graph (sin repetir @context). */
+export function grafo(...bloques: (Nodo | undefined)[]) {
+  const nodos = bloques.flatMap((bloque) => {
+    if (!bloque) return [];
+    const { '@context': _contexto, '@graph': interno, ...resto } = bloque;
+    return Array.isArray(interno) ? (interno as Nodo[]) : [resto];
+  });
+  return { '@context': 'https://schema.org', '@graph': nodos };
 }
 
 /** Imagen absoluta: las de smaalacarta ya vienen completas; las del sitio se completan con el dominio. */
@@ -148,7 +202,7 @@ export function datosDeCarta(carta: Carta, local: Local, site?: URL) {
   };
 }
 
-export function datosDeNota(nota: { titulo: string; descripcion: string; fecha: string; url?: string; imagen?: string }) {
+export function datosDeNota(nota: { titulo: string; descripcion: string; fecha: string; url?: string; imagen?: string; site?: URL }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -158,6 +212,6 @@ export function datosDeNota(nota: { titulo: string; descripcion: string; fecha: 
     url: nota.url,
     image: nota.imagen || undefined,
     inLanguage: 'es-AR',
-    publisher: { '@type': 'Organization', name: sitio.nombre },
+    publisher: { '@type': 'Organization', name: sitio.nombre, '@id': idDelGrupo(nota.site) },
   };
 }

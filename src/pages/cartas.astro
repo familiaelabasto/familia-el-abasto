@@ -60,7 +60,10 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
   titulo={`Cartas y reservas · ${nombres} · ${sitio.ciudad}`}
   descripcion={`Menús, pedidos y reservas de ${nombres} en ${sitio.ciudad}. ${mostrar(sitio.lema)}.`}
   imagen={locales[0]?.foto || undefined}
+  imagenAlt={locales[0]?.fotoAlt || undefined}
+  fuenteMano={Boolean(mostrar(sitio.firma))}
   datosEstructurados={datosDelGrupo(Astro.site)}
+  migas={[{ nombre: 'Cartas' }]}
   tema="papel"
 >
   <header class="portada">
