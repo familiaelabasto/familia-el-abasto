@@ -5,10 +5,11 @@
 //   Cada posteo: permalink, mediaType (IMAGE | VIDEO | CAROUSEL_ALBUM), sizes.{small,medium,large,full}
 //   con { mediaUrl (webp), width, height }; en los videos, sizes es la miniatura. prunedCaption = texto sin hashtags.
 //
+// Solo se consulta en el build de producción (ver traerExternos en entorno.ts).
 // Si falta la URL, Behold no responde o no hay posteos, se usan las fotos manuales del panel.
 // Nunca corta el build: solo avisa en la consola.
 import { inicio, mostrar } from './contenido';
-import { variable, pedirJson, motivo } from './entorno';
+import { variable, pedirJson, motivo, traerExternos } from './entorno';
 
 export interface Imagen {
   url: string;
@@ -88,6 +89,10 @@ export function obtenerPublicaciones(): Promise<Publicaciones> {
 async function traerPublicaciones(): Promise<Publicaciones> {
   const cantidad = Math.max(1, Math.round(Number(inicio.instagram.cantidad) || 6));
   if (inicio.instagram.mostrar === false) return { deInstagram: false, posteos: [] };
+  if (!traerExternos()) {
+    console.info('[instagram] Vista previa/local: se usan las fotos manuales (Behold solo se consulta al publicar main).');
+    return manuales(cantidad);
+  }
 
   const url = variable('BEHOLD_FEED_URL');
   if (!url) return manuales(cantidad);

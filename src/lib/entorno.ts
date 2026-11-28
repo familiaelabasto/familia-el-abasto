@@ -31,3 +31,14 @@ export function motivo(error: unknown): string {
   if (error instanceof Error) return error.name === 'TimeoutError' ? 'no respondió a tiempo' : error.message;
   return String(error);
 }
+
+/**
+ * ¿Se consultan los servicios externos (reseñas de Google, Instagram)? Solo en el build de producción,
+ * para no gastar las consultas gratis del mes en pruebas:
+ * - `WORKERS_CI_BRANCH` es `main` (la pone Cloudflare Workers Builds en cada build), o
+ * - `TRAER_EXTERNOS=1`, para probar a mano en local: `TRAER_EXTERNOS=1 npm run build`.
+ * En local y en las vistas previas de `dev` se usan las manuales, aunque estén la clave y la URL del feed.
+ */
+export function traerExternos(): boolean {
+  return variable('WORKERS_CI_BRANCH') === 'main' || variable('TRAER_EXTERNOS') === '1';
+}
