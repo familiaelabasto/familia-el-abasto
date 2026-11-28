@@ -1,0 +1,171 @@
+---
+// Lo que dicen de nosotros: reseñas de Google (o las manuales del panel) y el promedio de cada local.
+// Condiciones de Google: se muestra "Reseñas de Google" y el nombre de cada autor tal como viene.
+import { inicio, mostrar } from '../../lib/contenido';
+import type { Resenas } from '../../lib/resenas';
+
+interface Props {
+  datos: Resenas;
+}
+const { datos } = Astro.props;
+const titulo = mostrar(inicio.resenas.titulo) || 'Lo que dicen de nosotros';
+const numero = (n: number, decimales = 0) =>
+  new Intl.NumberFormat('es-AR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n);
+const estrellas = (n: number) => Math.min(5, Math.max(0, Math.round(n)));
+// Unos 180 caracteres entran en cuatro líneas: si es más largo, queda cortado y se ofrece leerla entera en Google.
+const LARGO_CORTADO = 180;
+---
+<section class="resenas seccion seccion--pizarron" id="resenas" aria-labelledby="resenas-titulo">
+  <div class="seccion__interior">
+    <div class="resenas__cabecera">
+      <h2 id="resenas-titulo" class="titulo-seccion">{titulo}</h2>
+      {datos.deGoogle && <p class="resenas__fuente">Reseñas de Google</p>}
+    </div>
+
+    <ul class="resenas__lista" role="list">
+      {datos.resenas.map((r) => (
+        <li class="resena">
+          <p class="estrellas" aria-label={`${estrellas(r.estrellas)} de 5 estrellas`}>
+            <span aria-hidden="true">{'★'.repeat(estrellas(r.estrellas))}<span class="estrellas__vacias">{'★'.repeat(5 - estrellas(r.estrellas))}</span></span>
+          </p>
+          <blockquote class="resena__texto">
+            <p>{r.texto}</p>
+          </blockquote>
+          {r.linkGoogle && r.texto.length > LARGO_CORTADO && (
+            <a class="resena__leer" href={r.linkGoogle} target="_blank" rel="noopener">
+              Leer en Google<span class="visualmente-oculto"> la reseña de {r.autor}</span>
+            </a>
+          )}
+          <footer class="resena__autor">
+            {r.fotoAutor && (
+              <img src={r.fotoAutor} alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+            )}
+            <span>
+              {r.linkAutor ? <a href={r.linkAutor} target="_blank" rel="noopener">{r.autor}</a> : <strong>{r.autor}</strong>}
+              <span class="resena__dato">{[r.local, r.fecha].filter(Boolean).join(', ')}</span>
+            </span>
+          </footer>
+        </li>
+      ))}
+    </ul>
+
+    {datos.resumenes.length > 0 && (
+      <ul class="resenas__resumen" role="list">
+        {datos.resumenes.map((r) => (
+          <li>
+            <strong>{r.local}</strong>
+            <span>
+              <span class="estrellas" aria-hidden="true">★</span> {numero(r.promedio, 1)} de 5, {numero(r.cantidad)} reseñas
+            </span>
+            {r.linkGoogle && (
+              <a href={r.linkGoogle} target="_blank" rel="noopener">
+                Ver en Google<span class="visualmente-oculto"> las reseñas de {r.local}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .resenas__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+  .resenas__fuente {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(244 238 227 / 0.7);
+  }
+  .resenas__lista {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .resena {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid rgb(244 238 227 / 0.14);
+    border-radius: 10px;
+    background: rgb(244 238 227 / 0.04);
+  }
+  .estrellas {
+    margin: 0;
+    color: var(--dorado);
+    font-size: 1.125rem;
+    letter-spacing: 0.1em;
+    line-height: 1;
+  }
+  .estrellas__vacias { color: rgb(244 238 227 / 0.2); }
+  .resena__texto { margin: 1rem 0 0; }
+  /* Texto cortado a cuatro líneas: el resto, en Google. */
+  .resena__texto p {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    line-height: 1.6;
+    color: rgb(244 238 227 / 0.88);
+  }
+  .resena__leer {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--dorado);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .resena__autor {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .resena__autor img { border-radius: 50%; flex: none; }
+  .resena__autor > span { display: flex; flex-direction: column; }
+  .resena__autor a { text-underline-offset: 3px; font-weight: 600; }
+  .resena__dato { font-size: 0.875rem; color: rgb(244 238 227 / 0.65); }
+  .resenas__resumen {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid rgb(244 238 227 / 0.14);
+    display: grid;
+    gap: 0.75rem 2rem;
+  }
+  .resenas__resumen li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: rgb(244 238 227 / 0.8);
+  }
+  .resenas__resumen strong { color: var(--papel); }
+  .resenas__resumen .estrellas { display: inline; font-size: 1rem; }
+  .resenas__resumen a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--dorado);
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 48rem) {
+    .resenas__lista { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem; }
+    .resenas__resumen { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  }
+</style>

@@ -215,3 +215,19 @@ export function datosDeNota(nota: { titulo: string; descripcion: string; fecha: 
     publisher: { '@type': 'Organization', name: sitio.nombre, '@id': idDelGrupo(nota.site) },
   };
 }
+
+/**
+ * Preguntas frecuentes (FAQPage). Google casi no las muestra como resultado enriquecido,
+ * pero las leen los modelos de IA. Solo las publicadas (sin datos pendientes).
+ */
+export function datosDePreguntas(preguntas: { pregunta: string; respuesta: string }[]) {
+  if (!preguntas.length) return undefined;
+  return {
+    '@type': 'FAQPage',
+    mainEntity: preguntas.map((p) => ({
+      '@type': 'Question',
+      name: p.pregunta,
+      acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+    })),
+  };
+}
