@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit 4bca730)
 
 # 10 · Página principal (`/`) según el diseño, editable desde Pages CMS
 
