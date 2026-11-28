@@ -118,6 +118,10 @@ Nunca cortan el build: si algo falla, avisan en la consola (`[reseñas]`, `[inst
 - En Cloudflare: Worker `familia-el-abasto` → Settings → Build → Variables. En local: las mismas en `.env`
   (ignorado por git). Las claves solo se usan al compilar: no llegan al navegador ni a `dist/`.
 - Cada pedido espera como máximo 8 segundos.
+- **Solo se consultan al publicar `main`** (`WORKERS_CI_BRANCH=main`, que pone Cloudflare Workers Builds),
+  para no gastar las consultas gratis del mes (1.000 de Google, 1.200 de Behold). En local, en `npm run dev`
+  y en las vistas previas de `dev` se usan las manuales aunque estén las variables.
+  Para probar a mano con los datos reales: `TRAER_EXTERNOS=1 npm run build`.
 - Por condiciones de Google, se muestra "Reseñas de Google" y el nombre de cada autor tal como viene.
 - Las reseñas **no** van al JSON-LD (`AggregateRating`/`Review`): Google no muestra estrellas de reseñas
   propias del negocio y puede tomarlo como marcado engañoso.

@@ -89,3 +89,8 @@ Si alguna falta, la web se arma igual con el respaldo manual: **nunca** puede fa
 ## No tocar
 - La ruta `/cartas` y sus redirecciones.
 - `wrangler.jsonc`, `astro.config.mjs` (no agregar `@astrojs/cloudflare`) y `.github/workflows/`.
+
+---
+**Nota (prompt 12):** Google y Behold solo se consultan en el build de producción (`WORKERS_CI_BRANCH=main`,
+que pone Cloudflare Workers Builds) o con `TRAER_EXTERNOS=1 npm run build` para probar a mano.
+En local y en las vistas previas de `dev` se usan siempre las manuales, aunque estén la clave y la URL del feed.
