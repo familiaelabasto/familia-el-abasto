@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit 2a48799)
 
 # 11 · Reseñas de Google, últimas de Instagram y preguntas frecuentes en la principal
 
