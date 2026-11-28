@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit 33abb06)
 
 # 12 · Traer reseñas e Instagram solo al publicar en producción
 
