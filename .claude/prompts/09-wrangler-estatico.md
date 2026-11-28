@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-28, commit b53db6a)
 
 # 09 · Publicar como Worker con assets estáticos (`wrangler.jsonc`)
 
