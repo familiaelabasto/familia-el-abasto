@@ -1,5 +1,5 @@
 // Lista de todas las direcciones publicadas: la usan el sitemap y llms.txt.
-import { sitio, inicio, esPendiente, mostrar, linkMapa, linkDeMenu, seccionesVisiblesDeInicio, type Local } from './contenido';
+import { sitio, inicio, esPendiente, mostrar, linkMapa, linkDeMenu, seccionesVisiblesDeInicio, preguntasPublicadas, type Local } from './contenido';
 import { obtenerPaginas, obtenerNotas, fechaISO } from './publicaciones';
 import { obtenerCarta, rutaDeCarta, textoPrecio, type Carta } from './carta';
 
@@ -65,6 +65,11 @@ function inicioEnMarkdown(): string {
       .filter((p) => mostrar(p.titulo))
       .map((p) => `- ${mostrar(p.titulo)}${mostrar(p.texto) ? `: ${mostrar(p.texto)}` : ''}`);
     partes.push(`### ${mostrar(inicio.cocina.titulo)}\n\n${platos.join('\n')}`);
+  }
+  const preguntas = preguntasPublicadas();
+  if (preguntas.length) {
+    const lista = preguntas.map((p) => `**${p.pregunta}**\n${p.respuesta}`);
+    partes.push(`### ${mostrar(inicio.preguntas.titulo) || 'Preguntas frecuentes'}\n\n${lista.join('\n\n')}`);
   }
   return partes.join('\n\n');
 }
