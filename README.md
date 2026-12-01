@@ -67,6 +67,9 @@ npx wrangler deploy --dry-run   # chequea la config sin publicar
 | Lectura del contenido (los componentes nunca leen los JSON directo) | `src/lib/contenido.ts` |
 | Carta: `obtenerCarta()` hoy lee el JSON; mañana, el panel de Zapan | `src/lib/carta.ts` |
 | Fotos que sube el cliente | `public/fotos/` |
+| Versiones `.webp` achicadas de esas fotos (se arman solas en cada build) | `src/lib/fotos.ts`, `src/pages/img/[nombre].webp.ts` |
+| Encabezado y pie de todas las páginas (menos las cartas) | `src/componentes/sitio/`, `src/estilos/sitio.css` |
+| Blog: lista, tarjetas y compartir | `src/componentes/blog/`, `src/pages/blog/` |
 | Redirecciones y cabeceras de Cloudflare | `public/_redirects`, `public/_headers` |
 | Páginas que crea el admin (cada archivo es `/<nombre>`) | `src/contenido/paginas/*.md` |
 | Notas del blog (cada archivo es `/blog/<nombre>`) | `src/contenido/blog/*.md` |
@@ -82,6 +85,10 @@ La web no muestra los datos que empiezan con `[`, así nunca aparece un corchete
 
 **Carta:** un plato sin precio se muestra como "Consultar".
 
+**Fotos:** se suben desde el panel tal como están. En cada publicación se arman versiones `.webp`
+de varios anchos en `/img/` y la web usa esas; el original no se toca. Si una foto pesa más de 2 MB,
+el build avisa en la consola (`[fotos]`).
+
 ## Páginas y blog (autoadministrable)
 
 Desde el panel, el admin puede:
@@ -90,6 +97,10 @@ Desde el panel, el admin puede:
   Con "Mostrar en el menú de arriba" aparece en el menú de navegación.
 - **Escribir una nota** (sección "Blog"): queda en `https://elabastorestaurant.com.ar/blog/<nombre-de-la-nota>`.
 - Marcar **Borrador** para guardar sin publicar.
+
+El blog muestra 12 notas por página (`/blog`, `/blog/2`, …) y tiene canal RSS en `/blog/rss.xml`.
+La frase y la bajada de `/blog` se editan en "Últimas notas del blog". Una nota no puede llamarse
+con un número solo, y el texto empieza en los subtítulos: el título ya es el principal.
 
 Hay direcciones reservadas que una página no puede usar (`cartas`, `menus`, `blog`, `barricas`, `qr`, etc.)
 y tampoco el código de carta de un local (ej. `las-barricas-del-abasto`).
@@ -192,8 +203,8 @@ El dominio está registrado en nic.ar y sus DNS ya están en Cloudflare.
 ## Editar el contenido (Pages CMS)
 
 1. Entrar en https://app.pagescms.org con la cuenta de GitHub que tiene acceso al repositorio.
-2. Elegir el repositorio y la rama `main`.
-3. Editar "Datos del grupo y los locales", "Página en construcción" o "Textos de /cartas (la página del QR)" y guardar.
+2. Elegir el repositorio y la rama **`main`**. Importante: lo que se guarda en otra rama no se publica.
+3. Editar lo que haga falta (página principal, locales, cartas, blog o páginas) y guardar.
    Los platos y precios de las cartas se editan en smaalacarta (ver "Republicar" más arriba).
 4. Cada guardado es un commit; Cloudflare publica el cambio en uno o dos minutos.
 
@@ -232,3 +243,52 @@ páginas y notas pueden cambiar las comillas.
 [`sveltia-cms-auth`](https://github.com/sveltia/sveltia-cms-auth), crear una OAuth App en GitHub con el
 callback que indica su README, cargar las variables y, en el `backend` de `config.yml`, sumar `base_url`
 y `oauth` en `auth_methods`.
+
+## Datos pendientes
+
+Revisado el 2026-12-01. Nada de esto se ve roto en la web: lo que falta simplemente no se muestra.
+
+**Textos entre corchetes** (en "Página principal"):
+
+- Historia: el segundo párrafo (cómo empezó, quién está en la cocina, por qué el nombre).
+- Preguntas frecuentes: la respuesta de la segunda pregunta (si hace falta reservar y en qué épocas).
+- Blog: el resumen de la nota de ejemplo (está en borrador: completarla o borrarla). Sin notas publicadas,
+  el blog no aparece en el menú.
+
+**A confirmar con el cliente:**
+
+- Coordenadas de los tres locales (salieron de OpenStreetMap): revisar que el marcador caiga en la puerta.
+- Dirección de El Abasto ("Av. San Martín 1234"): parece un número de ejemplo.
+- Foto de El Abasto (`elabasto.jpeg`): es el logo, no una foto del salón (y la descripción dice "Salón de
+  El Abasto"). Subir una foto del local.
+- "Qué se ve en la foto" de la página "Nuestra historia".
+- Fotos y logos provisorios recortados del PDF: cambiarlos por los originales.
+
+**Sin cargar:**
+
+- "Código de Google del local" (`googlePlaceId`) de los tres: sin eso no hay reseñas automáticas.
+- Variables `GOOGLE_PLACES_API_KEY` y `BEHOLD_FEED_URL` en Cloudflare.
+- Reseñas y fotos de Instagram manuales: sin claves ni manuales, esas dos secciones no se publican.
+
+## Para pasar a producción
+
+Solo con el OK de Herni, desde `dev` actualizado y probado (`npm run check && npm run build && npm run preview`):
+
+```bash
+git switch dev && git pull
+git fetch origin && git merge origin/main
+git switch main && git pull && git merge --no-ff dev && git push origin main
+git switch dev
+```
+
+Después de publicar:
+
+1. Escanear un folleto: `https://elabastorestaurant.com.ar/cartas` tiene que abrir.
+2. Cargar `https://elabastorestaurant.com.ar/sitemap.xml` en
+   [Google Search Console](https://search.google.com/search-console).
+3. Probar la portada, una nota y la carta de Las Barricas en la
+   [prueba de resultados enriquecidos](https://search.google.com/test/rich-results).
+4. Cargar las claves de Google y Behold (ver "Reseñas de Google e Instagram") y volver a publicar.
+5. Paneles: en [Pages CMS](https://app.pagescms.org) elegir la rama `main`. Si se elige Sveltia, primero
+   publicar el Worker de login y recién después cambiar la rama en `public/admin/config.yml`.
+
