@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-12-01, commit 75573cd)
 
 # 22 · Portada con video y temas de temporada
 
