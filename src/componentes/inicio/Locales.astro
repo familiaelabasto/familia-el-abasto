@@ -1,9 +1,11 @@
 ---
 // Tres casas, una misma cocina: una tarjeta por local con los datos de sitio.json.
 import { sitio, inicio, mostrar, linkTelefono, linkDeMenu, ANCLAS_DE_INICIO, fondoDeSeccion } from '../../lib/contenido';
+import { tramosDeHorario } from '../../lib/horario';
 
 const { locales: seccion } = inicio;
 const bajada = mostrar(seccion.bajada);
+const mostrarAbierto = seccion.mostrarAbierto !== false;
 const locales = sitio.locales.map((local) => {
   const menu = linkDeMenu(local) ?? '';
   return {
@@ -13,6 +15,8 @@ const locales = sitio.locales.map((local) => {
     telefono: mostrar(local.telefono),
     tel: linkTelefono(local.telefono),
     horario: mostrar(local.horario),
+    // Solo si el horario para Google se entiende: si no, no se dice si está abierto.
+    horarioSchema: mostrarAbierto && tramosDeHorario(mostrar(local.horarioSchema)) ? mostrar(local.horarioSchema) : '',
     menu,
     textoMenu: mostrar(local.textoMenu) || (menu.startsWith('/') ? 'Ver carta' : 'Ver menú'),
     externo: /^https?:/.test(menu),
@@ -27,6 +31,8 @@ const locales = sitio.locales.map((local) => {
       {locales.map((l) => (
         <li class="local">
           <h3>{l.nombre}</h3>
+          {/* Lo completa el script con la hora de Argentina; sin JavaScript queda oculto. */}
+          {l.horarioSchema && <p class="local__estado" data-horario={l.horarioSchema} hidden></p>}
           <address>
             {l.calle && <span>{l.calle}</span>}
             {l.telefono && (l.tel ? <span>Tel. <a href={l.tel}>{l.telefono}</a></span> : <span>Tel. {l.telefono}</span>)}
@@ -42,6 +48,33 @@ const locales = sitio.locales.map((local) => {
     </ul>
   </div>
 </section>
+
+<script>
+  // "Abierto ahora" en cada tarjeta, con la hora de Argentina. Se actualiza al cambiar el minuto.
+  import { estadoDeHorario, textoDeEstado } from '../../lib/horario';
+
+  const marcas = document.querySelectorAll<HTMLElement>('.local__estado[data-horario]');
+  const actualizar = () => {
+    for (const marca of marcas) {
+      const estado = estadoDeHorario(marca.dataset.horario);
+      marca.hidden = !estado;
+      if (!estado) continue;
+      marca.textContent = textoDeEstado(estado);
+      marca.dataset.abierto = String(estado.abierto);
+    }
+  };
+  const cadaMinuto = () => {
+    actualizar();
+    setTimeout(cadaMinuto, 60_000 - (Date.now() % 60_000));
+  };
+  if (marcas.length) {
+    cadaMinuto();
+    // Al volver a la pestaña los temporizadores pueden venir atrasados.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) actualizar();
+    });
+  }
+</script>
 
 <style>
   .locales__bajada {
@@ -72,6 +105,27 @@ const locales = sitio.locales.map((local) => {
     font-size: 1.375rem;
     line-height: 1.2;
   }
+  .local__estado {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+  }
+  .local__estado[hidden] { display: none; }
+  /* Punto lleno si está abierto, hueco si está cerrado: no depende solo del color. */
+  .local__estado::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  .local__estado[data-abierto='true'] { color: var(--oro); }
+  .local__estado[data-abierto='true']::before { background: currentColor; }
   address {
     display: flex;
     flex-direction: column;

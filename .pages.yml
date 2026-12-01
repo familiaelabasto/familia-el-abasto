@@ -168,11 +168,10 @@ content:
                 description: Un párrafo por casilla; los que estén entre corchetes [así] no se muestran. Ej. "Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes."
                 list: true
               - name: fotos
-                label: Fotos (de 1 a 3)
+                label: Fotos
                 type: object
-                description: La primera va grande y las otras dos, chicas debajo. Ej. el salón, la cava y un plato de pasta.
+                description: La primera es la grande. Se ven las 3 primeras; el resto, en la galería. Ej. el salón, la cava y un plato de pasta.
                 list:
-                  max: 3
                   collapsible:
                     collapsed: true
                     summary: "{fotoAlt}"
@@ -276,6 +275,11 @@ content:
                 label: Texto debajo del título (opcional)
                 type: string
                 description: Una línea corta; si queda vacío no se muestra. Ej. "Elegí tu restaurante".
+              - name: mostrarAbierto
+                label: Mostrar "Abierto ahora"
+                type: boolean
+                default: true
+                description: 'Muestra en cada tarjeta si el local está abierto o cerrado, según el horario para Google de cada local. Ej. "Abierto ahora · cierra a las 00 h".'
           - name: resenas
             label: Reseñas de Google
             type: object
@@ -406,6 +410,37 @@ content:
                     label: Link al posteo
                     type: string
                     description: En Instagram, "..." y después "Copiar enlace". Ej. el link copiado, que empieza con https://
+          - name: notas
+            label: Últimas notas del blog
+            type: object
+            description: Las notas más nuevas del blog aparecen solas; los borradores no. Si no hay ninguna publicada, la sección no se muestra.
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. apagalo si no querés mostrar las notas en la página principal.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: pizarron
+                description: Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: Título
+                type: string
+                description: Ej. "Novedades de la casa".
+              - name: cantidad
+                label: Cuántas notas mostrar
+                type: number
+                default: 3
+                description: Entre 1 y 12. Ej. 3.
+                options:
+                  min: 1
+                  max: 12
           - name: preguntas
             label: Preguntas frecuentes
             type: object

@@ -97,7 +97,8 @@
     "mostrar": true,
     "fondo": "papel",
     "titulo": "Tres casas, una misma cocina",
-    "bajada": ""
+    "bajada": "",
+    "mostrarAbierto": true
   },
   "resenas": {
     "mostrar": true,
@@ -114,6 +115,12 @@
     "cuenta": "https://www.instagram.com/elabasto.restaurant/",
     "cantidad": 6,
     "manuales": []
+  },
+  "notas": {
+    "mostrar": true,
+    "fondo": "pizarron",
+    "titulo": "Novedades de la casa",
+    "cantidad": 3
   },
   "preguntas": {
     "mostrar": true,

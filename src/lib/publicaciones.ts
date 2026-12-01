@@ -1,7 +1,7 @@
 // Acceso a las páginas y notas del blog que crea el admin.
 // Los borradores nunca se publican.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { sitio } from './contenido';
+import { sitio, mostrar } from './contenido';
 import { rutaDeCarta } from './carta';
 
 export type Pagina = CollectionEntry<'paginas'>;
@@ -31,8 +31,21 @@ export async function obtenerPaginas(): Promise<Pagina[]> {
   return paginas.sort((a, b) => a.data.orden - b.data.orden || a.data.titulo.localeCompare(b.data.titulo, 'es'));
 }
 
+/**
+ * Notas publicadas, de la más nueva a la más vieja. Los datos pendientes (entre corchetes) no salen:
+ * una nota sin título confirmado no se publica, y un resumen o texto de foto pendiente queda vacío.
+ */
 export async function obtenerNotas(): Promise<Nota[]> {
-  const notas = await getCollection('blog', ({ data }) => !data.borrador);
+  const publicadas = await getCollection('blog', ({ data }) => !data.borrador && !!mostrar(data.titulo));
+  const notas = publicadas.map((nota) => ({
+    ...nota,
+    data: {
+      ...nota.data,
+      descripcion: mostrar(nota.data.descripcion),
+      imagen: mostrar(nota.data.imagen),
+      imagenAlt: mostrar(nota.data.imagenAlt),
+    },
+  }));
   return notas.sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
 }
 

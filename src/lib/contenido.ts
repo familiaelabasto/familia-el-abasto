@@ -94,6 +94,7 @@ const FONDOS_POR_DEFECTO = {
   locales: 'papel',
   resenas: 'pizarron',
   instagram: 'papel',
+  notas: 'pizarron',
   preguntas: 'papel',
 } as const satisfies Record<string, Fondo>;
 
@@ -125,7 +126,7 @@ export interface Inicio {
     titulo: string;
     /** Un párrafo entre corchetes no se muestra. */
     parrafos: string[];
-    /** De 1 a 3 fotos: la primera grande, las otras dos chicas. */
+    /** Sin tope. La primera es la grande; en la sección se ven 3 y el resto, en la galería. */
     fotos: Foto[];
     /** Opcional. Si lleva a una página del sitio que no existe, no se muestra. */
     boton?: Boton;
@@ -139,7 +140,14 @@ export interface Inicio {
     platos: ({ titulo: string; texto: string } & Foto)[];
   };
   /** Las tarjetas salen de los locales (sitio.json). */
-  locales: { mostrar: boolean; fondo?: string; titulo: string; bajada?: string };
+  locales: {
+    mostrar: boolean;
+    fondo?: string;
+    titulo: string;
+    bajada?: string;
+    /** "Abierto ahora" / "Cerrado" en cada tarjeta, según el horarioSchema del local. */
+    mostrarAbierto: boolean;
+  };
   /** Reseñas de Google: se traen solas al publicar; las manuales son el respaldo. */
   resenas: {
     mostrar: boolean;
@@ -160,6 +168,14 @@ export interface Inicio {
     cuenta: string;
     cantidad: number;
     manuales: ({ link: string } & Foto)[];
+  };
+  /** Últimas notas del blog (sin borradores). */
+  notas: {
+    mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
+    titulo: string;
+    cantidad: number;
   };
   preguntas: {
     mostrar: boolean;
@@ -222,12 +238,13 @@ const INICIO: Inicio = {
   },
   historia: { mostrar: true, etiqueta: '', titulo: '', parrafos: [''], fotos: [FOTO], boton: BOTON },
   cocina: { mostrar: true, frase: '', titulo: '', platos: [{ titulo: '', texto: '', ...FOTO }] },
-  locales: { mostrar: true, titulo: '', bajada: '' },
+  locales: { mostrar: true, titulo: '', bajada: '', mostrarAbierto: true },
   resenas: {
     mostrar: true, titulo: '', estrellasMinimas: 4, cantidad: 6,
     manuales: [{ autor: '', local: '', estrellas: 5, texto: '', link: '' }],
   },
   instagram: { mostrar: true, titulo: '', cuenta: '', cantidad: 6, manuales: [{ link: '', ...FOTO }] },
+  notas: { mostrar: true, titulo: 'Novedades de la casa', cantidad: 3 },
   preguntas: { mostrar: true, titulo: '', lista: [{ pregunta: '', respuesta: '' }] },
   pie: { mostrar: true, titulo: '', tituloRedes: '', tituloPedidos: '' },
 };
