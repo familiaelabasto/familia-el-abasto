@@ -131,6 +131,20 @@ collections:
                 hint: Ej. "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos".
                 widget: string
                 required: false
+              - name: video
+                label: 'Video de fondo (opcional)'
+                hint: '10 a 20 segundos, sin sonido, horizontal, menos de 8 MB. Se repite solo. Con más de 25 MB no se usa (queda la foto) y GitHub no acepta archivos de más de 100 MB. La foto de fondo se ve mientras carga.'
+                widget: file
+                required: false
+                media_folder: /public/videos
+                public_folder: /videos
+              - name: videoWebm
+                label: 'Video en .webm (opcional)'
+                hint: 'Opcional: el mismo video en formato .webm, que suele pesar menos. Ej. portada.webm.'
+                widget: file
+                required: false
+                media_folder: /public/videos
+                public_folder: /videos
               - name: botonPrincipal
                 label: Botón principal (bordó)
                 widget: object
@@ -991,6 +1005,87 @@ collections:
                 value: normal
               - label: "Intensa"
                 value: intensa
+          - name: temporadas
+            label: Temas de temporada
+            hint: 'Colores y adornos para una época: se prenden y se apagan solos entre "Desde" y "Hasta" (la web se publica todos los días a las 06:00). Las fechas son de un año en particular: para repetirla, cambiales el año. Si dos se pisan, gana la de más arriba. Ej. "Invierno" en julio.'
+            widget: list
+            required: false
+            collapsed: true
+            summary: "{{fields.nombre}}"
+            fields:
+              - name: nombre
+                label: 'Nombre'
+                hint: 'Para reconocerla. Entre corchetes queda apagada: sacalos para activarla. Ej. "Invierno".'
+                widget: string
+                required: false
+              - name: desde
+                label: 'Desde'
+                hint: 'Primer día, incluido. Sin las dos fechas no se activa. Ej. 15/12/2026.'
+                widget: datetime
+                required: false
+                type: date
+                format: YYYY-MM-DD
+              - name: hasta
+                label: 'Hasta'
+                hint: 'Último día, incluido. Ej. 06/01/2027.'
+                widget: datetime
+                required: false
+                type: date
+                format: YYYY-MM-DD
+              - name: paleta
+                label: 'Paleta (opcional)'
+                hint: 'Si queda vacía se usan los colores de siempre.'
+                widget: select
+                required: false
+                options:
+                  - label: "Pizarrón y vino"
+                    value: pizarron-vino
+                  - label: "Bosque patagónico"
+                    value: bosque
+                  - label: "Lago Lácar"
+                    value: lago
+                  - label: "Otoño en la cordillera"
+                    value: otono
+                  - label: "Nieve"
+                    value: nieve
+              - name: detalle
+                label: 'Adorno'
+                hint: 'Dibujos suaves en la portada y bajo el encabezado. Ej. "Guirnalda de luces" para las fiestas.'
+                widget: select
+                required: false
+                options:
+                  - label: "Ninguno"
+                    value: ninguno
+                  - label: "Copos de nieve"
+                    value: copos
+                  - label: "Guirnalda de luces"
+                    value: guirnalda
+                  - label: "Hojas de otoño"
+                    value: hojas
+                  - label: "Sol de verano"
+                    value: sol
+              - name: frase
+                label: 'Frase a mano (opcional)'
+                hint: 'Reemplaza la de la portada. Ej. "Felices fiestas".'
+                widget: string
+                required: false
+              - name: foto
+                label: 'Foto de la portada (opcional)'
+                hint: 'Reemplaza la foto (y el video) de la portada. Ej. el salón decorado.'
+                widget: image
+                required: false
+              - name: fotoAlt
+                label: 'Qué se ve en la foto'
+                hint: 'Ej. "Salón de El Abasto con luces de Navidad".'
+                widget: string
+                required: false
+              - name: video
+                label: 'Video de la portada (opcional)'
+                hint: '10 a 20 segundos, sin sonido, horizontal, menos de 8 MB. Se repite solo. Con más de 25 MB no se usa (queda la foto) y GitHub no acepta archivos de más de 100 MB. La foto de fondo se ve mientras carga.'
+                widget: file
+                required: false
+                media_folder: /public/videos
+                public_folder: /videos
   - divider: true
   - name: cartas
     label: Cartas (página del QR)

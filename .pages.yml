@@ -10,9 +10,17 @@
 # "[Dirección de Luisa del Abasto]". Mientras estén así no se muestran en la web.
 
 media:
-  input: public/fotos
-  output: /fotos
-  categories: [image]
+  # La primera es la que usan los campos de foto.
+  - name: fotos
+    label: Fotos
+    input: public/fotos
+    output: /fotos
+    categories: [image]
+  - name: videos
+    label: Videos
+    input: public/videos
+    output: /videos
+    extensions: [mp4, webm]
 
 content:
   - name: pagina-principal
@@ -104,6 +112,20 @@ content:
                 label: Qué se ve en la foto
                 type: string
                 description: Ej. "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos".
+              - name: video
+                label: 'Video de fondo (opcional)'
+                type: file
+                description: '10 a 20 segundos, sin sonido, horizontal, menos de 8 MB. Se repite solo. Con más de 25 MB no se usa (queda la foto) y GitHub no acepta archivos de más de 100 MB. La foto de fondo se ve mientras carga.'
+                options:
+                  media: videos
+                  extensions: [mp4]
+              - name: videoWebm
+                label: 'Video en .webm (opcional)'
+                type: file
+                description: 'Opcional: el mismo video en formato .webm, que suele pesar menos. Ej. portada.webm.'
+                options:
+                  media: videos
+                  extensions: [webm]
               - name: botonPrincipal
                 label: Botón principal (bordó)
                 type: object
@@ -844,6 +866,72 @@ content:
                 - { value: suave, label: "Suave" }
                 - { value: normal, label: "Normal" }
                 - { value: intensa, label: "Intensa" }
+          - name: temporadas
+            label: Temas de temporada
+            type: object
+            description: 'Colores y adornos para una época: se prenden y se apagan solos entre "Desde" y "Hasta" (la web se publica todos los días a las 06:00). Las fechas son de un año en particular: para repetirla, cambiales el año. Si dos se pisan, gana la de más arriba. Ej. "Invierno" en julio.'
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{nombre}"
+            fields:
+              - name: nombre
+                label: 'Nombre'
+                type: string
+                description: 'Para reconocerla. Entre corchetes queda apagada: sacalos para activarla. Ej. "Invierno".'
+              - name: desde
+                label: 'Desde'
+                type: date
+                description: 'Primer día, incluido. Sin las dos fechas no se activa. Ej. 15/12/2026.'
+                options:
+                  format: yyyy-MM-dd
+              - name: hasta
+                label: 'Hasta'
+                type: date
+                description: 'Último día, incluido. Ej. 06/01/2027.'
+                options:
+                  format: yyyy-MM-dd
+              - name: paleta
+                label: 'Paleta (opcional)'
+                type: select
+                description: 'Si queda vacía se usan los colores de siempre.'
+                options:
+                  values:
+                    - { value: pizarron-vino, label: "Pizarrón y vino" }
+                    - { value: bosque, label: "Bosque patagónico" }
+                    - { value: lago, label: "Lago Lácar" }
+                    - { value: otono, label: "Otoño en la cordillera" }
+                    - { value: nieve, label: "Nieve" }
+              - name: detalle
+                label: 'Adorno'
+                type: select
+                description: 'Dibujos suaves en la portada y bajo el encabezado. Ej. "Guirnalda de luces" para las fiestas.'
+                options:
+                  values:
+                    - { value: ninguno, label: "Ninguno" }
+                    - { value: copos, label: "Copos de nieve" }
+                    - { value: guirnalda, label: "Guirnalda de luces" }
+                    - { value: hojas, label: "Hojas de otoño" }
+                    - { value: sol, label: "Sol de verano" }
+              - name: frase
+                label: 'Frase a mano (opcional)'
+                type: string
+                description: 'Reemplaza la de la portada. Ej. "Felices fiestas".'
+              - name: foto
+                label: 'Foto de la portada (opcional)'
+                type: image
+                description: 'Reemplaza la foto (y el video) de la portada. Ej. el salón decorado.'
+              - name: fotoAlt
+                label: 'Qué se ve en la foto'
+                type: string
+                description: 'Ej. "Salón de El Abasto con luces de Navidad".'
+              - name: video
+                label: 'Video de la portada (opcional)'
+                type: file
+                description: '10 a 20 segundos, sin sonido, horizontal, menos de 8 MB. Se repite solo. Con más de 25 MB no se usa (queda la foto) y GitHub no acepta archivos de más de 100 MB. La foto de fondo se ve mientras carga.'
+                options:
+                  media: videos
+                  extensions: [mp4]
 
   - name: carta-qr
     type: group
