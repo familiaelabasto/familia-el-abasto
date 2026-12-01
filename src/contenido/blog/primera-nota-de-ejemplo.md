@@ -1,10 +1,11 @@
 ---
-titulo: "[Título de la primera nota]"
-descripcion: "[Resumen de una o dos líneas: aparece en Google y en la lista del blog]"
+titulo: Nota de prueba
+descripcion: '[Resumen de una o dos líneas: aparece en Google y en la lista del blog]'
 fecha: 2026-11-20
-imagen: ""
-imagenAlt: ""
-borrador: true
+imagen: /fotos/el-abasto-salon.webp
+imagenAlt: barra del abasto
+borrador: false
 ---
 
-[Nota de ejemplo. Mientras "Borrador" esté marcado no se publica. Ideas: la receta de las pastas caseras, un plato regional de la temporada, el vino del mes de Las Barricas.]
+**esto es una nota de prueba, nos gusta probar cosas nuevas mientras probamos. lo viejo funciona Juan**<figure><img src="/fotos/luisa-plato.webp" alt="" title="un titulo"><figcaption>cocina de verdad</figcaption></figure>
+**seguimos editando esta nota perrona**
