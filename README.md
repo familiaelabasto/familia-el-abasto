@@ -97,6 +97,13 @@ En el panel, "Apariencia" elige la paleta y la intensidad (`src/contenido/aparie
 Si un tono no se lee, el build lo corrige y avisa en la consola (`[colores] ...`). `npm test` prueba todas las
 combinaciones. No escribir colores sueltos en los componentes: usar las variables CSS.
 
+## Video en la portada y temporadas
+
+- Video: "Portada" → "Video de fondo" (`public/videos/`). La foto es lo que se ve mientras carga, con datos ahorrados,
+  conexión lenta o "reducir movimiento". Con más de 25 MB no se usa y `postbuild` lo saca de `dist/`.
+- Temporadas: "Apariencia" → "Temas de temporada" (`apariencia.json`). Se aplican según la fecha del build (Argentina).
+  Las dos de ejemplo están apagadas con el nombre entre corchetes. Probar una fecha: `FECHA_BUILD=2026-12-20 npm run build`.
+
 ## Páginas y blog (autoadministrable)
 
 Desde el panel, el admin puede:

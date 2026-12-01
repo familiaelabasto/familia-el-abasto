@@ -30,3 +30,23 @@ export function estaVigente(desde: string | null | undefined, hasta: string | nu
   // Con el formato yyyy-MM-dd, comparar los textos es comparar las fechas.
   return (!inicio || hoy >= inicio) && (!fin || hoy <= fin);
 }
+
+/**
+ * ¿`hoy` cae en la temporada? A diferencia del aviso, necesita las dos fechas. Si "hasta" es anterior
+ * a "desde" (15/12 al 06/01 cargado con el mismo año), termina al año siguiente.
+ */
+export function estaEnTemporada(desde: string | undefined, hasta: string | undefined, hoy: string): boolean {
+  const inicio = desde?.trim() ?? '';
+  let fin = hasta?.trim() ?? '';
+  if (!esFecha(inicio) || !esFecha(fin)) return false;
+  if (fin < inicio) fin = `${Number(inicio.slice(0, 4)) + 1}${fin.slice(4)}`;
+  return hoy >= inicio && hoy <= fin;
+}
+
+/** La primera temporada de la lista que está en fecha. Un nombre entre corchetes la deja apagada. */
+export function temporadaVigente<T extends { nombre?: string; desde?: string; hasta?: string }>(
+  temporadas: T[],
+  hoy: string,
+): T | undefined {
+  return temporadas.find((t) => !t.nombre?.trim().startsWith('[') && estaEnTemporada(t.desde, t.hasta, hoy));
+}

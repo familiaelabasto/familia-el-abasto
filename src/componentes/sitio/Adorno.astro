@@ -1,0 +1,91 @@
+---
+// Adornos de temporada, dibujados en SVG con los colores de la paleta. Son decorativos: van detrás del
+// texto de la portada y en el borde de abajo del encabezado, y no reciben clics.
+import type { Detalle } from '../../lib/temporada';
+
+interface Props {
+  detalle: Detalle;
+  lugar: 'portada' | 'borde';
+}
+const { detalle, lugar } = Astro.props;
+
+// Lugares en la portada: [izquierda %, arriba %, tamaño en rem]. Lejos del título (abajo a la izquierda).
+const SUELTOS: Record<'copos' | 'hojas', [number, number, number][]> = {
+  copos: [
+    [4, 6, 0.8], [17, 12, 0.5], [31, 4, 1.1], [46, 10, 0.6], [58, 22, 0.9], [66, 6, 1.4], [74, 38, 0.5],
+    [81, 16, 1], [88, 52, 0.7], [93, 8, 0.6], [69, 66, 1.1], [84, 76, 0.5], [95, 34, 1.2], [60, 84, 0.6],
+  ],
+  hojas: [[63, 8, 1.6], [76, 24, 2.4], [90, 12, 1.4], [86, 55, 1.8], [69, 70, 1.3], [94, 78, 2.2], [40, 5, 1.1]],
+};
+const sueltos = detalle === 'copos' || detalle === 'hojas' ? SUELTOS[detalle] : [];
+// Colores de las luces de la guirnalda, en orden.
+const LUCES = ['var(--dorado)', 'var(--papel)', 'var(--acento-claro)'];
+const FOCOS = [[20, 11], [50, 17], [80, 11]];
+---
+<div class={`adorno adorno--${lugar} adorno--${detalle}`} aria-hidden="true">
+  {lugar === 'portada' && sueltos.map(([x, y, tam], i) => (
+    <svg class="suelto" viewBox="-10 -10 20 20" style={`left:${x}%;top:${y}%;width:${tam}rem;animation-delay:-${i * 1.7}s`}>
+      {detalle === 'copos' ? (
+        <path d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5" stroke="var(--papel)" stroke-width="2" stroke-linecap="round" />
+      ) : (
+        <g transform={`rotate(${(i * 67) % 360})`}>
+          <path d="M0-9C7-5 7 4 0 7C-7 4-7-5 0-9Z" fill={i % 2 ? 'var(--dorado)' : 'var(--acento-claro)'} />
+          <path d="M0-5V10" stroke="var(--pizarron)" stroke-width="0.8" />
+        </g>
+      )}
+    </svg>
+  ))}
+
+  {detalle === 'sol' && lugar === 'portada' && (
+    <svg class="sol" viewBox="-50 -50 100 100">
+      <circle r="17" fill="var(--dorado)" />
+      <g class="sol__rayos" stroke="var(--dorado)" stroke-width="3" stroke-linecap="round">
+        {Array.from({ length: 12 }, (_, i) => <path d="M0-25V-40" transform={`rotate(${i * 30})`} />)}
+      </g>
+    </svg>
+  )}
+
+  {(detalle === 'guirnalda' || lugar === 'borde') && (
+    <svg class="tira" width="100%" height="26">
+      <defs>
+        <pattern id={`tira-${lugar}`} width="100" height="26" patternUnits="userSpaceOnUse">
+          {detalle === 'guirnalda' && (
+            <>
+              <path d="M0 2Q50 30 100 2" fill="none" stroke="var(--guia)" stroke-width="1" />
+              {FOCOS.map(([x, y], i) => <ellipse class="luz" cx={x} cy={y + 4} rx="3" ry="4.5" fill={LUCES[i]} style={`animation-delay:-${i * 2}s`} />)}
+            </>
+          )}
+          {detalle === 'copos' && <path d="M0 0H100V4C88 4 86 11 74 11S60 5 48 5S34 9 24 9S10 4 0 4Z" fill="var(--papel)" />}
+          {detalle === 'hojas' && (
+            <>
+              <path d="M20 2c6 3 6 9 0 12c-6-3-6-9 0-12Z" fill="var(--dorado)" transform="rotate(-35 20 8)" />
+              <path d="M68 1c5 3 5 8 0 10c-5-2-5-7 0-10Z" fill="var(--acento-claro)" transform="rotate(40 68 6)" />
+            </>
+          )}
+          {detalle === 'sol' && <path d="M0 0H100V2H0ZM38 2a12 12 0 0 0 24 0Z" fill="var(--dorado)" />}
+        </pattern>
+      </defs>
+      <rect width="100%" height="26" fill={`url(#tira-${lugar})`} />
+    </svg>
+  )}
+</div>
+
+<style>
+  .adorno { position: absolute; pointer-events: none; }
+  /* Mismo nivel que el velo y después en el HTML: arriba de la foto, debajo del texto. */
+  .adorno--portada { inset: 0; z-index: -1; overflow: hidden; }
+  .adorno--borde { top: 100%; left: 0; right: 0; height: 26px; }
+  .tira { display: block; }
+  .suelto { position: absolute; height: auto; opacity: 0.6; }
+  .sol { position: absolute; top: -1.5rem; right: -1.5rem; width: clamp(7rem, 20vw, 13rem); height: auto; opacity: 0.85; }
+  @media (prefers-reduced-motion: no-preference) {
+    .adorno--copos .suelto { animation: caer 18s ease-in-out infinite alternate; }
+    .adorno--hojas .suelto { animation: mecer 12s ease-in-out infinite alternate; }
+    .luz { animation: brillar 6s ease-in-out infinite alternate; }
+    .sol__rayos { animation: girar 120s linear infinite; }
+  }
+  @keyframes caer { to { transform: translate(0.5rem, 2.5rem); } }
+  @keyframes mecer { to { transform: translateY(0.75rem) rotate(25deg); } }
+  @keyframes brillar { to { opacity: 0.45; } }
+  @keyframes girar { to { transform: rotate(360deg); } }
+</style>

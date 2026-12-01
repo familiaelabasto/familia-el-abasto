@@ -1,4 +1,22 @@
 {
   "paleta": "pizarron-vino",
-  "intensidad": "normal"
+  "intensidad": "normal",
+  "temporadas": [
+    {
+      "nombre": "[Invierno]",
+      "desde": "2027-07-01",
+      "hasta": "2027-07-31",
+      "paleta": "lago",
+      "detalle": "copos",
+      "frase": "Invierno en San Martín de los Andes"
+    },
+    {
+      "nombre": "[Fiestas]",
+      "desde": "2026-12-15",
+      "hasta": "2027-01-06",
+      "paleta": "bosque",
+      "detalle": "guirnalda",
+      "frase": "Felices fiestas"
+    }
+  ]
 }

@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/quitar-archivos-pesados.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

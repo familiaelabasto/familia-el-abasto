@@ -4,8 +4,10 @@ import { apariencia, sitio, type Local } from './contenido';
 import {
   variablesDePaleta, coloresDeTono, cssDeVariables, idDePaleta, idDeIntensidad, idDeTono,
 } from './apariencia';
+import { temporada } from './temporada';
 
-const paleta = idDePaleta(apariencia.paleta);
+// La temporada puede traer su propia paleta.
+const paleta = idDePaleta(temporada?.paleta || apariencia.paleta);
 const intensidad = idDeIntensidad(apariencia.intensidad);
 const { variables, avisos } = variablesDePaleta(paleta, intensidad);
 
