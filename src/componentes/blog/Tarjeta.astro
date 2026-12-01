@@ -1,0 +1,71 @@
+---
+// Tarjeta de una nota: la usan la lista del blog y "Seguí leyendo". Toda la tarjeta lleva a la nota.
+import Foto from '../sitio/Foto.astro';
+import { formatearFecha, fechaISO, type Nota } from '../../lib/publicaciones';
+
+interface Props {
+  nota: Nota;
+  /** La más nueva del blog: grande y con la foto al costado en pantallas anchas. */
+  destacada?: boolean;
+  /** Nivel del título, según dónde esté la tarjeta. */
+  nivel?: 'h2' | 'h3';
+}
+const { nota, destacada = false, nivel: Titulo = 'h2' } = Astro.props;
+const { id, data } = nota;
+---
+<article class:list={['tarjeta', { 'tarjeta--destacada': destacada, 'tarjeta--con-foto': data.imagen }]}>
+  {data.imagen && (
+    <Foto
+      src={data.imagen}
+      alt={data.imagenAlt ?? ''}
+      sizes={destacada ? '(min-width: 60rem) 42rem, 100vw' : '(min-width: 48rem) 24rem, 100vw'}
+      prioridad={destacada}
+    />
+  )}
+  <div class="tarjeta__texto">
+    <time datetime={fechaISO(data.fecha)}>{formatearFecha(data.fecha)}</time>
+    <Titulo class="tarjeta__titulo"><a href={`/blog/${id}`}>{data.titulo}</a></Titulo>
+    {data.descripcion && <p>{data.descripcion}</p>}
+  </div>
+</article>
+
+<style>
+  .tarjeta {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: var(--tarjeta);
+    border: 1px solid rgb(28 33 30 / 0.12);
+    border-radius: 10px;
+  }
+  .tarjeta :global(img) {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  }
+  .tarjeta__texto { padding: 1.25rem 1.5rem 1.5rem; }
+  time { font-size: 0.875rem; color: var(--texto-suave); }
+  .tarjeta__titulo {
+    margin: 0.25rem 0 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+  .tarjeta__titulo a { text-decoration: none; color: var(--vino); }
+  .tarjeta__titulo a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+  .tarjeta__titulo a:focus-visible { outline: none; }
+  .tarjeta__titulo a:focus-visible::after { outline: 3px solid var(--vino); outline-offset: -3px; }
+  .tarjeta:hover .tarjeta__titulo a { text-decoration: underline; text-underline-offset: 4px; }
+  p { margin: 0.5rem 0 0; color: var(--texto-suave); font-size: 0.9375rem; }
+
+  .tarjeta--destacada .tarjeta__titulo { font-size: clamp(1.625rem, 4vw, 2.25rem); }
+  .tarjeta--destacada p { font-size: 1.0625rem; }
+  @media (min-width: 60rem) {
+    .tarjeta--destacada.tarjeta--con-foto {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: center;
+    }
+    .tarjeta--destacada.tarjeta--con-foto :global(img) { height: 100%; aspect-ratio: 3 / 2; }
+    .tarjeta--destacada .tarjeta__texto { padding: 2rem 2.5rem; }
+  }
+</style>

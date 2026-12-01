@@ -21,6 +21,8 @@ interface Props {
   datosEstructurados?: Record<string, unknown>;
   /** Migas de pan para Google (BreadcrumbList), sin "Inicio": [{ nombre: 'Cartas', ruta: '/cartas' }, { nombre: 'Carta de ...' }]. */
   migas?: Miga[];
+  /** Clase extra del <body> ("marco": páginas con el encabezado y pie comunes). */
+  claseCuerpo?: string;
 }
 const {
   titulo,
@@ -34,6 +36,7 @@ const {
   tipo = 'website',
   datosEstructurados,
   migas,
+  claseCuerpo,
 } = Astro.props;
 
 const ruta = rutaLimpia(Astro.url.pathname);
@@ -80,8 +83,9 @@ const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="text/plain" title="Resumen para modelos de IA" href="/llms.txt" />
     <script type="application/ld+json" set:html={jsonLd} />
+    <slot name="head" />
   </head>
-  <body class={`tema-${tema}`}>
+  <body class:list={[`tema-${tema}`, claseCuerpo]}>
     <slot />
   </body>
 </html>

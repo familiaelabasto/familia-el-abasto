@@ -1,16 +1,26 @@
 ---
-import Base from '../layouts/Base.astro';
+import Contenido from '../layouts/Contenido.astro';
 import { sitio } from '../lib/contenido';
+import { obtenerNotas } from '../lib/publicaciones';
+
+const hayNotas = (await obtenerNotas()).length > 0;
 ---
-<Base titulo={`Página no encontrada · ${sitio.nombre}`} descripcion="No encontramos esta página." indexar={false}>
-  <main class="no-encontrada">
-    <h1>No encontramos esta página</h1>
-    <p><a href="/">Volver al inicio de {sitio.nombre}</a></p>
-  </main>
-</Base>
+<Contenido titulo={`Página no encontrada · ${sitio.nombre}`} descripcion="No encontramos esta página." indexar={false} fuenteMano>
+  <div class="no-encontrada seccion--pizarron">
+    <p class="frase-mano">Uy, se nos pasó el punto</p>
+    <h1 class="titulo-seccion">Esta página no está en la carta</h1>
+    <p class="no-encontrada__texto">Puede que la dirección esté mal escrita o que la página ya no exista. Probá por acá:</p>
+    <div class="no-encontrada__links">
+      <a class="boton boton--vino" href="/cartas">Ver las cartas</a>
+      <a class="boton boton--borde" href="/">Ir al inicio</a>
+      {hayNotas && <a class="boton boton--borde" href="/blog">Leer el blog</a>}
+    </div>
+  </div>
+</Contenido>
 
 <style>
-  .no-encontrada { max-width: 36rem; margin: 0 auto; padding: 4rem 1rem; text-align: center; }
-  h1 { font-family: var(--fuente-titulo); font-weight: 400; color: var(--dorado); line-height: 1.15; }
-  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .no-encontrada { text-align: center; padding: 4rem 1rem 5rem; }
+  h1 { margin-inline: auto; max-width: 18ch; }
+  .no-encontrada__texto { max-width: 40ch; margin: 1rem auto 2rem; color: var(--texto-suave); }
+  .no-encontrada__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 </style>

@@ -29,12 +29,12 @@ const datos = pagina?.data;
 {pagina && datos && contenido && (
   <Contenido
     titulo={`${datos.titulo} · ${sitio.nombre}`}
-    descripcion={datos.descripcion}
+    descripcion={datos.descripcion || `${datos.titulo}. ${sitio.nombre}, ${sitio.ciudad}.`}
     imagen={datos.imagen || undefined}
     imagenAlt={datos.imagenAlt}
     migas={[{ nombre: datos.titulo }]}
   >
-    <Articulo titulo={datos.titulo} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
+    <Articulo titulo={datos.titulo} migas={[{ nombre: datos.titulo }]} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
       <contenido.Content />
     </Articulo>
   </Contenido>

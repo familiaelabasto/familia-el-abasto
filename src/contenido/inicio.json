@@ -141,7 +141,9 @@
     "mostrar": true,
     "fondo": "pizarron",
     "titulo": "Novedades de la casa",
-    "cantidad": 3
+    "cantidad": 3,
+    "frase": "desde nuestra cocina",
+    "bajada": "Lo que se cocina, lo que llega a la cava y lo que pasa en las tres casas."
   },
   "preguntas": {
     "mostrar": true,

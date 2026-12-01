@@ -1,12 +1,31 @@
 ---
-// Encabezado de la principal: logo, nombre y menú de anclas a las secciones.
-// En el celu el menú se pliega detrás de un botón; sin JavaScript queda abierto.
+// Encabezado común de la principal, el blog, las páginas y la 404: logo, nombre y menú.
+// El menú junta las secciones de la principal (anclas), las cartas, las páginas marcadas
+// "Mostrar en el menú" y el blog (si hay notas).
+// En el celu se pliega detrás de un botón; sin JavaScript queda abierto.
 import { sitio, inicio, mostrar, anclaVisible } from '../../lib/contenido';
+import { obtenerPaginas, obtenerNotas } from '../../lib/publicaciones';
+import { rutaLimpia } from '../../lib/rutas';
 
 const logo = mostrar(sitio.logo);
-const enlaces = (inicio.menu ?? [])
+const actual = rutaLimpia(Astro.url.pathname);
+const enInicio = actual === '/';
+const [paginas, notas] = await Promise.all([obtenerPaginas(), obtenerNotas()]);
+
+// Fuera de la principal, "#historia" tiene que ser "/#historia".
+const secciones = (inicio.menu ?? [])
   .map((e) => ({ texto: mostrar(e.texto), ancla: mostrar(e.ancla) }))
-  .filter((e) => e.texto && e.ancla && anclaVisible(e.ancla));
+  .filter((e) => e.texto && e.ancla && anclaVisible(e.ancla))
+  .map((e) => ({ texto: e.texto, href: !enInicio && e.ancla.startsWith('#') ? `/${e.ancla}` : e.ancla }));
+
+const propios = [
+  { texto: 'Cartas', href: '/cartas' },
+  ...paginas.filter((p) => p.data.enMenu).map((p) => ({ texto: p.data.titulo, href: `/${p.id}` })),
+  ...(notas.length ? [{ texto: 'Blog', href: '/blog' }] : []),
+].filter((p) => !secciones.some((s) => s.href === p.href));
+
+const enlaces = [...secciones, ...propios];
+const esActual = (href: string) => actual === href || actual.startsWith(`${href}/`);
 ---
 <header class="encabezado" data-encabezado>
   <div class="encabezado__interior">
@@ -20,10 +39,10 @@ const enlaces = (inicio.menu ?? [])
           <span class="encabezado__icono" aria-hidden="true"></span>
           Menú
         </button>
-        <nav id="menu-principal" class="menu" aria-label="Secciones de la página">
+        <nav id="menu-principal" class="menu" aria-label="Principal">
           <ul role="list">
             {enlaces.map((e) => (
-              <li><a href={e.ancla}>{e.texto}</a></li>
+              <li><a href={e.href} aria-current={esActual(e.href) ? 'page' : undefined}>{e.texto}</a></li>
             ))}
           </ul>
         </nav>
@@ -150,13 +169,14 @@ const enlaces = (inicio.menu ?? [])
     text-decoration: none;
     border-top: 1px solid rgb(244 238 227 / 0.1);
   }
-  .menu a:hover { color: var(--dorado); }
+  .menu a:hover,
+  .menu a[aria-current='page'] { color: var(--dorado); }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 64rem) {
     .encabezado__boton:not([hidden]) { display: none; }
     .menu,
     .con-js .menu { display: block; flex-basis: auto; }
-    .menu ul { display: flex; gap: 0 1.5rem; padding: 0; }
+    .menu ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding: 0; }
     .menu a {
       min-height: 44px;
       font-size: 0.9375rem;
@@ -164,5 +184,6 @@ const enlaces = (inicio.menu ?? [])
       border-bottom: 2px solid transparent;
     }
     .menu a:hover { border-bottom-color: var(--dorado); color: inherit; }
+    .menu a[aria-current='page'] { border-bottom-color: var(--dorado); color: var(--dorado); }
   }
 </style>

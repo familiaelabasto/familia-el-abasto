@@ -531,6 +531,14 @@ content:
                 options:
                   min: 1
                   max: 12
+              - name: frase
+                label: Frase manuscrita del blog
+                type: string
+                description: Va arriba del título en la página del blog. Ej. "desde nuestra cocina".
+              - name: bajada
+                label: Bajada del blog
+                type: text
+                description: Una o dos líneas debajo del título del blog; también la usa Google. Ej. "Lo que se cocina y lo que pasa en las tres casas."
           - name: preguntas
             label: Preguntas frecuentes
             type: object
@@ -846,6 +854,12 @@ content:
             type: date
             required: true
             description: La fecha de la nota; las más nuevas van primero. Ej. 20/11/2026.
+            options:
+              format: yyyy-MM-dd
+          - name: actualizada
+            label: Actualizada el (opcional)
+            type: date
+            description: 'Para Google: solo si cambiaste algo importante de una nota ya publicada. Ej. 01/12/2026.'
             options:
               format: yyyy-MM-dd
           - name: imagen

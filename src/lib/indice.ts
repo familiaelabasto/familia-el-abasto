@@ -8,6 +8,8 @@ export interface Entrada {
   titulo: string;
   descripcion: string;
   fecha?: string;
+  /** Última corrección, para el sitemap. */
+  actualizada?: string;
   tipo: 'principal' | 'pagina' | 'nota';
   cuerpo?: string;
 }
@@ -88,7 +90,7 @@ export async function obtenerIndice(): Promise<Entrada[]> {
     ...cartasInternas,
     ...paginas.map((p) => ({ ruta: `/${p.id}`, titulo: p.data.titulo, descripcion: p.data.descripcion, tipo: 'pagina' as const, cuerpo: p.body })),
     ...(notas.length ? [{ ruta: '/blog', titulo: 'Blog', descripcion: `Notas de ${sitio.nombre}.`, tipo: 'principal' as const }] : []),
-    ...notas.map((n) => ({ ruta: `/blog/${n.id}`, titulo: n.data.titulo, descripcion: n.data.descripcion, fecha: fechaISO(n.data.fecha), tipo: 'nota' as const, cuerpo: n.body })),
+    ...notas.map((n) => ({ ruta: `/blog/${n.id}`, titulo: n.data.titulo, descripcion: n.data.descripcion, fecha: fechaISO(n.data.fecha), actualizada: n.data.actualizada && fechaISO(n.data.actualizada), tipo: 'nota' as const, cuerpo: n.body })),
   ];
 }
 

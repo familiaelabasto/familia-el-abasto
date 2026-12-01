@@ -196,17 +196,36 @@ export function datosDeCarta(carta: Carta, local: Local, site?: URL) {
   };
 }
 
-export function datosDeNota(nota: { titulo: string; descripcion: string; fecha: string; url?: string; imagen?: string; site?: URL }) {
+export function datosDeNota(nota: {
+  titulo: string;
+  descripcion: string;
+  fecha: string;
+  actualizada?: string;
+  url?: string;
+  imagen?: string;
+  site?: URL;
+}) {
+  const logo = valor(sitio.logo);
+  const organizacion = {
+    '@type': 'Organization',
+    '@id': idDelGrupo(nota.site),
+    name: sitio.nombre,
+    url: nota.site?.href,
+    logo: logo && nota.site ? new URL(logo, nota.site).href : undefined,
+  };
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: nota.titulo,
     description: nota.descripcion,
     datePublished: nota.fecha,
+    dateModified: nota.actualizada || undefined,
     url: nota.url,
+    mainEntityOfPage: nota.url,
     image: nota.imagen || undefined,
     inLanguage: 'es-AR',
-    publisher: { '@type': 'Organization', name: sitio.nombre, '@id': idDelGrupo(nota.site) },
+    author: organizacion,
+    publisher: organizacion,
   };
 }
 

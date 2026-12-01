@@ -26,6 +26,8 @@ const blog = defineCollection({
     titulo: z.string().min(1),
     descripcion: z.string().min(1),
     fecha: z.coerce.date(),
+    // Opcional: cuándo se corrigió la nota. El panel puede guardarla vacía.
+    actualizada: z.preprocess((v) => v || undefined, z.coerce.date().optional()),
     imagen: textoOpcional,
     imagenAlt: textoOpcional,
     borrador: z.boolean().default(false),
