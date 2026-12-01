@@ -172,6 +172,11 @@ Si el secreto falta, el workflow falla avisándolo.
    rama `main`. La URL va en el secreto `CF_DEPLOY_HOOK` de GitHub.
    **Pendiente de revisar:** si `CF_DEPLOY_HOOK` todavía tiene la URL de un hook del viejo proyecto
    de Pages, hay que crear el hook en el Worker y reemplazar el secreto.
+4. Vista previa de `dev`: Worker → **Settings** → **Build** → **Branch control** →
+   **Enable Preview Builds**, con el **Preview command** `npx wrangler preview` (necesita wrangler 4.135 o más).
+   Cada push a `dev` arma una vista previa pública pero sin indexar (`X-Robots-Tag: noindex`); el link
+   está en el desplegable **Preview** del Worker. La vista previa tiene sus propias variables: ahí no se
+   consultan Google ni Behold y se ve la muestra de reseñas e Instagram.
 
 ### Conectar el dominio
 
