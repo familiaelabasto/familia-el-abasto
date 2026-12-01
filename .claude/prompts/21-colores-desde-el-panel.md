@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-12-01, commit 0bbcbbd)
 
 # 21 · Colores desde el panel: paletas armadas y un color por local
 
