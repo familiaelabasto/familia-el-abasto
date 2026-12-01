@@ -38,6 +38,21 @@
       "link": "#contacto"
     }
   },
+  "aviso": {
+    "mostrar": false,
+    "fondo": "vino",
+    "etiqueta": "Novedad",
+    "titulo": "",
+    "texto": "",
+    "boton": {
+      "texto": "",
+      "link": ""
+    },
+    "foto": "",
+    "fotoAlt": "",
+    "desde": "",
+    "hasta": ""
+  },
   "historia": {
     "mostrar": true,
     "fondo": "papel",
@@ -99,6 +114,12 @@
     "titulo": "Tres casas, una misma cocina",
     "bajada": "",
     "mostrarAbierto": true
+  },
+  "mapa": {
+    "mostrar": true,
+    "fondo": "pizarron",
+    "titulo": "Dónde estamos",
+    "bajada": ""
   },
   "resenas": {
     "mostrar": true,

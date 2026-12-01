@@ -50,6 +50,9 @@ export interface Local {
   zapan: string;
   instagram: string;
   facebook: string;
+  /** Coordenadas para el mapa y Google. null si faltan. Leer con coordenadasDe(). */
+  latitud: number | null;
+  longitud: number | null;
 }
 
 export interface Sitio {
@@ -92,6 +95,7 @@ const FONDOS_POR_DEFECTO = {
   historia: 'papel',
   cocina: 'pizarron',
   locales: 'papel',
+  mapa: 'pizarron',
   resenas: 'pizarron',
   instagram: 'papel',
   notas: 'pizarron',
@@ -99,6 +103,9 @@ const FONDOS_POR_DEFECTO = {
 } as const satisfies Record<string, Fondo>;
 
 export type SeccionConFondo = keyof typeof FONDOS_POR_DEFECTO;
+
+/** Color de fondo del aviso destacado ("pizarron" lleva detalles dorados). */
+export type FondoDeAviso = 'vino' | 'pizarron';
 
 /** Contenido de la página principal (/). Cada sección se puede apagar con `mostrar: false`. */
 export interface Inicio {
@@ -115,6 +122,22 @@ export interface Inicio {
     fotoAlt: string;
     botonPrincipal: Boton;
     botonSecundario: Boton;
+  };
+  /** Aviso destacado (promo, evento), entre la portada y la historia. */
+  aviso: {
+    mostrar: boolean;
+    /** "vino" o "pizarron". Leer con fondoDeAviso(). */
+    fondo?: string;
+    etiqueta: string;
+    titulo: string;
+    texto: string;
+    boton: Boton;
+    /** Opcional. */
+    foto: string;
+    fotoAlt: string;
+    /** Fechas "yyyy-MM-dd", las dos inclusive y opcionales ('' = sin límite). */
+    desde: string;
+    hasta: string;
   };
   historia: {
     mostrar: boolean;
@@ -147,6 +170,14 @@ export interface Inicio {
     bajada?: string;
     /** "Abierto ahora" / "Cerrado" en cada tarjeta, según el horarioSchema del local. */
     mostrarAbierto: boolean;
+  };
+  /** Mapa con los locales que tienen coordenadas, después de las tarjetas. */
+  mapa: {
+    mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
+    titulo: string;
+    bajada?: string;
   };
   /** Reseñas de Google: se traen solas al publicar; las manuales son el respaldo. */
   resenas: {
@@ -219,7 +250,7 @@ const LOCAL: Local = {
   nombre: '', nombreCorto: '', linea: '', descripcion: '', direccion: '', ciudad: '', provincia: '',
   codigoPostal: '', mapa: '', googlePlaceId: '', telefono: '', horario: '', horarioSchema: '', foto: '',
   fotoAlt: '', logo: '', logoAlt: '', textoMenu: '', menu: '', cartaSlug: '', zapan: '', instagram: '',
-  facebook: '',
+  facebook: '', latitud: null, longitud: null,
 };
 
 const SITIO: Sitio = {
@@ -236,9 +267,13 @@ const INICIO: Inicio = {
   portada: {
     mostrar: true, frase: '', titulo: '', ...FOTO, botonPrincipal: BOTON, botonSecundario: BOTON,
   },
+  aviso: {
+    mostrar: false, etiqueta: '', titulo: '', texto: '', boton: BOTON, ...FOTO, desde: '', hasta: '',
+  },
   historia: { mostrar: true, etiqueta: '', titulo: '', parrafos: [''], fotos: [FOTO], boton: BOTON },
   cocina: { mostrar: true, frase: '', titulo: '', platos: [{ titulo: '', texto: '', ...FOTO }] },
   locales: { mostrar: true, titulo: '', bajada: '', mostrarAbierto: true },
+  mapa: { mostrar: true, titulo: 'Dónde estamos', bajada: '' },
   resenas: {
     mostrar: true, titulo: '', estrellasMinimas: 4, cantidad: 6,
     manuales: [{ autor: '', local: '', estrellas: 5, texto: '', link: '' }],
@@ -307,6 +342,20 @@ export function mostrar(valor: string | undefined | null): string {
 export function fondoDeSeccion(seccion: SeccionConFondo): Fondo {
   const valor = inicio[seccion].fondo?.trim();
   return valor === 'papel' || valor === 'pizarron' ? valor : FONDOS_POR_DEFECTO[seccion];
+}
+
+/** Fondo del aviso destacado ("vino" si no se eligió). */
+export function fondoDeAviso(): FondoDeAviso {
+  return inicio.aviso.fondo?.trim() === 'pizarron' ? 'pizarron' : 'vino';
+}
+
+/** Coordenadas del local, o null si faltan o no sirven (vacías, 0 o fuera de rango). */
+export function coordenadasDe(local: Local): { latitud: number; longitud: number } | null {
+  const latitud = Number(local.latitud);
+  const longitud = Number(local.longitud);
+  // Number(null) y Number('') dan 0, que acá cuenta como dato faltante.
+  if (!latitud || !longitud || Math.abs(latitud) > 90 || Math.abs(longitud) > 180) return null;
+  return { latitud, longitud };
 }
 
 /** De qué lado van las fotos de la historia en pantallas anchas ("derecha" si no se eligió). */
