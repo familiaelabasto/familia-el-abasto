@@ -24,7 +24,7 @@ const notas = await obtenerNotas();
           <div>
             <time datetime={fechaISO(nota.data.fecha)}>{formatearFecha(nota.data.fecha)}</time>
             <h2><a href={`/blog/${nota.id}`}>{nota.data.titulo}</a></h2>
-            <p>{nota.data.descripcion}</p>
+            {nota.data.descripcion && <p>{nota.data.descripcion}</p>}
           </div>
         </li>
       ))}

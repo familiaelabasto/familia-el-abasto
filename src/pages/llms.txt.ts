@@ -8,7 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
   const lista = (tipo: string) =>
     indice
       .filter((e) => e.tipo === tipo)
-      .map((e) => `- [${e.titulo}](${absoluta(e.ruta, site)}): ${e.descripcion}`)
+      .map((e) => `- [${e.titulo}](${absoluta(e.ruta, site)})${e.descripcion ? `: ${e.descripcion}` : ''}`)
       .join('\n');
 
   const secciones = [

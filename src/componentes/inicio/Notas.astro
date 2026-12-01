@@ -1,0 +1,92 @@
+---
+// Últimas notas del blog: llegan solas desde obtenerNotas() (sin borradores ni datos pendientes),
+// así cada nota nueva tiene un link desde la principal. index.astro no la incluye si no hay ninguna.
+import Foto from './Foto.astro';
+import { inicio, mostrar, fondoDeSeccion } from '../../lib/contenido';
+import { formatearFecha, fechaISO, type Nota } from '../../lib/publicaciones';
+
+interface Props {
+  notas: Nota[];
+}
+const { notas } = Astro.props;
+const titulo = mostrar(inicio.notas.titulo) || 'Novedades de la casa';
+---
+<section class={`novedades seccion seccion--${fondoDeSeccion('notas')}`} id="novedades" aria-labelledby="novedades-titulo">
+  <div class="seccion__interior">
+    <h2 id="novedades-titulo" class="titulo-seccion">{titulo}</h2>
+    <ul class="novedades__lista" role="list">
+      {notas.map(({ id, data }) => (
+        <li>
+          <article class="nota">
+            {data.imagen && (
+              <Foto src={data.imagen} alt={data.imagenAlt ?? ''} sizes="(min-width: 48rem) 24rem, 100vw" />
+            )}
+            <div class="nota__texto">
+              <time datetime={fechaISO(data.fecha)}>{formatearFecha(data.fecha)}</time>
+              <h3><a href={`/blog/${id}`}>{data.titulo}</a></h3>
+              {data.descripcion && <p>{data.descripcion}</p>}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+    <a class="boton boton--vino novedades__boton" href="/blog">Ver todas<span class="visualmente-oculto"> las notas</span></a>
+  </div>
+</section>
+
+<style>
+  .novedades__lista {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .nota {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+  }
+  .nota :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .nota__texto { padding: 1.25rem 1.5rem 1.5rem; }
+  time {
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  h3 {
+    margin: 0.25rem 0 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+  h3 a { text-decoration: none; }
+  /* Toda la tarjeta lleva a la nota, con un solo link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+  }
+  h3 a:focus-visible { outline: none; }
+  h3 a:focus-visible::after { outline: 3px solid var(--acento); outline-offset: -3px; }
+  .nota:hover h3 a { color: var(--acento); }
+  .nota p {
+    margin: 0.5rem 0 0;
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+  }
+  .novedades__boton { margin-top: 2rem; }
+  @media (min-width: 48rem) {
+    .novedades__lista { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem; }
+  }
+</style>

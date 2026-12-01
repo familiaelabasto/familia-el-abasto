@@ -15,7 +15,9 @@ export async function getStaticPaths() {
 
 const { nota } = Astro.props as { nota: Nota };
 const { Content } = await render(nota);
-const { titulo, descripcion, fecha, imagen, imagenAlt } = nota.data;
+const { titulo, fecha, imagen, imagenAlt } = nota.data;
+// Sin resumen cargado, Google igual necesita una descripción.
+const descripcion = nota.data.descripcion || `${titulo}. Una nota del blog de ${sitio.nombre}, en ${sitio.ciudad}.`;
 const url = Astro.site ? new URL(rutaLimpia(Astro.url.pathname), Astro.site).href : undefined;
 const imagenAbsoluta = imagen && Astro.site ? new URL(imagen, Astro.site).href : undefined;
 ---

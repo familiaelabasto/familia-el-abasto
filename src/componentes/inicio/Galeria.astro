@@ -1,0 +1,225 @@
+---
+// Galería a pantalla completa con <dialog>. La abre cualquier elemento con data-abre-galeria="<id>"
+// y data-indice="<número de foto>". Las fotos grandes se piden recién al abrirla.
+// Se mueve con las flechas (botones o teclado) y deslizando el dedo; se cierra con Esc o con la cruz.
+import { medidasDeFoto } from '../../lib/fotos';
+
+interface Props {
+  id: string;
+  fotos: { src: string; alt: string }[];
+}
+const { id, fotos } = Astro.props;
+const datos = await Promise.all(fotos.map(async (f) => ({ ...f, ...(await medidasDeFoto(f.src)) })));
+---
+<dialog class="galeria" id={id} aria-label="Galería de fotos" data-fotos={JSON.stringify(datos)}>
+  <button class="galeria__boton galeria__cerrar" type="button">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+    <span class="visualmente-oculto">Cerrar la galería</span>
+  </button>
+  <div class="galeria__escenario"></div>
+  <button class="galeria__boton galeria__anterior" type="button">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+    <span class="visualmente-oculto">Foto anterior</span>
+  </button>
+  <p class="galeria__contador" aria-live="polite"></p>
+  <button class="galeria__boton galeria__siguiente" type="button">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+    <span class="visualmente-oculto">Foto siguiente</span>
+  </button>
+</dialog>
+
+<script>
+  interface FotoDeGaleria {
+    src: string;
+    alt: string;
+    ancho: number;
+    alto: number;
+  }
+
+  function armarGaleria(dialogo: HTMLDialogElement) {
+    const fotos: FotoDeGaleria[] = JSON.parse(dialogo.dataset.fotos ?? '[]');
+    const disparadores = document.querySelectorAll<HTMLElement>(`[data-abre-galeria="${dialogo.id}"]`);
+    // Sin soporte de <dialog>, las miniaturas siguen siendo links a la foto.
+    if (!fotos.length || typeof dialogo.showModal !== 'function') return;
+
+    const escenario = dialogo.querySelector<HTMLElement>('.galeria__escenario')!;
+    const contador = dialogo.querySelector<HTMLElement>('.galeria__contador')!;
+    const cerrar = dialogo.querySelector<HTMLButtonElement>('.galeria__cerrar')!;
+    const anterior = dialogo.querySelector<HTMLButtonElement>('.galeria__anterior')!;
+    const siguiente = dialogo.querySelector<HTMLButtonElement>('.galeria__siguiente')!;
+    let actual = 0;
+    let volverA: HTMLElement | null = null;
+
+    const ver = (indice: number) => {
+      actual = (indice + fotos.length) % fotos.length;
+      const foto = fotos[actual];
+      const img = new Image(foto.ancho, foto.alto);
+      img.alt = foto.alt;
+      img.draggable = false;
+      img.decoding = 'async';
+      img.src = foto.src;
+      // Con la foto a la vista, se adelantan las dos vecinas.
+      img.addEventListener('load', () => {
+        for (const paso of [1, -1]) new Image().src = fotos[(actual + paso + fotos.length) % fotos.length].src;
+      });
+      escenario.replaceChildren(img);
+      contador.textContent = `${actual + 1} / ${fotos.length}`;
+    };
+
+    anterior.hidden = siguiente.hidden = contador.hidden = fotos.length < 2;
+    anterior.addEventListener('click', () => ver(actual - 1));
+    siguiente.addEventListener('click', () => ver(actual + 1));
+    cerrar.addEventListener('click', () => dialogo.close());
+
+    for (const disparador of disparadores) {
+      if (disparador instanceof HTMLAnchorElement) disparador.setAttribute('aria-haspopup', 'dialog');
+      disparador.addEventListener('click', (e) => {
+        // Con Ctrl, Cmd o Mayúsculas se respeta el link (abrir en otra pestaña).
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        volverA = disparador;
+        ver(Number(disparador.dataset.indice) || 0);
+        dialogo.showModal();
+        cerrar.focus();
+      });
+    }
+    // Lo que solo sirve con JavaScript ("+N" y el botón) aparece recién ahora.
+    for (const el of document.querySelectorAll<HTMLElement>('[data-solo-con-js]')) el.hidden = false;
+
+    dialogo.addEventListener('close', () => {
+      escenario.replaceChildren();
+      volverA?.focus();
+    });
+
+    dialogo.addEventListener('keydown', (e) => {
+      if (fotos.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        ver(actual + (e.key === 'ArrowRight' ? 1 : -1));
+      } else if (e.key === 'Tab') {
+        // El foco da la vuelta adentro de la galería.
+        const botones = [cerrar, anterior, siguiente].filter((b) => !b.hidden);
+        const i = botones.indexOf(document.activeElement as HTMLButtonElement);
+        const proximo = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + botones.length) % botones.length;
+        e.preventDefault();
+        botones[proximo].focus();
+      }
+    });
+
+    // Deslizar con el dedo. Con dos dedos (o con la foto ampliada) no cambia de foto.
+    let inicio: { id: number; x: number; y: number } | null = null;
+    escenario.addEventListener('pointerdown', (e) => {
+      inicio = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    });
+    escenario.addEventListener('pointercancel', () => (inicio = null));
+    escenario.addEventListener('pointerup', (e) => {
+      if (!inicio || inicio.id !== e.pointerId) return;
+      const dx = e.clientX - inicio.x;
+      const dy = e.clientY - inicio.y;
+      inicio = null;
+      const ampliada = (window.visualViewport?.scale ?? 1) > 1.05;
+      if (fotos.length > 1 && !ampliada && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        ver(actual + (dx < 0 ? 1 : -1));
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLDialogElement>('dialog.galeria').forEach(armarGaleria);
+</script>
+
+<style>
+  .galeria {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: 100%;
+    max-height: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0.75rem;
+    border: 0;
+    background: var(--pizarron);
+    color: var(--papel);
+    overscroll-behavior: contain;
+  }
+  .galeria[open] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      '. . cerrar'
+      'foto foto foto'
+      'anterior contador siguiente';
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .galeria::backdrop { background: var(--pizarron); }
+  /* La página de atrás no se desplaza mientras la galería está abierta. */
+  :global(html:has(dialog.galeria[open])) { overflow: hidden; }
+
+  .galeria__boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgb(244 238 227 / 0.35);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .galeria__boton[hidden],
+  .galeria__contador[hidden] { display: none; }
+  .galeria__boton:hover { background: rgb(244 238 227 / 0.12); }
+  /* La galería es oscura aunque la sección sea clara: el foco va en dorado. */
+  .galeria .galeria__boton:focus-visible { outline-color: var(--dorado); }
+  .galeria__cerrar { grid-area: cerrar; }
+  .galeria__anterior { grid-area: anterior; }
+  .galeria__siguiente { grid-area: siguiente; }
+  .galeria__contador {
+    grid-area: contador;
+    margin: 0;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .galeria__escenario {
+    grid-area: foto;
+    align-self: stretch;
+    position: relative;
+    min-width: 0;
+    /* El deslizamiento horizontal es para cambiar de foto; ampliar con dos dedos sigue andando. */
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .galeria__escenario :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @media (min-width: 48rem) {
+    .galeria { padding: 1.25rem; }
+    .galeria[open] {
+      grid-template-areas:
+        '. . cerrar'
+        'anterior foto siguiente'
+        '. contador .';
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .galeria[open],
+    .galeria__escenario :global(img) { animation: aparecer 0.2s ease; }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; }
+  }
+</style>

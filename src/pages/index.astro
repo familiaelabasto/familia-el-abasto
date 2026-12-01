@@ -12,9 +12,11 @@ import Pie from '../componentes/inicio/Pie.astro';
 import Resenas from '../componentes/inicio/Resenas.astro';
 import Instagram from '../componentes/inicio/Instagram.astro';
 import Preguntas from '../componentes/inicio/Preguntas.astro';
+import Notas from '../componentes/inicio/Notas.astro';
 import { sitio, inicio, mostrar, seccionesVisiblesDeInicio, preguntasPublicadas } from '../lib/contenido';
 import { obtenerResenas } from '../lib/resenas';
 import { obtenerPublicaciones } from '../lib/instagram';
+import { obtenerNotas } from '../lib/publicaciones';
 import { datosDelGrupo, datosDePreguntas, grafo } from '../lib/seo';
 
 const ver = seccionesVisiblesDeInicio();
@@ -22,6 +24,9 @@ const ver = seccionesVisiblesDeInicio();
 // Fuera de producción, sin datos reales, se ve una muestra ilustrada marcada como "Vista previa".
 const [resenas, publicaciones] = await Promise.all([obtenerResenas(), obtenerPublicaciones()]);
 const preguntas = preguntasPublicadas();
+// Las notas más nuevas del blog (sin borradores); sin ninguna, la sección no se muestra.
+const cantidadDeNotas = Math.min(12, Math.max(1, Math.trunc(Number(inicio.notas.cantidad)) || 3));
+const notas = inicio.notas.mostrar === false ? [] : (await obtenerNotas()).slice(0, cantidadDeNotas);
 const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}`;
 const descripcion = mostrar(inicio.seo.descripcion) || `${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`;
 const imagen = mostrar(inicio.seo.imagen) || undefined;
@@ -45,6 +50,7 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
     {ver.locales && <Locales />}
     {(resenas.resenas.length > 0 || resenas.muestra) && <Resenas datos={resenas} />}
     {(publicaciones.posteos.length > 0 || publicaciones.muestra) && <Instagram datos={publicaciones} />}
+    {notas.length > 0 && <Notas notas={notas} />}
     {preguntas.length > 0 && <Preguntas />}
   </main>
   {ver.pie && <Pie />}
