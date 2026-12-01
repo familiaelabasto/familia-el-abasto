@@ -13,6 +13,7 @@ interface Props {
   imagenAlt?: string;
 }
 const { titulo, migas, imagen, imagenAlt } = Astro.props;
+const SIZES_DE_ARTICULO = '(min-width: 64rem) 60rem, 100vw';
 // Las fotos metidas en el texto también usan las versiones achicadas.
 const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '(min-width: 42rem) 40rem, 100vw');
 ---
@@ -26,7 +27,7 @@ const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '
   </header>
   {imagen && (
     <div class="articulo__marco">
-      <Foto class="articulo__foto" src={imagen} alt={imagenAlt || titulo} sizes="(min-width: 64rem) 60rem, 100vw" prioridad />
+      <Foto class="articulo__foto" src={imagen} alt={imagenAlt || titulo} sizes={SIZES_DE_ARTICULO} recorte={16 / 9} prioridad />
     </div>
   )}
   <div class="columna prosa" set:html={texto} />

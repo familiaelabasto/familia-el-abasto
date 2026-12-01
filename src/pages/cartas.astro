@@ -23,6 +23,8 @@ const masEnlaces = [
   { titulo: mostrar(cartas.webTitulo) || 'Conocé Familia El Abasto', bajada: mostrar(cartas.webBajada), link: linkValido(cartas.webLink) },
 ].filter((e) => e.link);
 
+// En escritorio la caja es 3:2 y las fotos suelen ser más apaisadas: al recortarlas hace falta más ancho.
+const SIZES_DE_FOTO = '(min-width: 64rem) 40rem, (min-width: 36rem) 34rem, 100vw';
 const adaptable = async (ruta: string) => (ruta ? await fotoAdaptable(ruta) : undefined);
 const locales = await Promise.all(sitio.locales.map(async (local) => {
   const tel = linkTelefono(local.telefono);
@@ -58,12 +60,14 @@ const redes = sitio.locales
 
 const dominio = mostrar(sitio.dominio);
 const logo = mostrar(sitio.logo);
+const logoDeGrupo = logo ? await fotoAdaptable(logo) : undefined;
 const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1');
 ---
 <Base
   titulo={`Cartas y reservas · ${nombres} · ${sitio.ciudad}`}
   descripcion={`Menús, pedidos y reservas de ${nombres}, en ${sitio.ciudad}.`}
   imagen={locales[0]?.foto || undefined}
+  precargarSizes={SIZES_DE_FOTO}
   imagenAlt={locales[0]?.fotoAlt || undefined}
   fuenteMano={Boolean(mostrar(sitio.firma))}
   datosEstructurados={datosDelGrupo(Astro.site)}
@@ -71,7 +75,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
   tema="papel"
 >
   <header class="portada">
-    {logo && <img class="portada__logo" src={logo} alt={mostrar(sitio.logoAlt)} width="120" height="112" />}
+    {logoDeGrupo && <img class="portada__logo" {...logoDeGrupo} sizes="120px" alt={mostrar(sitio.logoAlt)} width="120" height="112" />}
     <h1>{sitio.nombre}</h1>
     {mostrar(sitio.lema) && <p class="portada__lema">{sitio.lema}</p>}
     {mostrar(sitio.firma) && <p class="portada__firma">{sitio.firma}</p>}
@@ -104,7 +108,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
                   <img
                     class="local__foto"
                     {...local.fotoWeb}
-                    sizes="(min-width: 60rem) 22rem, (min-width: 36rem) 34rem, 100vw"
+                    sizes={SIZES_DE_FOTO}
                     alt={local.fotoAlt}
                     width="1042"
                     height="386"

@@ -1,7 +1,7 @@
 ---
 // Foto de la principal con sus medidas reales (width/height) leídas en el build.
 // Usa las versiones achicadas de /img/. Carga diferida salvo la de la portada (prioridad alta).
-import { medidasDeFoto, fotoAdaptable } from '../../lib/fotos';
+import { medidasDeFoto, fotoAdaptable, sizesConRecorte } from '../../lib/fotos';
 
 interface Props {
   src: string;
@@ -9,11 +9,17 @@ interface Props {
   /** Tamaño en pantalla, para el navegador ("(min-width: 60rem) 33vw, 100vw"). */
   sizes?: string;
   prioridad?: boolean;
+  /**
+   * Proporción (ancho / alto) de la caja cuando recorta la foto (object-fit: cover), la más "alta" que tenga.
+   * Una foto más apaisada que la caja necesita pedir una versión más ancha.
+   */
+  recorte?: number;
   class?: string;
 }
-const { src, alt, sizes, prioridad = false, class: clase } = Astro.props;
+const { src, alt, sizes, prioridad = false, recorte, class: clase } = Astro.props;
 const { ancho, alto } = await medidasDeFoto(src);
 const adaptable = await fotoAdaptable(src);
+
 ---
 <img
   class={clase}
@@ -22,7 +28,7 @@ const adaptable = await fotoAdaptable(src);
   alt={alt}
   width={ancho}
   height={alto}
-  sizes={adaptable.srcset ? (sizes ?? '100vw') : sizes}
+  sizes={adaptable.srcset ? sizesConRecorte(sizes ?? '100vw', ancho / alto, recorte) : sizes}
   loading={prioridad ? 'eager' : 'lazy'}
   decoding={prioridad ? 'sync' : 'async'}
   fetchpriority={prioridad ? 'high' : undefined}

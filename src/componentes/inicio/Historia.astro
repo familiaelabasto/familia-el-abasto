@@ -36,6 +36,7 @@ const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)
               <Foto
                 src={f.src}
                 alt={f.alt}
+                recorte={i === 0 ? 16 / 9 : 3 / 2}
                 sizes={i === 0 || visibles.length === 1 ? '(min-width: 60rem) 36rem, 100vw' : '(min-width: 60rem) 18rem, 50vw'}
               />
               <span class="visualmente-oculto">Ampliar foto {i + 1} de {fotos.length}</span>

@@ -1,6 +1,7 @@
 // Fotos de public/fotos/: medidas reales y versiones .webp achicadas, leídas y armadas en el build.
 // El cliente sube la foto desde el panel tal como la tiene; el original no se toca y la web usa
 // las versiones de /img/ (las genera src/pages/img/[nombre].webp.ts).
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -61,15 +62,20 @@ export async function medidasDeFoto(ruta: string, respaldo: Medidas = { ancho: 1
   return (archivo && (await leerMedidas(archivo))) || respaldo;
 }
 
-/** "/fotos/Salón nuevo.JPG" -> "salon-nuevo-jpg". La extensión va incluida: puede haber salon.jpg y salon.png. */
+/**
+ * "/fotos/Salón nuevo.JPG" -> "salon-nuevo-jpg-1a2b3c". El final sale del nombre original: así "a b.jpg"
+ * y "a-b.jpg", o dos nombres hechos solo de emojis, no se pisan.
+ */
 function nombreDeVariante(archivo: string): string {
-  return archivo
-    .slice(join(CARPETA_PUBLICA, 'fotos').length + 1)
+  const relativa = archivo.slice(join(CARPETA_PUBLICA, 'fotos').length + 1);
+  const legible = relativa
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+  const huella = createHash('sha1').update(relativa).digest('hex').slice(0, 6);
+  return `${legible}-${huella}`;
 }
 
 async function variantesDeArchivo(archivo: string): Promise<Variante[]> {
@@ -95,6 +101,24 @@ export async function fotoAdaptable(ruta: string): Promise<{ src: string; srcset
   return { src: url(porDefecto), srcset: variantes.map((v) => `${url(v)} ${v.ancho}w`).join(', ') };
 }
 
+/**
+ * Agranda cada medida de `sizes` cuando la caja recorta la foto: "100vw" con una foto 2,7:1 en una caja
+ * 16:9 pasa a "calc(100vw * 1.52)".
+ */
+export function sizesConRecorte(sizes: string, proporcion: number, recorte?: number): string {
+  const factor = recorte ? Math.round((proporcion / recorte) * 100) / 100 : 1;
+  if (!(factor > 1)) return sizes;
+  return sizes
+    .split(',')
+    .map((parte) => parte.trim().replace(/(\S+)$/, `calc($1 * ${factor})`))
+    .join(', ');
+}
+
+/** `sizes` de la foto de la portada: en el celu la caja es más alta que ancha (cerca de 2:3). */
+export function sizesDePortada(proporcion: number): string {
+  return `(max-width: 47.99rem) ${Math.max(100, Math.round((proporcion / 0.65) * 100))}vw, 100vw`;
+}
+
 /** Todas las versiones a generar. Avisa en la consola del build si una foto original pesa demasiado. */
 export async function todasLasVariantes(): Promise<Variante[]> {
   const carpeta = join(CARPETA_PUBLICA, 'fotos');
@@ -112,14 +136,12 @@ export async function todasLasVariantes(): Promise<Variante[]> {
       );
     }
   }
-  const variantes = (await Promise.all(archivos.map(variantesDeArchivo))).flat();
-  // Dos nombres que quedan iguales al limpiarlos ("a b.jpg" y "a-b.jpg"): se usa el primero.
-  return [...new Map(variantes.map((v) => [v.nombre, v])).values()];
+  return (await Promise.all(archivos.map(variantesDeArchivo))).flat();
 }
 
 /** Agrega srcset a las fotos del sitio que van dentro del texto de una nota o página (HTML ya armado). */
 export async function fotosAdaptablesEnHtml(html: string, sizes: string): Promise<string> {
-  const etiquetas = [...new Set(html.match(/<img\b[^>]*>/g) ?? [])];
+  const etiquetas = [...new Set(html.match(/<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/g) ?? [])];
   for (const etiqueta of etiquetas) {
     const ruta = etiqueta.match(/\ssrc="(\/fotos\/[^"]+)"/)?.[1];
     if (!ruta || /\ssrcset=/.test(etiqueta)) continue;

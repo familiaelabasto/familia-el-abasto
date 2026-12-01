@@ -12,6 +12,7 @@ import { sitio, anclaVisible, ANCLAS_DE_INICIO } from '../../lib/contenido';
 import { rutaLimpia } from '../../lib/rutas';
 import { imagenParaCompartir } from '../../lib/compartir';
 import { datosDeNota } from '../../lib/seo';
+import { medidasDeFoto, sizesConRecorte } from '../../lib/fotos';
 
 export async function getStaticPaths() {
   const notas = await obtenerNotas();
@@ -38,6 +39,8 @@ const { nota, otras = [], lista, pagina, paginas } = Astro.props as {
 
 const contenido = nota ? await render(nota) : undefined;
 const datos = nota?.data;
+const medidas = await medidasDeFoto(datos?.imagen ?? '');
+const sizesDeArticulo = sizesConRecorte('(min-width: 64rem) 60rem, 100vw', medidas.ancho / medidas.alto, 16 / 9);
 const titulo = datos?.titulo ?? '';
 // Sin resumen cargado, Google igual necesita una descripción.
 const descripcion = datos?.descripcion || `${titulo}. Una nota del blog de ${sitio.nombre}, en ${sitio.ciudad}.`;
@@ -55,7 +58,7 @@ const imagenDeDatos = datos?.imagen || imagenParaCompartir(undefined, undefined)
     descripcion={descripcion}
     imagen={datos.imagen || undefined}
     imagenAlt={datos.imagenAlt}
-    precargarSizes="(min-width: 64rem) 60rem, 100vw"
+    precargarSizes={sizesDeArticulo}
     tipo="article"
     datosEstructurados={datosDeNota({
       titulo,

@@ -19,7 +19,7 @@ const titulo = mostrar(inicio.notas.titulo) || 'Novedades de la casa';
         <li>
           <article class="nota">
             {data.imagen && (
-              <Foto src={data.imagen} alt={data.imagenAlt ?? ''} sizes="(min-width: 48rem) 24rem, 100vw" />
+              <Foto src={data.imagen} alt={data.imagenAlt ?? ''} sizes="(min-width: 48rem) 24rem, 100vw" recorte={16 / 9} />
             )}
             <div class="nota__texto">
               <time datetime={fechaISO(data.fecha)}>{formatearFecha(data.fecha)}</time>

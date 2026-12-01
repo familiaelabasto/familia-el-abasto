@@ -32,7 +32,7 @@ const externo = /^https?:\/\//i.test(link);
     aria-label={titulo ? undefined : etiqueta || 'Aviso'}
   >
     <div class:list={['seccion__interior', 'aviso__interior', { 'aviso__interior--con-foto': foto }]}>
-      {foto && <Foto class="aviso__foto" src={foto} alt={mostrar(aviso.fotoAlt)} sizes="(min-width: 48rem) 15rem, 100vw" />}
+      {foto && <Foto class="aviso__foto" src={foto} alt={mostrar(aviso.fotoAlt)} sizes="(min-width: 48rem) 15rem, 100vw" recorte={3 / 2} />}
       <div class="aviso__texto">
         {etiqueta && <p class="aviso__etiqueta">{etiqueta}</p>}
         {titulo && <h2 id="aviso-titulo">{titulo}</h2>}
