@@ -32,6 +32,7 @@ const datos = pagina?.data;
     descripcion={datos.descripcion || `${datos.titulo}. ${sitio.nombre}, ${sitio.ciudad}.`}
     imagen={datos.imagen || undefined}
     imagenAlt={datos.imagenAlt}
+    precargarSizes="(min-width: 64rem) 60rem, 100vw"
     migas={[{ nombre: datos.titulo }]}
   >
     <Articulo titulo={datos.titulo} migas={[{ nombre: datos.titulo }]} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>

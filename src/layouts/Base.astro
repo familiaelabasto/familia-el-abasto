@@ -2,6 +2,7 @@
 import { rutaLimpia } from '../lib/rutas';
 import { sitio } from '../lib/contenido';
 import { imagenParaCompartir } from '../lib/compartir';
+import { fotoAdaptable } from '../lib/fotos';
 import { datosDelSitio, datosDeMigas, grafo, type Miga } from '../lib/seo';
 interface Props {
   titulo: string;
@@ -14,6 +15,8 @@ interface Props {
   imagenAlt?: string;
   /** Imagen que se ve primero, si no es `imagen` (ej. el logo de la portada). Se precarga con prioridad alta. */
   precargar?: string;
+  /** El `sizes` del <img> precargado, para que se pida la misma versión. */
+  precargarSizes?: string;
   /** La página usa la letra manuscrita (Caveat) arriba de todo: se precarga. */
   fuenteMano?: boolean;
   tipo?: 'website' | 'article';
@@ -32,6 +35,7 @@ const {
   imagen,
   imagenAlt,
   precargar = imagen,
+  precargarSizes = '100vw',
   fuenteMano = false,
   tipo = 'website',
   datosEstructurados,
@@ -39,6 +43,7 @@ const {
   claseCuerpo,
 } = Astro.props;
 
+const previa = precargar ? await fotoAdaptable(precargar) : undefined;
 const ruta = rutaLimpia(Astro.url.pathname);
 const canonica = Astro.site ? new URL(ruta, Astro.site).href : undefined;
 // Imagen para compartir de 1200×630 (src/pages/og/): la de la foto de la página o la de por defecto.
@@ -63,7 +68,9 @@ const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
     <link rel="preload" href="/fuentes/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fuentes/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
     {fuenteMano && <link rel="preload" href="/fuentes/caveat-600.woff2" as="font" type="font/woff2" crossorigin />}
-    {precargar && <link rel="preload" href={precargar} as="image" fetchpriority="high" />}
+    {previa && (
+      <link rel="preload" href={previa.src} as="image" imagesrcset={previa.srcset} imagesizes={previa.srcset ? precargarSizes : undefined} fetchpriority="high" />
+    )}
     <meta property="og:type" content={tipo} />
     <meta property="og:site_name" content={sitio.nombre} />
     <meta property="og:locale" content="es_AR" />

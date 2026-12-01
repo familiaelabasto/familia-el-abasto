@@ -3,6 +3,7 @@
 // y el texto en Markdown con tipografía para leer cómodo en el celu.
 import Foto from './sitio/Foto.astro';
 import Migas from './sitio/Migas.astro';
+import { fotosAdaptablesEnHtml } from '../lib/fotos';
 import type { Miga } from '../lib/seo';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   imagenAlt?: string;
 }
 const { titulo, migas, imagen, imagenAlt } = Astro.props;
+// Las fotos metidas en el texto también usan las versiones achicadas.
+const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '(min-width: 42rem) 40rem, 100vw');
 ---
 <article class="articulo">
   <header class:list={['articulo__cabecera', imagen ? 'seccion--papel' : 'seccion--pizarron']}>
@@ -23,12 +26,10 @@ const { titulo, migas, imagen, imagenAlt } = Astro.props;
   </header>
   {imagen && (
     <div class="articulo__marco">
-      <Foto class="articulo__foto" src={imagen} alt={imagenAlt ?? ''} sizes="(min-width: 64rem) 60rem, 100vw" prioridad />
+      <Foto class="articulo__foto" src={imagen} alt={imagenAlt || titulo} sizes="(min-width: 64rem) 60rem, 100vw" prioridad />
     </div>
   )}
-  <div class="columna prosa">
-    <slot />
-  </div>
+  <div class="columna prosa" set:html={texto} />
 </article>
 <slot name="despues" />
 

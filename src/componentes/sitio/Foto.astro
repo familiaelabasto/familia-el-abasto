@@ -1,7 +1,7 @@
 ---
 // Foto de la principal con sus medidas reales (width/height) leídas en el build.
-// Carga diferida salvo la de la portada (prioridad alta).
-import { medidasDeFoto } from '../../lib/fotos';
+// Usa las versiones achicadas de /img/. Carga diferida salvo la de la portada (prioridad alta).
+import { medidasDeFoto, fotoAdaptable } from '../../lib/fotos';
 
 interface Props {
   src: string;
@@ -13,14 +13,16 @@ interface Props {
 }
 const { src, alt, sizes, prioridad = false, class: clase } = Astro.props;
 const { ancho, alto } = await medidasDeFoto(src);
+const adaptable = await fotoAdaptable(src);
 ---
 <img
   class={clase}
-  src={src}
+  src={adaptable.src}
+  srcset={adaptable.srcset}
   alt={alt}
   width={ancho}
   height={alto}
-  sizes={sizes}
+  sizes={adaptable.srcset ? (sizes ?? '100vw') : sizes}
   loading={prioridad ? 'eager' : 'lazy'}
   decoding={prioridad ? 'sync' : 'async'}
   fetchpriority={prioridad ? 'high' : undefined}

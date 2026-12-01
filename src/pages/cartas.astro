@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { sitio, cartas, esPendiente, linkTelefono, linkMapa, linkDeMenu } from '../lib/contenido';
 import { obtenerNotas, obtenerPaginas } from '../lib/publicaciones';
 import { datosDelGrupo } from '../lib/seo';
+import { fotoAdaptable } from '../lib/fotos';
 
 const [paginas, notas] = await Promise.all([obtenerPaginas(), obtenerNotas()]);
 
@@ -22,7 +23,8 @@ const masEnlaces = [
   { titulo: mostrar(cartas.webTitulo) || 'Conocé Familia El Abasto', bajada: mostrar(cartas.webBajada), link: linkValido(cartas.webLink) },
 ].filter((e) => e.link);
 
-const locales = sitio.locales.map((local) => {
+const adaptable = async (ruta: string) => (ruta ? await fotoAdaptable(ruta) : undefined);
+const locales = await Promise.all(sitio.locales.map(async (local) => {
   const tel = linkTelefono(local.telefono);
   const zapan = mostrar(local.zapan);
   const direccion = mostrar(local.direccion);
@@ -31,6 +33,8 @@ const locales = sitio.locales.map((local) => {
     nombre: local.nombre,
     linea: mostrar(local.linea),
     foto: mostrar(local.foto),
+    fotoWeb: await adaptable(mostrar(local.foto)),
+    logoWeb: await adaptable(mostrar(local.logo)),
     fotoAlt: mostrar(local.fotoAlt),
     logo: mostrar(local.logo),
     logoAlt: mostrar(local.logoAlt),
@@ -46,7 +50,7 @@ const locales = sitio.locales.map((local) => {
     // Con Zapan, el segundo botón es "Pedir en Zapan". Sin Zapan, "Reservar" llama al teléfono.
     reservar: !zapan && tel,
   };
-});
+}));
 
 const redes = sitio.locales
   .map((local) => ({ nombre: mostrar(local.nombreCorto) || local.nombre, completo: local.nombre, url: mostrar(local.instagram) }))
@@ -58,7 +62,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
 ---
 <Base
   titulo={`Cartas y reservas · ${nombres} · ${sitio.ciudad}`}
-  descripcion={`Menús, pedidos y reservas de ${nombres} en ${sitio.ciudad}. ${mostrar(sitio.lema)}.`}
+  descripcion={`Menús, pedidos y reservas de ${nombres}, en ${sitio.ciudad}.`}
   imagen={locales[0]?.foto || undefined}
   imagenAlt={locales[0]?.fotoAlt || undefined}
   fuenteMano={Boolean(mostrar(sitio.firma))}
@@ -99,7 +103,8 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
                 <div class="local__media">
                   <img
                     class="local__foto"
-                    src={local.foto}
+                    {...local.fotoWeb}
+                    sizes="(min-width: 60rem) 22rem, (min-width: 36rem) 34rem, 100vw"
                     alt={local.fotoAlt}
                     width="1042"
                     height="386"
@@ -108,12 +113,12 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
                     decoding="async"
                   />
                   {/* En escritorio el logo va chico sobre la foto (y sale del encabezado): los títulos quedan alineados. */}
-                  {local.logo && <img class="local__sello" src={local.logo} alt={local.logoAlt} width="56" height="56" loading={i === 0 ? 'eager' : 'lazy'} />}
+                  {local.logo && <img class="local__sello" {...local.logoWeb} sizes="56px" alt={local.logoAlt} width="56" height="56" loading={i === 0 ? 'eager' : 'lazy'} />}
                 </div>
               )}
               <div class="local__cuerpo">
                 <div class="local__encabezado">
-                  {local.logo && <img class:list={['local__logo', { 'local__logo--con-foto': local.foto }]} src={local.logo} alt={local.logoAlt} width="56" height="56" loading={i === 0 ? 'eager' : 'lazy'} />}
+                  {local.logo && <img class:list={['local__logo', { 'local__logo--con-foto': local.foto }]} {...local.logoWeb} sizes="56px" alt={local.logoAlt} width="56" height="56" loading={i === 0 ? 'eager' : 'lazy'} />}
                   <div>
                     <h3 id={`local-${i}`}>{local.nombre}</h3>
                     {local.linea && <p class="local__linea">{local.linea}</p>}

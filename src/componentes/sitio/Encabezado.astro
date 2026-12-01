@@ -5,9 +5,11 @@
 // En el celu se pliega detrás de un botón; sin JavaScript queda abierto.
 import { sitio, inicio, mostrar, anclaVisible } from '../../lib/contenido';
 import { obtenerPaginas, obtenerNotas } from '../../lib/publicaciones';
+import { fotoAdaptable } from '../../lib/fotos';
 import { rutaLimpia } from '../../lib/rutas';
 
 const logo = mostrar(sitio.logo);
+const logoAdaptable = logo ? await fotoAdaptable(logo) : undefined;
 const actual = rutaLimpia(Astro.url.pathname);
 const enInicio = actual === '/';
 const [paginas, notas] = await Promise.all([obtenerPaginas(), obtenerNotas()]);
@@ -30,7 +32,7 @@ const esActual = (href: string) => actual === href || actual.startsWith(`${href}
 <header class="encabezado" data-encabezado>
   <div class="encabezado__interior">
     <a class="marca" href="/">
-      {logo && <img class="marca__logo" src={logo} alt="" width="40" height="38" />}
+      {logoAdaptable && <img class="marca__logo" {...logoAdaptable} sizes="40px" alt="" width="40" height="38" />}
       <span class="marca__nombre">{sitio.nombre}</span>
     </a>
     {enlaces.length > 0 && (

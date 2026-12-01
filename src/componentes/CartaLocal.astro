@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import { sitio, esPendiente, linkTelefono, type Local } from '../lib/contenido';
 import { obtenerCarta, textoPrecio } from '../lib/carta';
 import { datosDeCarta } from '../lib/seo';
+import { fotoAdaptable } from '../lib/fotos';
 
 interface Props {
   local: Local;
@@ -23,6 +24,7 @@ const calle = direccion.split(',')[0].trim();
 const horario = mostrar(local.horario);
 const datoLinea = [calle, horario].filter(Boolean).join(' · ');
 const logo = mostrar(local.logo);
+const logoAdaptable = logo ? await fotoAdaptable(logo) : undefined;
 const tel = linkTelefono(local.telefono);
 const telefono = mostrar(local.telefono);
 
@@ -71,6 +73,7 @@ const descripcion = `${titulo} en ${ciudad}: platos y precios. ${
   imagen={mostrar(local.foto) || undefined}
   imagenAlt={mostrar(local.fotoAlt) || undefined}
   precargar={logo || undefined}
+  precargarSizes="72px"
   datosEstructurados={datosDeCarta(carta, local, Astro.site)}
   migas={[{ nombre: 'Cartas', ruta: '/cartas' }, { nombre: titulo }]}
   tema="papel"
@@ -80,7 +83,7 @@ const descripcion = `${titulo} en ${ciudad}: platos y precios. ${
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
       Las cartas
     </a>
-    {logo && <img class="portada__logo" src={logo} alt={mostrar(local.logoAlt)} width="72" height="72" />}
+    {logoAdaptable && <img class="portada__logo" {...logoAdaptable} sizes="72px" alt={mostrar(local.logoAlt)} width="72" height="72" />}
     <h1>{titulo}</h1>
     {datoLinea && <p class="portada__dato">{datoLinea}</p>}
   </header>
