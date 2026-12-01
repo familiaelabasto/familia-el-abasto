@@ -3,14 +3,14 @@
 // ("Página principal" en Pages CMS); los locales, de sitio.json.
 // Cada sección se puede apagar desde el panel: desaparecen ella y su link del menú.
 import Base from '../layouts/Base.astro';
-import Encabezado from '../componentes/inicio/Encabezado.astro';
+import Encabezado from '../componentes/sitio/Encabezado.astro';
 import Portada from '../componentes/inicio/Portada.astro';
 import Historia from '../componentes/inicio/Historia.astro';
 import Cocina from '../componentes/inicio/Cocina.astro';
 import Locales from '../componentes/inicio/Locales.astro';
 import Mapa from '../componentes/inicio/Mapa.astro';
 import Aviso from '../componentes/inicio/Aviso.astro';
-import Pie from '../componentes/inicio/Pie.astro';
+import Pie from '../componentes/sitio/Pie.astro';
 import Resenas from '../componentes/inicio/Resenas.astro';
 import Instagram from '../componentes/inicio/Instagram.astro';
 import Preguntas from '../componentes/inicio/Preguntas.astro';
@@ -20,6 +20,7 @@ import { obtenerResenas } from '../lib/resenas';
 import { obtenerPublicaciones } from '../lib/instagram';
 import { obtenerNotas } from '../lib/publicaciones';
 import { datosDelGrupo, datosDePreguntas, grafo } from '../lib/seo';
+import '../estilos/sitio.css';
 
 const ver = seccionesVisiblesDeInicio();
 // Reseñas e Instagram se traen al publicar; si fallan, quedan las manuales (o la sección no se muestra).
@@ -28,7 +29,8 @@ const [resenas, publicaciones] = await Promise.all([obtenerResenas(), obtenerPub
 const preguntas = preguntasPublicadas();
 // Las notas más nuevas del blog (sin borradores); sin ninguna, la sección no se muestra.
 const cantidadDeNotas = Math.min(12, Math.max(1, Math.trunc(Number(inicio.notas.cantidad)) || 3));
-const notas = inicio.notas.mostrar === false ? [] : (await obtenerNotas()).slice(0, cantidadDeNotas);
+const todasLasNotas = await obtenerNotas();
+const notas = inicio.notas.mostrar === false ? [] : todasLasNotas.slice(0, cantidadDeNotas);
 const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}`;
 const descripcion = mostrar(inicio.seo.descripcion) || `${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`;
 const imagen = mostrar(inicio.seo.imagen) || undefined;
@@ -42,7 +44,9 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   precargar={fotoPortada || undefined}
   fuenteMano={ver.portada && !!mostrar(inicio.portada.frase)}
   datosEstructurados={grafo(datosDelGrupo(Astro.site), datosDePreguntas(preguntas))}
+  claseCuerpo="marco"
 >
+  {todasLasNotas.length > 0 && <link slot="head" rel="alternate" type="application/rss+xml" title={`Blog de ${sitio.nombre}`} href="/blog/rss.xml" />}
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <Encabezado />
   <main id="contenido">
@@ -61,127 +65,3 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   </main>
   {ver.pie && <Pie />}
 </Base>
-
-<style is:global>
-  :root {
-    --ancho-inicio: 76rem;
-    --margen-inicio: 1rem;
-  }
-  @media (min-width: 48rem) {
-    :root { --margen-inicio: 2.5rem; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
-  /* Las anclas no quedan tapadas por el encabezado fijo. */
-  [id] { scroll-margin-top: 4.5rem; }
-
-  .saltar {
-    position: absolute;
-    left: 1rem;
-    top: -4rem;
-    z-index: 20;
-    padding: 0.5rem 1rem;
-    background: var(--papel);
-    color: var(--pizarron);
-    border-radius: 6px;
-  }
-  .saltar:focus { top: 0.75rem; }
-
-  .seccion { padding-block: 4rem; }
-  /*
-   * Cada sección puede ir sobre papel o sobre pizarrón (se elige en el panel).
-   * Los componentes no usan colores fijos: toman estas variables según el fondo.
-   * --tinta es el color del texto en canales RGB, para usarlo con transparencia.
-   */
-  .seccion--papel {
-    --tinta: 28 33 30;
-    --texto-suave: #4a4f4b;
-    --texto-muestra: rgb(28 33 30 / 0.65);
-    --linea: rgb(28 33 30 / 0.12);
-    --linea-lista: rgb(28 33 30 / 0.15);
-    --superficie: var(--tarjeta);
-    --acento: var(--vino);
-    --acento-hover: var(--vino-oscuro);
-    /* El dorado de la marca no se lee sobre claro: va uno más oscuro. */
-    --oro: #80590f;
-    --oro-borde: #80590f;
-    --oro-tenue: rgb(128 89 15 / 0.4);
-    background: var(--papel);
-    color: var(--pizarron);
-  }
-  .seccion--papel :focus-visible { outline-color: var(--vino); }
-  .seccion--pizarron {
-    --tinta: 244 238 227;
-    --texto-suave: rgb(244 238 227 / 0.75);
-    --texto-muestra: rgb(244 238 227 / 0.55);
-    --linea: rgb(244 238 227 / 0.14);
-    --linea-lista: rgb(244 238 227 / 0.16);
-    --superficie: rgb(244 238 227 / 0.04);
-    --acento: var(--dorado);
-    --acento-hover: var(--papel);
-    --oro: var(--dorado);
-    --oro-borde: rgb(227 183 102 / 0.6);
-    --oro-tenue: rgb(227 183 102 / 0.4);
-    background: var(--pizarron);
-    color: var(--papel);
-  }
-  .seccion__interior {
-    max-width: var(--ancho-inicio);
-    margin: 0 auto;
-    padding-inline: var(--margen-inicio);
-  }
-  @media (min-width: 48rem) {
-    .seccion { padding-block: 6rem; }
-  }
-  /* Dos secciones seguidas del mismo fondo (por ejemplo, si se apaga una del medio): una línea las separa. */
-  .seccion--papel + .seccion--papel { border-top: 1px solid rgb(28 33 30 / 0.12); }
-  .seccion--pizarron + .seccion--pizarron,
-  .portada + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
-  main:has(> .seccion--pizarron:last-child) + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
-
-  .titulo-seccion {
-    margin: 0;
-    font-family: var(--fuente-titulo);
-    font-weight: 400;
-    font-size: clamp(2rem, 6vw, 2.875rem);
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-  .historia .titulo-seccion { max-width: 16ch; }
-  .etiqueta {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--texto-suave);
-  }
-  .frase-mano {
-    margin: 0 0 0.125rem;
-    font-family: var(--fuente-mano);
-    font-weight: 600;
-    font-size: 1.75rem;
-    line-height: 1.2;
-    color: var(--oro, var(--dorado));
-  }
-
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    padding: 0.5rem 1.5rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-  .boton--vino { background: var(--vino); color: var(--papel); border: 1px solid var(--vino); }
-  .boton--vino:hover { background: var(--vino-oscuro); border-color: var(--vino-oscuro); }
-  /* Sobre pizarrón el bordó casi no se despega del fondo: un borde claro marca el botón. */
-  .seccion--pizarron .boton--vino { border-color: rgb(244 238 227 / 0.55); }
-  .boton--borde { border: 1px solid rgb(244 238 227 / 0.85); color: var(--papel); }
-  .boton--borde:hover { background: rgb(244 238 227 / 0.12); }
-</style>
