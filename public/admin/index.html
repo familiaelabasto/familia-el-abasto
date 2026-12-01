@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Panel · Familia El Abasto</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- Con la ruta completa: la página se sirve como /admin, sin barra final. -->
+    <link rel="cms-config-url" type="application/yaml" href="/admin/config.yml">
+  </head>
+  <body>
+    <!--
+      Versión fija con verificación de integridad. Para actualizar: cambiar el número y el hash
+      (curl -sL <url> | openssl dgst -sha384 -binary | base64 -w0).
+    -->
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"
+      integrity="sha384-ABYSjwcPwqnkTLOW7g8zM9++akr2UKjRPbp07+Mv3+iEBgWu+PDdbyfCPr9QPdRx"
+      crossorigin="anonymous"></script>
+  </body>
+</html>
