@@ -1,0 +1,117 @@
+---
+// Aviso destacado (promo, evento): una franja entre la portada y la historia, desde inicio.aviso.
+// Se prende y se apaga solo: la fecha se mira al publicar y la web se republica todos los días a las 06:00.
+import Foto from './Foto.astro';
+import { inicio, mostrar, anclaVisible, fondoDeAviso } from '../../lib/contenido';
+import { linkExistente } from '../../lib/publicaciones';
+import { estaVigente, hoyEnArgentina } from '../../lib/vigencia';
+
+const { aviso } = inicio;
+const etiqueta = mostrar(aviso.etiqueta);
+const titulo = mostrar(aviso.titulo);
+const texto = mostrar(aviso.texto);
+const foto = mostrar(aviso.foto);
+
+const encendido = aviso.mostrar === true && !!(titulo || texto);
+// Las fechas van sin mostrar(): una mal escrita tiene que ocultar el aviso, no quedar "sin límite".
+const vigente = encendido && estaVigente(aviso.desde, aviso.hasta, hoyEnArgentina());
+if (encendido && !vigente) {
+  console.info(`Aviso destacado: prendido pero fuera de fecha (desde "${aviso.desde ?? ''}", hasta "${aviso.hasta ?? ''}").`);
+}
+
+const textoBoton = mostrar(aviso.boton?.texto);
+const destino = vigente && textoBoton ? await linkExistente(mostrar(aviso.boton?.link)) : '';
+// Sin "https://" una dirección externa quedaría como ruta rota del sitio: no se muestra.
+const link = /^(\/|#|https?:\/\/|tel:|mailto:)/i.test(destino) && anclaVisible(destino) ? destino : '';
+const externo = /^https?:\/\//i.test(link);
+---
+{vigente && (
+  <section
+    class={`aviso aviso--${fondoDeAviso()}`}
+    aria-labelledby={titulo ? 'aviso-titulo' : undefined}
+    aria-label={titulo ? undefined : etiqueta || 'Aviso'}
+  >
+    <div class:list={['seccion__interior', 'aviso__interior', { 'aviso__interior--con-foto': foto }]}>
+      {foto && <Foto class="aviso__foto" src={foto} alt={mostrar(aviso.fotoAlt)} sizes="(min-width: 48rem) 15rem, 100vw" />}
+      <div class="aviso__texto">
+        {etiqueta && <p class="aviso__etiqueta">{etiqueta}</p>}
+        {titulo && <h2 id="aviso-titulo">{titulo}</h2>}
+        {texto && <p class="aviso__detalle">{texto}</p>}
+      </div>
+      {link && (
+        <a class="boton aviso__boton" href={link} {...(externo ? { target: '_blank', rel: 'noopener' } : {})}>
+          {textoBoton}{externo && <span class="visualmente-oculto"> (se abre en otra pestaña)</span>}
+        </a>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .aviso {
+    --linea-aviso: rgb(227 183 102 / 0.45);
+    padding-block: 1.75rem;
+    border-block: 1px solid var(--linea-aviso);
+    color: var(--papel);
+  }
+  .aviso--vino { background: var(--vino); }
+  .aviso--pizarron { background: var(--pizarron); }
+  .aviso__interior {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.125rem;
+  }
+  .aviso__interior :global(.aviso__foto) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .aviso__texto { max-width: 40rem; }
+  .aviso__etiqueta {
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dorado);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .aviso--pizarron h2 { color: var(--dorado); }
+  .aviso__detalle {
+    margin: 0.5rem 0 0;
+    color: rgb(244 238 227 / 0.88);
+    /* Respeta los saltos de línea que se escriban en el panel. */
+    white-space: pre-line;
+  }
+  .aviso__boton { flex: none; border: 1px solid transparent; }
+  .aviso--vino .aviso__boton { background: var(--papel); color: var(--vino); }
+  .aviso--vino .aviso__boton:hover { background: var(--tarjeta); color: var(--vino-oscuro); }
+  .aviso--pizarron .aviso__boton { border-color: var(--dorado); color: var(--dorado); }
+  .aviso--pizarron .aviso__boton:hover { background: rgb(227 183 102 / 0.14); }
+  @media (min-width: 48rem) {
+    .aviso { padding-block: 2.25rem; }
+    .aviso__interior {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .aviso__interior :global(.aviso__foto) {
+      flex: none;
+      width: 15rem;
+      aspect-ratio: 3 / 2;
+    }
+    .aviso__texto { flex: 1; }
+  }
+</style>
