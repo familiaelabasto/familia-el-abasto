@@ -7,6 +7,8 @@ import { sitio, inicio, mostrar, anclaVisible } from '../../lib/contenido';
 import { obtenerPaginas, obtenerNotas } from '../../lib/publicaciones';
 import { fotoAdaptable } from '../../lib/fotos';
 import { rutaLimpia } from '../../lib/rutas';
+import Adorno from './Adorno.astro';
+import { detalle } from '../../lib/temporada';
 
 const logo = mostrar(sitio.logo);
 const logoAdaptable = logo ? await fotoAdaptable(logo) : undefined;
@@ -28,8 +30,6 @@ const propios = [
 
 const enlaces = [...secciones, ...propios];
 const esActual = (href: string) => actual === href || actual.startsWith(`${href}/`);
-import Adorno from './Adorno.astro';
-import { detalle } from '../../lib/temporada';
 ---
 <header class="encabezado" data-encabezado>
   {detalle && <Adorno detalle={detalle} lugar="borde" />}

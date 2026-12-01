@@ -77,6 +77,8 @@ const secundario = await boton(portada.botonSecundario);
     const reproducir = () => {
       // Algunos celus (ahorro de batería) no dejan arrancar solo: queda la foto y el botón para darle play.
       video.play().catch(() => {
+        // Si el video no se pudo leer ya se sacó: no queda botón.
+        if (!video.isConnected) return;
         boton.hidden = false;
         marcar();
       });

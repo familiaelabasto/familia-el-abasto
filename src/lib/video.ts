@@ -16,7 +16,13 @@ function avisar(mensaje: string) {
 /** La ruta del video si se puede usar; '' si falta, no es mp4/webm o pesa demasiado. */
 export function videoUsable(ruta: string): string {
   if (!ruta) return '';
-  const archivo = join(process.cwd(), 'public', decodeURI(ruta));
+  let limpia = ruta;
+  try {
+    limpia = decodeURIComponent(ruta);
+  } catch {
+    // Un "%" suelto en el nombre del archivo: se usa tal cual.
+  }
+  const archivo = join(process.cwd(), 'public', limpia);
   if (!ruta.startsWith('/') || !/\.(mp4|webm)$/i.test(ruta) || !existsSync(archivo)) {
     avisar(`${ruta} no es un video .mp4 o .webm de la web: se ve la foto.`);
     return '';
