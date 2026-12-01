@@ -1,7 +1,7 @@
 ---
 // Seguinos en Instagram: los últimos posteos (o las fotos manuales del panel) en grilla, cada uno con link al posteo.
 // En muestra (vista previa sin datos) van fotos del lugar con un velo y un cartel, sin links.
-import { inicio, mostrar } from '../../lib/contenido';
+import { inicio, mostrar, fondoDeSeccion } from '../../lib/contenido';
 import type { Publicaciones } from '../../lib/instagram';
 
 interface Props {
@@ -22,7 +22,7 @@ const MUESTRA = [
 const srcset = (p: Publicaciones['posteos'][number]) =>
   p.tamanos.length ? [p.imagen, ...p.tamanos].map((t) => `${t.url} ${t.ancho}w`).join(', ') : undefined;
 ---
-<section class="instagram seccion seccion--papel" id="instagram" aria-labelledby="instagram-titulo">
+<section class={`instagram seccion seccion--${fondoDeSeccion('instagram')}`} id="instagram" aria-labelledby="instagram-titulo">
   <div class="seccion__interior">
     <h2 id="instagram-titulo" class="titulo-seccion">{titulo}</h2>
     {datos.muestra ? (
@@ -80,7 +80,7 @@ const srcset = (p: Publicaciones['posteos'][number]) =>
     display: block;
     border-radius: 8px;
     overflow: hidden;
-    background: rgb(28 33 30 / 0.08);
+    background: rgb(var(--tinta) / 0.08);
   }
   img {
     display: block;
@@ -97,9 +97,9 @@ const srcset = (p: Publicaciones['posteos'][number]) =>
     display: inline-block;
     margin: 1.5rem 0 0;
     padding: 0.625rem 0.875rem;
-    border: 1px dashed var(--vino);
+    border: 1px dashed var(--acento);
     border-radius: 8px;
-    color: var(--vino);
+    color: var(--acento);
     font-size: 0.9375rem;
     font-weight: 600;
     text-wrap: balance;

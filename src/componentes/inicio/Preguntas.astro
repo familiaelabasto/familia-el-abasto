@@ -1,11 +1,11 @@
 ---
 // Preguntas frecuentes: <details>/<summary>, sin JavaScript. Las que tienen datos pendientes no se publican.
-import { inicio, mostrar, preguntasPublicadas } from '../../lib/contenido';
+import { inicio, mostrar, preguntasPublicadas, fondoDeSeccion } from '../../lib/contenido';
 
 const titulo = mostrar(inicio.preguntas.titulo) || 'Preguntas frecuentes';
 const preguntas = preguntasPublicadas();
 ---
-<section class="preguntas seccion seccion--papel" id="preguntas" aria-labelledby="preguntas-titulo">
+<section class={`preguntas seccion seccion--${fondoDeSeccion('preguntas')}`} id="preguntas" aria-labelledby="preguntas-titulo">
   <div class="seccion__interior preguntas__interior">
     <h2 id="preguntas-titulo" class="titulo-seccion">{titulo}</h2>
     <div class="preguntas__lista">
@@ -22,9 +22,9 @@ const preguntas = preguntasPublicadas();
 <style>
   .preguntas__lista {
     margin-top: 2rem;
-    border-top: 1px solid rgb(28 33 30 / 0.15);
+    border-top: 1px solid var(--linea-lista);
   }
-  details { border-bottom: 1px solid rgb(28 33 30 / 0.15); }
+  details { border-bottom: 1px solid var(--linea-lista); }
   summary {
     display: flex;
     align-items: center;
@@ -45,7 +45,7 @@ const preguntas = preguntasPublicadas();
     background:
       linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
       linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat;
-    color: var(--vino);
+    color: var(--acento);
     transition: transform 0.2s ease;
   }
   details[open] summary::after {
@@ -57,7 +57,7 @@ const preguntas = preguntasPublicadas();
     font-weight: 600;
     line-height: 1.35;
   }
-  summary:hover h3 { color: var(--vino); }
+  summary:hover h3 { color: var(--acento); }
   details p {
     margin: 0 0 1.25rem;
     max-width: 44rem;

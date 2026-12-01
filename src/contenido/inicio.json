@@ -40,6 +40,8 @@
   },
   "historia": {
     "mostrar": true,
+    "fondo": "papel",
+    "fotoLado": "derecha",
     "etiqueta": "Nuestra historia",
     "titulo": "Un bodegón con esencia argentina, a metros de la plaza",
     "parrafos": [
@@ -67,6 +69,7 @@
   },
   "cocina": {
     "mostrar": true,
+    "fondo": "pizarron",
     "frase": "del pizarrón",
     "titulo": "Nuestra cocina",
     "platos": [
@@ -92,11 +95,13 @@
   },
   "locales": {
     "mostrar": true,
+    "fondo": "papel",
     "titulo": "Tres casas, una misma cocina",
     "bajada": ""
   },
   "resenas": {
     "mostrar": true,
+    "fondo": "pizarron",
     "titulo": "Lo que dicen de nosotros",
     "estrellasMinimas": 4,
     "cantidad": 6,
@@ -104,6 +109,7 @@
   },
   "instagram": {
     "mostrar": true,
+    "fondo": "papel",
     "titulo": "Seguinos en Instagram",
     "cuenta": "https://www.instagram.com/elabasto.restaurant/",
     "cantidad": 6,
@@ -111,6 +117,7 @@
   },
   "preguntas": {
     "mostrar": true,
+    "fondo": "papel",
     "titulo": "Preguntas frecuentes",
     "lista": [
       {
