@@ -1,5 +1,5 @@
 // Lista de todas las direcciones publicadas: la usan el sitemap y llms.txt.
-import { sitio, inicio, esPendiente, mostrar, linkMapa, linkDeMenu, seccionesVisiblesDeInicio, preguntasPublicadas, type Local } from './contenido';
+import { sitio, inicio, esPendiente, mostrar, linkMapa, linkDeMenu, coordenadasDe, seccionesVisiblesDeInicio, preguntasPublicadas, type Local } from './contenido';
 import { obtenerPaginas, obtenerNotas, fechaISO } from './publicaciones';
 import { obtenerCarta, rutaDeCarta, textoPrecio, type Carta } from './carta';
 
@@ -116,6 +116,7 @@ function direccionCompleta(l: Local): string {
 export function datosDeLocales(site?: URL): string {
   return sitio.locales
     .map((l) => {
+      const coordenadas = coordenadasDe(l);
       const datos = [
         ['Dirección', direccionCompleta(l)],
         ['Teléfono', l.telefono],
@@ -123,6 +124,7 @@ export function datosDeLocales(site?: URL): string {
         ['Menú', absolutaSiInterna(linkDeMenu(l), site)],
         ['Pedidos (Zapan)', l.zapan],
         ['Mapa', linkMapa(l) ?? ''],
+        ['Coordenadas', coordenadas ? `${coordenadas.latitud}, ${coordenadas.longitud}` : ''],
         ['Instagram', l.instagram],
         ['Facebook', l.facebook],
       ]
