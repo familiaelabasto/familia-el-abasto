@@ -12,6 +12,7 @@ backend:
   name: github
   repo: familiaelabasto/familia-el-abasto
   branch: dev
+  # branch: main   # Al hacer el merge a main (lo decide Herni): activar esta línea y borrar "branch: dev".
   auth_methods:
     - token
 

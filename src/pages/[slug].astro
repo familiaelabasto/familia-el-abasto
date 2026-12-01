@@ -11,6 +11,7 @@ import CartaLocal from '../componentes/CartaLocal.astro';
 import { obtenerPaginas, type Pagina } from '../lib/publicaciones';
 import { sitio, type Local } from '../lib/contenido';
 import { rutaDeCarta } from '../lib/carta';
+import { medidasDeFoto, sizesConRecorte } from '../lib/fotos';
 
 export async function getStaticPaths() {
   const paginas = await obtenerPaginas();
@@ -24,6 +25,8 @@ export async function getStaticPaths() {
 const { pagina, local } = Astro.props as { pagina?: Pagina; local?: Local };
 const contenido = pagina ? await render(pagina) : undefined;
 const datos = pagina?.data;
+const medidas = await medidasDeFoto(datos?.imagen ?? '');
+const sizesDeArticulo = sizesConRecorte('(min-width: 64rem) 60rem, 100vw', medidas.ancho / medidas.alto, 16 / 9);
 ---
 {local && <CartaLocal local={local} />}
 {pagina && datos && contenido && (
@@ -32,6 +35,7 @@ const datos = pagina?.data;
     descripcion={datos.descripcion || `${datos.titulo}. ${sitio.nombre}, ${sitio.ciudad}.`}
     imagen={datos.imagen || undefined}
     imagenAlt={datos.imagenAlt}
+    precargarSizes={sizesDeArticulo}
     migas={[{ nombre: datos.titulo }]}
   >
     <Articulo titulo={datos.titulo} migas={[{ nombre: datos.titulo }]} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>

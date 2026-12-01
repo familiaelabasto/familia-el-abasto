@@ -20,6 +20,7 @@ const { id, data } = nota;
       alt={data.imagenAlt ?? ''}
       sizes={destacada ? '(min-width: 60rem) 42rem, 100vw' : '(min-width: 48rem) 24rem, 100vw'}
       prioridad={destacada}
+      recorte={destacada ? 3 / 2 : 16 / 9}
     />
   )}
   <div class="tarjeta__texto">

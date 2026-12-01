@@ -16,7 +16,7 @@ const platos = (cocina.platos ?? [])
     <ul class="cocina__platos" role="list">
       {platos.map((p) => (
         <li class="plato">
-          {p.foto && <Foto class="plato__foto" src={p.foto} alt={p.fotoAlt} sizes="(min-width: 48rem) 24rem, 100vw" />}
+          {p.foto && <Foto class="plato__foto" src={p.foto} alt={p.fotoAlt} sizes="(min-width: 48rem) 24rem, 100vw" recorte={16 / 9} />}
           <h3>{p.titulo}</h3>
           {p.texto && <p>{p.texto}</p>}
         </li>

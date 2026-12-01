@@ -13,7 +13,7 @@ export const getStaticPaths: GetStaticPaths = () => [
 ];
 
 const recortar = (foto: string) =>
-  sharp(foto).resize(ANCHO_OG, ALTO_OG, { fit: 'cover', position: 'attention' }).removeAlpha();
+  sharp(foto).autoOrient().resize(ANCHO_OG, ALTO_OG, { fit: 'cover', position: 'attention' }).removeAlpha();
 
 async function imagenPorDefecto(): Promise<Buffer> {
   const foto = fotoPorDefecto();

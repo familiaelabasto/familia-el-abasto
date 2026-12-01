@@ -13,7 +13,7 @@ export type Nota = CollectionEntry<'blog'>;
  * También quedan reservadas las cartas de los locales (su cartaSlug, ej. "las-barricas-del-abasto").
  */
 export const RUTAS_RESERVADAS = new Set([
-  'cartas', 'menus', 'menu', 'qr', 'carta', 'barricas', 'blog', 'fotos', 'fuentes', 'og', '404',
+  'cartas', 'menus', 'menu', 'qr', 'carta', 'barricas', 'blog', 'fotos', 'fuentes', 'og', 'img', '404',
   'sitemap.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', 'manifest.webmanifest',
   ...sitio.locales.flatMap((local) => rutaDeCarta(local.cartaSlug)?.slice(1) ?? []),
 ]);

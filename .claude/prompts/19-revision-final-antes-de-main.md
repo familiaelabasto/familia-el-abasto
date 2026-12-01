@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-12-01, commit 6acc2f5)
 
 # 19 · Revisión final antes de pasar a producción
 

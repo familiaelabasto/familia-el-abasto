@@ -19,6 +19,7 @@ import { sitio, inicio, mostrar, seccionesVisiblesDeInicio, preguntasPublicadas 
 import { obtenerResenas } from '../lib/resenas';
 import { obtenerPublicaciones } from '../lib/instagram';
 import { obtenerNotas } from '../lib/publicaciones';
+import { medidasDeFoto, sizesDePortada } from '../lib/fotos';
 import { datosDelGrupo, datosDePreguntas, grafo } from '../lib/seo';
 import '../estilos/sitio.css';
 
@@ -35,6 +36,7 @@ const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}
 const descripcion = mostrar(inicio.seo.descripcion) || `${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`;
 const imagen = mostrar(inicio.seo.imagen) || undefined;
 const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
+const medidas = await medidasDeFoto(fotoPortada);
 ---
 <Base
   titulo={titulo}
@@ -42,6 +44,7 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   imagen={imagen}
   imagenAlt={mostrar(inicio.seo.imagenAlt) || undefined}
   precargar={fotoPortada || undefined}
+  precargarSizes={sizesDePortada(medidas.ancho / medidas.alto)}
   fuenteMano={ver.portada && !!mostrar(inicio.portada.frase)}
   datosEstructurados={grafo(datosDelGrupo(Astro.site), datosDePreguntas(preguntas))}
   claseCuerpo="marco"

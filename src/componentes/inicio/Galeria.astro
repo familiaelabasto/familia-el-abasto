@@ -2,14 +2,16 @@
 // Galería a pantalla completa con <dialog>. La abre cualquier elemento con data-abre-galeria="<id>"
 // y data-indice="<número de foto>". Las fotos grandes se piden recién al abrirla.
 // Se mueve con las flechas (botones o teclado) y deslizando el dedo; se cierra con Esc o con la cruz.
-import { medidasDeFoto } from '../../lib/fotos';
+import { medidasDeFoto, fotoAdaptable } from '../../lib/fotos';
 
 interface Props {
   id: string;
   fotos: { src: string; alt: string }[];
 }
 const { id, fotos } = Astro.props;
-const datos = await Promise.all(fotos.map(async (f) => ({ ...f, ...(await medidasDeFoto(f.src)) })));
+const datos = await Promise.all(
+  fotos.map(async (f) => ({ alt: f.alt, ...(await fotoAdaptable(f.src)), ...(await medidasDeFoto(f.src)) })),
+);
 ---
 <dialog class="galeria" id={id} aria-label="Galería de fotos" data-fotos={JSON.stringify(datos)}>
   <button class="galeria__boton galeria__cerrar" type="button">
@@ -37,6 +39,7 @@ const datos = await Promise.all(fotos.map(async (f) => ({ ...f, ...(await medida
 <script>
   interface FotoDeGaleria {
     src: string;
+    srcset?: string;
     alt: string;
     ancho: number;
     alto: number;
@@ -56,6 +59,15 @@ const datos = await Promise.all(fotos.map(async (f) => ({ ...f, ...(await medida
     let actual = 0;
     let volverA: HTMLElement | null = null;
 
+    // `sizes` y `srcset` van antes que `src`, así el navegador pide directamente la versión justa.
+    const cargar = (img: HTMLImageElement, foto: FotoDeGaleria) => {
+      if (foto.srcset) {
+        img.sizes = '100vw';
+        img.srcset = foto.srcset;
+      }
+      img.src = foto.src;
+    };
+
     const ver = (indice: number) => {
       actual = (indice + fotos.length) % fotos.length;
       const foto = fotos[actual];
@@ -63,10 +75,10 @@ const datos = await Promise.all(fotos.map(async (f) => ({ ...f, ...(await medida
       img.alt = foto.alt;
       img.draggable = false;
       img.decoding = 'async';
-      img.src = foto.src;
+      cargar(img, foto);
       // Con la foto a la vista, se adelantan las dos vecinas.
       img.addEventListener('load', () => {
-        for (const paso of [1, -1]) new Image().src = fotos[(actual + paso + fotos.length) % fotos.length].src;
+        for (const paso of [1, -1]) cargar(new Image(), fotos[(actual + paso + fotos.length) % fotos.length]);
       });
       escenario.replaceChildren(img);
       contador.textContent = `${actual + 1} / ${fotos.length}`;
