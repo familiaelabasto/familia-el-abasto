@@ -3,6 +3,9 @@
 # elige este repositorio y edita estos archivos desde un panel simple.
 # Cada "Guardar" hace un commit y Cloudflare Pages publica solo.
 #
+# El panel se ordena en cuatro grupos: página principal, locales,
+# cartas (la página del QR) y blog y páginas.
+#
 # Los datos que todavía faltan van entre corchetes, por ejemplo
 # "[Dirección de Luisa del Abasto]". Mientras estén así no se muestran en la web.
 
@@ -12,633 +15,785 @@ media:
   categories: [image]
 
 content:
-  - name: paginas
-    label: Páginas
-    type: collection
-    path: src/contenido/paginas
-    format: yaml-frontmatter
-    filename:
-      template: "{primary}.md"
-      field: create
-    view:
-      fields: [titulo, enMenu, borrador]
-      primary: titulo
-      sort: [orden, titulo]
-      default:
-        sort: orden
-        order: asc
-    fields:
-      - name: titulo
-        label: Título
-        type: string
-        required: true
-      - name: descripcion
-        label: Descripción para Google
-        type: text
-        required: true
-        description: Una o dos oraciones. Es lo que aparece debajo del título en Google.
-        options:
-          maxlength: 200
-      - name: imagen
-        label: Foto principal (opcional)
-        type: image
-      - name: imagenAlt
-        label: Descripción de la foto
-        type: string
-        description: Qué se ve en la foto, para quien no la puede ver y para Google. Ej. "Salón de El Abasto con mesas de madera".
-      - name: enMenu
-        label: Mostrar en el menú de arriba
-        type: boolean
-        default: false
-      - name: orden
-        label: Orden en el menú
-        type: number
-        default: 10
-        description: Los números más chicos van primero.
-      - name: borrador
-        label: Borrador (no se publica)
-        type: boolean
-        default: false
-      - name: body
-        label: Contenido
-        type: rich-text
-        options:
-          format: markdown
-
-  - name: blog
-    label: Blog
-    type: collection
-    path: src/contenido/blog
-    format: yaml-frontmatter
-    filename:
-      template: "{primary}.md"
-      field: create
-    view:
-      fields: [titulo, fecha, borrador]
-      primary: titulo
-      sort: [fecha, titulo]
-      default:
-        sort: fecha
-        order: desc
-    fields:
-      - name: titulo
-        label: Título
-        type: string
-        required: true
-      - name: descripcion
-        label: Resumen para Google y la lista del blog
-        type: text
-        required: true
-        options:
-          maxlength: 200
-      - name: fecha
-        label: Fecha
-        type: date
-        required: true
-        options:
-          format: yyyy-MM-dd
-      - name: imagen
-        label: Foto principal (opcional)
-        type: image
-      - name: imagenAlt
-        label: Descripción de la foto
-        type: string
-      - name: borrador
-        label: Borrador (no se publica)
-        type: boolean
-        default: false
-      - name: body
-        label: Contenido
-        type: rich-text
-        options:
-          format: markdown
-
-  - name: sitio
-    label: Datos del grupo y los locales
-    type: file
-    path: src/contenido/sitio.json
-    format: json
-    fields:
-      - name: nombre
-        label: Nombre del grupo
-        type: string
-        required: true
-      - name: ciudad
-        label: Ciudad
-        type: string
-        required: true
-      - name: dominio
-        label: Dominio de la web
-        type: string
-        description: Sólo de referencia. Por ejemplo elabasto.com.ar
-      - name: lema
-        label: Frase debajo del nombre
-        type: string
-      - name: firma
-        label: Frase a mano (dorada)
-        type: string
-      - name: logo
-        label: Logo (blanco, fondo transparente)
-        type: image
-      - name: logoAlt
-        label: Descripción del logo
-        type: string
-      - name: historia
-        label: Nuestra historia (texto corto)
-        type: text
-        required: true
-      - name: locales
-        label: Locales
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{nombre}"
+  - name: pagina-principal
+    type: group
+    label: Página principal
+    icon: Home01
+    items:
+      - name: inicio
+        label: Portada y secciones
+        icon: Home01
+        description: Todo lo que se ve en la página principal. Ej. la portada, la historia, la cocina y las preguntas frecuentes.
+        type: file
+        path: src/contenido/inicio.json
+        format: json
         fields:
-          - name: nombre
-            label: Nombre del local
-            type: string
-            required: true
-          - name: nombreCorto
-            label: Nombre corto (botones de redes)
-            type: string
-          - name: linea
-            label: Línea de la tarjeta
-            type: string
-            description: Se ve debajo del nombre. Ej. "Av. San Martín 1234 · a metros de la Plaza Sarmiento"
-          - name: descripcion
-            label: Descripción para Google
-            type: string
-          - name: foto
-            label: Foto de la tarjeta
-            type: image
-          - name: fotoAlt
-            label: Descripción de la foto
-            type: string
-            description: Qué se ve en la foto. Ej. "Salón con la barra y el pizarrón"
-          - name: logo
-            label: Logo redondo (opcional)
-            type: image
-          - name: logoAlt
-            label: Descripción del logo
-            type: string
-          - name: textoMenu
-            label: Texto del botón del menú
-            type: string
-            description: Ej. "Ver menú" o "Ver carta"
-            default: Ver menú
-          - name: direccion
-            label: Dirección
-            type: string
-            description: Calle y número, ciudad. Ej. "Av. San Martín 1234, San Martín de los Andes". Se ve en el chip de ubicación.
-          - name: ciudad
-            label: Ciudad del local
-            type: string
-            description: Ej. "San Martín de los Andes". Es para Google; si queda vacío se usa la ciudad del grupo.
-          - name: provincia
-            label: Provincia del local
-            type: string
-            description: Ej. "Neuquén". Es para Google.
-          - name: codigoPostal
-            label: Código postal del local
-            type: string
-            description: Ej. "Q8370". Es para Google.
-          - name: mapa
-            label: Link de Google Maps (opcional)
-            type: string
-            description: En Google Maps, "Compartir" → "Copiar vínculo". Si queda vacío, el chip busca el local por nombre y dirección.
-          - name: googlePlaceId
-            label: Código de Google del local
-            type: string
-            description: 'Sirve para traer solas las reseñas de Google a la página principal. Se saca del "Place ID Finder" de Google (buscar "Place ID Finder" en Google, escribir el nombre del local y copiar el código que empieza con "ChIJ"). Si queda vacío, de este local no se traen reseñas.'
-          - name: telefono
-            label: Teléfono
-            type: string
-            description: Como se tiene que ver, por ejemplo (02972) 42-1454. El link para llamar se arma solo.
-          - name: horario
-            label: Horario
-            type: string
-            description: Como se lee en la web. Ej. "Todos los días de 12 a 00 h".
-          - name: horarioSchema
-            label: Horario para Google
-            type: string
-            description: 'Distinto del horario de arriba: este lo lee Google y va en un formato fijo. Días en inglés abreviados (Mo Tu We Th Fr Sa Su) y horas de 24 h. Ej. "Mo-Su 12:00-24:00" (todos los días de 12 a 00 h). Si cierra después de medianoche, la hora de cierre es la del día siguiente, ej. "Mo-Su 11:00-02:00". Varios horarios se separan con coma, ej. "Mo-Fr 12:00-16:00, Sa-Su 12:00-24:00". Si no respeta el formato, no se publica.'
-          - name: menu
-            label: Link al menú
-            type: string
-            description: Dirección completa, empezando con https://. Si el local tiene carta en la web (campo de abajo), este link no se usa.
-          - name: cartaSlug
-            label: Carta en la web (código de smaalacarta)
-            type: string
-            description: 'El código de la carta en smaalacarta, ej. "las-barricas-del-abasto". Los platos y precios se editan en smaalacarta y la web los trae sola al publicarse. Si tiene código, "Ver carta" lleva a la página de la carta dentro de la web, que queda en elabastorestaurant.com.ar/<código>. Cambiar un código ya publicado cambia esa dirección. Si queda vacío, el botón usa el "Link al menú".'
-          - name: zapan
-            label: Link para pedir en Zapan
-            type: string
-            description: El link de Zapan de este local, empezando con https://. Si queda vacío, el segundo botón es "Reservar" y llama al teléfono.
-          - name: instagram
-            label: Instagram
-            type: string
-            description: Dirección completa, empezando con https://
-          - name: facebook
-            label: Facebook
-            type: string
-            description: Dirección completa, empezando con https://
-
-  - name: cartas
-    label: Textos de /cartas (la página del QR)
-    type: file
-    path: src/contenido/cartas.json
-    format: json
-    fields:
-      - name: tituloRedes
-        label: Título de las redes
-        type: string
-      - name: tituloLocales
-        label: Título sobre los locales
-        type: string
-      - name: historiaTitulo
-        label: Título del botón de historia
-        type: string
-      - name: historiaBajada
-        label: Texto chico del botón de historia
-        type: string
-      - name: historiaLink
-        label: Link del botón de historia
-        type: string
-        description: Una página del sitio, ej. /nuestra-historia. Si la página no existe, el botón no se muestra.
-      - name: webTitulo
-        label: Título del botón de la web
-        type: string
-      - name: webBajada
-        label: Texto chico del botón de la web
-        type: string
-      - name: webLink
-        label: Link del botón de la web
-        type: string
-        description: La página principal del sitio, ej. /. Si queda vacío, el botón no se muestra.
-
-  - name: inicio
-    label: Página principal (/)
-    type: file
-    path: src/contenido/inicio.json
-    format: json
-    fields:
-      - name: seo
-        label: Google y redes
-        type: object
-        description: Cómo aparece la página principal en Google y al compartirla por WhatsApp o redes.
-        fields:
-          - name: titulo
-            label: Título para Google
-            type: string
-            description: 'Qué + dónde, ej. "Dónde comer en San Martín de los Andes | Familia El Abasto". Hasta unos 65 caracteres.'
-            options:
-              maxlength: 70
-          - name: descripcion
-            label: Descripción para Google
-            type: text
-            description: Una o dos oraciones con la ciudad y qué se come. Es lo que aparece debajo del título en Google.
-            options:
-              maxlength: 160
-          - name: imagen
-            label: Foto para compartir
-            type: image
-            description: La que se ve al mandar el link por WhatsApp o redes.
-          - name: imagenAlt
-            label: Descripción de la foto
-            type: string
-            description: Qué se ve en la foto, para quien no la puede ver y para Google.
-      - name: menu
-        label: Menú de arriba
-        type: object
-        description: Los links del encabezado. Si la sección a la que llevan está apagada, el link no se muestra.
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{texto}"
-        fields:
-          - name: texto
-            label: Texto del link
-            type: string
-            required: true
-          - name: ancla
-            label: Sección a la que lleva
-            type: select
-            required: true
-            options:
-              values:
-                - { value: "#historia", label: Nuestra historia }
-                - { value: "#cocina", label: Nuestra cocina }
-                - { value: "#restaurantes", label: Restaurantes }
-                - { value: "#contacto", label: Contacto }
-      - name: portada
-        label: Portada (lo primero que se ve)
-        type: object
-        fields:
-          - name: mostrar
-            label: Mostrar la portada
-            type: boolean
-            default: true
-          - name: frase
-            label: Frase a mano (dorada)
-            type: string
-            description: Va arriba del título. Ej. "San Martín de los Andes, desde 2021". Si queda vacía no se muestra.
-          - name: titulo
-            label: Título grande
-            type: string
-            description: El título principal de la página, el que más pesa para Google. Si queda vacío, la portada no se muestra.
-          - name: foto
-            label: Foto de fondo
-            type: image
-            description: Conviene una foto horizontal y oscura (el texto va encima, en claro).
-          - name: fotoAlt
-            label: Descripción de la foto
-            type: string
-            description: Qué se ve en la foto. Ej. "Salón de El Abasto con la barra y el pizarrón".
-          - name: botonPrincipal
-            label: Botón principal (bordó)
+          - name: seo
+            label: Google y redes
             type: object
-            fields:
-              - name: texto
-                label: Texto del botón
-                type: string
-                description: Ej. "Ver los menús". Si queda vacío no se muestra.
-              - name: link
-                label: Link del botón
-                type: string
-                description: Una página del sitio (ej. /cartas), una sección (ej. #contacto) o una dirección completa con https://.
-          - name: botonSecundario
-            label: Botón secundario (con borde)
-            type: object
-            fields:
-              - name: texto
-                label: Texto del botón
-                type: string
-                description: Ej. "Reservar mesa". Si queda vacío no se muestra.
-              - name: link
-                label: Link del botón
-                type: string
-                description: Ej. #contacto (lleva a los teléfonos del pie).
-      - name: historia
-        label: Nuestra historia
-        type: object
-        fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: etiqueta
-            label: Texto chico arriba del título
-            type: string
-            description: Ej. "Nuestra historia". Si queda vacío no se muestra.
-          - name: titulo
-            label: Título
-            type: string
-            description: Si queda vacío, la sección no se muestra.
-          - name: parrafos
-            label: Párrafos
-            type: text
-            description: Un párrafo por casilla. Los que estén entre corchetes [así] no se muestran.
-            list: true
-          - name: fotos
-            label: Fotos (de 1 a 3)
-            type: object
-            description: La primera va grande; la segunda y la tercera, chicas debajo.
-            list:
-              max: 3
-              collapsible:
-                collapsed: true
-                summary: "{fotoAlt}"
-            fields:
-              - name: foto
-                label: Foto
-                type: image
-              - name: fotoAlt
-                label: Descripción de la foto
-                type: string
-                description: Qué se ve en la foto. Ej. "Salón lleno de gente cenando".
-          - name: boton
-            label: Botón (opcional)
-            type: object
-            fields:
-              - name: texto
-                label: Texto del botón
-                type: string
-                description: Ej. "Conocé más". Si queda vacío no se muestra.
-              - name: link
-                label: Link del botón
-                type: string
-                description: Ej. /nuestra-historia. Si la página no existe, el botón no se muestra.
-      - name: cocina
-        label: Nuestra cocina
-        type: object
-        fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: frase
-            label: Frase a mano (dorada)
-            type: string
-            description: Va arriba del título. Ej. "del pizarrón".
-          - name: titulo
-            label: Título
-            type: string
-            description: Si queda vacío, la sección no se muestra.
-          - name: platos
-            label: Platos
-            type: object
-            description: Cada uno con foto, nombre y un texto corto. Se ven de a tres en la compu y uno abajo del otro en el celu.
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{titulo}"
+            description: 'Para Google: cómo aparece la página principal en el buscador y al compartirla por WhatsApp o redes.'
             fields:
               - name: titulo
-                label: Nombre
+                label: Título para Google
                 type: string
-                required: true
-                description: Ej. "Pastas caseras".
-              - name: texto
-                label: Texto
+                description: 'Para Google: qué se come y dónde, hasta unos 65 caracteres. Ej. "Dónde comer en San Martín de los Andes | Familia El Abasto".'
+                options:
+                  maxlength: 70
+              - name: descripcion
+                label: Resumen para Google
                 type: text
-                description: Dos o tres líneas.
-              - name: foto
-                label: Foto
+                description: 'Para Google: lo que aparece debajo del título, con la ciudad y qué se come. Ej. "Cocina patagónica casera en San Martín de los Andes: pastas, ciervo, cordero y trucha…"'
+                options:
+                  maxlength: 160
+              - name: imagen
+                label: Foto para compartir
                 type: image
-              - name: fotoAlt
-                label: Descripción de la foto
+                description: La que se ve al mandar el link por WhatsApp o redes. Ej. la foto del salón de El Abasto.
+              - name: imagenAlt
+                label: Qué se ve en la foto
                 type: string
-                description: Qué se ve en la foto. Ej. "Plato de ñoquis caseros con salsa de tomate".
-      - name: locales
-        label: Restaurantes
-        type: object
-        description: Las tarjetas (dirección, teléfono, horario y menú) salen de "Datos del grupo y los locales".
-        fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: titulo
-            label: Título
-            type: string
-            description: Ej. "Tres casas, una misma cocina". Si queda vacío, la sección no se muestra.
-          - name: bajada
-            label: Texto debajo del título (opcional)
-            type: string
-      - name: resenas
-        label: Reseñas de Google
-        type: object
-        description: Las reseñas se traen solas de Google al publicar la web (todos los días a las 6). Las manuales se muestran solo si Google no trae ninguna.
-        fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: titulo
-            label: Título
-            type: string
-            description: Ej. "Lo que dicen de nosotros".
-          - name: estrellasMinimas
-            label: Estrellas mínimas
-            type: number
-            default: 4
-            description: Solo se muestran las reseñas con esta cantidad de estrellas o más.
-            options:
-              min: 1
-              max: 5
-          - name: cantidad
-            label: Cuántas reseñas mostrar
-            type: number
-            default: 6
-            options:
-              min: 1
-              max: 12
-          - name: manuales
-            label: Reseñas manuales (respaldo)
+                description: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos".'
+          - name: menu
+            label: Menú de arriba
             type: object
-            description: Se usan solo si no se pudieron traer las de Google. Copiarlas tal cual, con el nombre de quien la escribió.
+            description: Los links de la parte de arriba de la página. Ej. "Historia" o "Contacto". Si la sección está apagada, su link no se muestra.
             list:
               collapsible:
                 collapsed: true
-                summary: "{autor}"
+                summary: "{texto}"
             fields:
-              - name: autor
-                label: Quién la escribió
+              - name: texto
+                label: Nombre del link
                 type: string
                 required: true
-              - name: local
-                label: Local
+                description: Ej. "Nuestra cocina".
+              - name: ancla
+                label: A qué sección lleva
+                type: select
+                required: true
+                description: Ej. el link "Contacto" lleva a "Contacto".
+                options:
+                  values:
+                    - { value: "#historia", label: Nuestra historia }
+                    - { value: "#cocina", label: Nuestra cocina }
+                    - { value: "#restaurantes", label: Restaurantes }
+                    - { value: "#contacto", label: Contacto }
+          - name: portada
+            label: Portada (lo primero que se ve)
+            type: object
+            fields:
+              - name: mostrar
+                label: Mostrar la portada
+                type: boolean
+                default: true
+                description: Apagalo para esconder la portada. Ej. dejalo prendido para que se vea la foto del salón con el título.
+              - name: frase
+                label: Frase a mano (dorada)
                 type: string
-                description: Ej. "El Abasto".
-              - name: estrellas
-                label: Estrellas
+                description: Va arriba del título; si queda vacía no se muestra. Ej. "San Martín de los Andes, desde 2021".
+              - name: titulo
+                label: Título grande
+                type: string
+                description: 'Para Google: es el título que más pesa. Si queda vacío, la portada no se muestra. Ej. "Cocina patagónica, hecha en casa todos los días".'
+              - name: foto
+                label: Foto de fondo
+                type: image
+                description: Conviene horizontal y oscura, porque el texto va encima en claro. Ej. el salón con la barra y el pizarrón.
+              - name: fotoAlt
+                label: Qué se ve en la foto
+                type: string
+                description: Ej. "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos".
+              - name: botonPrincipal
+                label: Botón principal (bordó)
+                type: object
+                fields:
+                  - name: texto
+                    label: Texto del botón
+                    type: string
+                    description: Si queda vacío, el botón no se muestra. Ej. "Ver los menús".
+                  - name: link
+                    label: A dónde lleva
+                    type: string
+                    description: Una página de la web, una sección o una dirección completa con https://. Ej. "/cartas".
+              - name: botonSecundario
+                label: Botón secundario (con borde)
+                type: object
+                fields:
+                  - name: texto
+                    label: Texto del botón
+                    type: string
+                    description: Si queda vacío, el botón no se muestra. Ej. "Reservar mesa".
+                  - name: link
+                    label: A dónde lleva
+                    type: string
+                    description: Ej. "#contacto" (baja hasta los teléfonos del final).
+          - name: historia
+            label: Nuestra historia
+            type: object
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. apagalo si querés esconder la historia por un tiempo.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: papel
+                description: Ej. "Claro (papel)" para letra oscura sobre fondo claro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: fotoLado
+                label: De qué lado van las fotos
+                type: select
+                default: derecha
+                description: Ej. "Fotos a la derecha" deja el texto a la izquierda. En el celular las fotos siempre van abajo del texto.
+                options:
+                  values:
+                    - { value: derecha, label: "Fotos a la derecha" }
+                    - { value: izquierda, label: "Fotos a la izquierda" }
+              - name: etiqueta
+                label: Texto chico arriba del título
+                type: string
+                description: Si queda vacío no se muestra. Ej. "Nuestra historia".
+              - name: titulo
+                label: Título
+                type: string
+                description: Si queda vacío, la sección no se muestra. Ej. "Un bodegón con esencia argentina, a metros de la plaza".
+              - name: parrafos
+                label: Párrafos
+                type: text
+                description: Un párrafo por casilla; los que estén entre corchetes [así] no se muestran. Ej. "Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes."
+                list: true
+              - name: fotos
+                label: Fotos (de 1 a 3)
+                type: object
+                description: La primera va grande y las otras dos, chicas debajo. Ej. el salón, la cava y un plato de pasta.
+                list:
+                  max: 3
+                  collapsible:
+                    collapsed: true
+                    summary: "{fotoAlt}"
+                fields:
+                  - name: foto
+                    label: Foto
+                    type: image
+                    description: Ej. la cava de Las Barricas.
+                  - name: fotoAlt
+                    label: Qué se ve en la foto
+                    type: string
+                    description: Ej. "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos".
+              - name: boton
+                label: Botón (opcional)
+                type: object
+                fields:
+                  - name: texto
+                    label: Texto del botón
+                    type: string
+                    description: Si queda vacío no se muestra. Ej. "Conocé más".
+                  - name: link
+                    label: A dónde lleva
+                    type: string
+                    description: Si la página no existe, el botón no se muestra. Ej. "/nuestra-historia".
+          - name: cocina
+            label: Nuestra cocina
+            type: object
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. apagalo si querés esconder los platos por un tiempo.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: pizarron
+                description: Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: frase
+                label: Frase a mano (dorada)
+                type: string
+                description: Va arriba del título. Ej. "del pizarrón".
+              - name: titulo
+                label: Título
+                type: string
+                description: Si queda vacío, la sección no se muestra. Ej. "Nuestra cocina".
+              - name: platos
+                label: Platos
+                type: object
+                description: Cada uno con foto, nombre y un texto corto; en la compu se ven de a tres y en el celu uno abajo del otro. Ej. "Platos regionales".
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{titulo}"
+                fields:
+                  - name: titulo
+                    label: Nombre
+                    type: string
+                    required: true
+                    description: Ej. "Pastas caseras".
+                  - name: texto
+                    label: Texto
+                    type: text
+                    description: 'Dos o tres líneas. Ej. "Las hacemos a mano todos los días: tallarines, ñoquis y rellenas con sabores de la Patagonia…"'
+                  - name: foto
+                    label: Foto
+                    type: image
+                    description: Ej. la foto del plato de pasta casera.
+                  - name: fotoAlt
+                    label: Qué se ve en la foto
+                    type: string
+                    description: Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".
+          - name: locales
+            label: Restaurantes
+            type: object
+            description: Acá va el título de la sección. La dirección, el teléfono, el horario y el menú de cada tarjeta se cambian en "Datos de los locales y del grupo".
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. dejalo prendido para que se vean las tarjetas de los tres locales.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: papel
+                description: Ej. "Claro (papel)" para letra oscura sobre fondo claro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: Título
+                type: string
+                description: Si queda vacío, la sección no se muestra. Ej. "Tres casas, una misma cocina".
+              - name: bajada
+                label: Texto debajo del título (opcional)
+                type: string
+                description: Una línea corta; si queda vacío no se muestra. Ej. "Elegí tu restaurante".
+          - name: resenas
+            label: Reseñas de Google
+            type: object
+            description: Se traen solas de Google al publicar la web (todos los días a las 6). Las que cargues a mano se muestran solo si Google no trae ninguna.
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. apagalo si no querés mostrar reseñas.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: pizarron
+                description: Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: Título
+                type: string
+                description: Ej. "Lo que dicen de nosotros".
+              - name: estrellasMinimas
+                label: Estrellas mínimas
                 type: number
-                default: 5
+                default: 4
+                description: Solo se muestran las reseñas con esa cantidad de estrellas o más. Ej. 4.
                 options:
                   min: 1
                   max: 5
-              - name: texto
-                label: Reseña
-                type: text
-                required: true
-              - name: link
-                label: Link a la reseña en Google (opcional)
-                type: string
-                description: Dirección completa, empezando con https://
-      - name: instagram
-        label: Instagram
-        type: object
-        description: Los últimos posteos se traen solos al publicar la web. Las fotos manuales se muestran solo si no se pudieron traer.
-        fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: titulo
-            label: Título
-            type: string
-            description: Ej. "Seguinos en Instagram".
-          - name: cuenta
-            label: Link al perfil de Instagram
-            type: string
-            description: Para el botón "Ver más en Instagram". Dirección completa, empezando con https://
-          - name: cantidad
-            label: Cuántos posteos mostrar
-            type: number
-            default: 6
-            description: Se ven de a tres en la compu y de a dos en el celu, así que conviene un número par (6 queda justo).
-            options:
-              min: 1
-              max: 12
-          - name: manuales
-            label: Fotos manuales (respaldo)
+              - name: cantidad
+                label: Cuántas reseñas mostrar
+                type: number
+                default: 6
+                description: Entre 1 y 12. Ej. 6.
+                options:
+                  min: 1
+                  max: 12
+              - name: manuales
+                label: Reseñas cargadas a mano (de reserva)
+                type: object
+                description: Se usan solo si no se pudieron traer las de Google. Copialas tal cual. Ej. una reseña que te haya dejado un cliente en Google.
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{autor}"
+                fields:
+                  - name: autor
+                    label: Quién la escribió
+                    type: string
+                    required: true
+                    description: Ej. el nombre tal como aparece en Google.
+                  - name: local
+                    label: De qué local
+                    type: string
+                    description: Ej. "El Abasto".
+                  - name: estrellas
+                    label: Estrellas
+                    type: number
+                    default: 5
+                    description: De 1 a 5. Ej. 5.
+                    options:
+                      min: 1
+                      max: 5
+                  - name: texto
+                    label: Reseña
+                    type: text
+                    required: true
+                    description: Ej. el comentario copiado de Google, sin cambiarle nada.
+                  - name: link
+                    label: Link a la reseña en Google (opcional)
+                    type: string
+                    description: Ej. el link que te da "Compartir" en la reseña, empezando con https://
+          - name: instagram
+            label: Instagram
             type: object
+            description: Los últimos posteos se traen solos al publicar la web. Las fotos cargadas a mano se muestran solo si no se pudieron traer.
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. apagalo si no querés mostrar Instagram.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: papel
+                description: Ej. "Claro (papel)" para letra oscura sobre fondo claro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: Título
+                type: string
+                description: Ej. "Seguinos en Instagram".
+              - name: cuenta
+                label: Link al perfil de Instagram
+                type: string
+                description: Para el botón "Ver más en Instagram". Ej. "https://www.instagram.com/elabasto.restaurant/".
+              - name: cantidad
+                label: Cuántos posteos mostrar
+                type: number
+                default: 6
+                description: En la compu se ven de a tres y en el celu de a dos, así que conviene un número par. Ej. 6.
+                options:
+                  min: 1
+                  max: 12
+              - name: manuales
+                label: Fotos cargadas a mano (de reserva)
+                type: object
+                description: Ej. la foto de un plato con el link a su posteo.
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{fotoAlt}"
+                fields:
+                  - name: foto
+                    label: Foto
+                    type: image
+                    description: Conviene cuadrada. Ej. la foto del plato de pasta casera.
+                  - name: fotoAlt
+                    label: Qué se ve en la foto
+                    type: string
+                    description: Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".
+                  - name: link
+                    label: Link al posteo
+                    type: string
+                    description: En Instagram, "..." y después "Copiar enlace". Ej. el link copiado, que empieza con https://
+          - name: preguntas
+            label: Preguntas frecuentes
+            type: object
+            description: 'Para Google: las leen el buscador y los asistentes de inteligencia artificial cuando alguien pregunta dónde comer. Respuestas cortas y con datos concretos.'
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: true
+                description: Ej. dejalo prendido para que se vean las preguntas.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: papel
+                description: Ej. "Claro (papel)" para letra oscura sobre fondo claro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: Título
+                type: string
+                description: Ej. "Preguntas frecuentes".
+              - name: lista
+                label: Preguntas
+                type: object
+                description: Si la pregunta o la respuesta está entre corchetes [así], no se publica. Ej. "¿Hay que reservar?".
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{pregunta}"
+                fields:
+                  - name: pregunta
+                    label: Pregunta
+                    type: string
+                    required: true
+                    description: Ej. "¿Dónde comer en San Martín de los Andes?".
+                  - name: respuesta
+                    label: Respuesta
+                    type: text
+                    required: true
+                    description: 'Ej. "Abrimos todos los días. El Abasto, de 11 a 00 h; Luisa del Abasto, de 11 a 2 h, y Las Barricas del Abasto, de 12 a 00 h."'
+          - name: pie
+            label: Contacto (final de la página)
+            type: object
+            description: Acá van los títulos. Los teléfonos, las redes y los links de Zapan se cambian en "Datos de los locales y del grupo".
+            fields:
+              - name: mostrar
+                label: Mostrar el contacto
+                type: boolean
+                default: true
+                description: Ej. dejalo prendido para que se vean los teléfonos al final.
+              - name: titulo
+                label: Título de los teléfonos
+                type: string
+                description: Ej. "Reservá tu mesa".
+              - name: tituloRedes
+                label: Título de las redes
+                type: string
+                description: Ej. "Redes".
+              - name: tituloPedidos
+                label: Título de los pedidos
+                type: string
+                description: Ej. "Pedidos".
+
+  - name: restaurantes
+    type: group
+    label: Locales
+    icon: Store01
+    items:
+      - name: sitio
+        label: Datos de los locales y del grupo
+        icon: Store01
+        description: Direcciones, teléfonos, horarios, fotos y redes. Ej. el teléfono de El Abasto.
+        type: file
+        path: src/contenido/sitio.json
+        format: json
+        fields:
+          - name: nombre
+            label: Nombre del grupo
+            type: string
+            required: true
+            description: Ej. "Familia El Abasto".
+          - name: ciudad
+            label: Ciudad
+            type: string
+            required: true
+            description: Ej. "San Martín de los Andes".
+          - name: dominio
+            label: Dirección de la web
+            type: string
+            readonly: true
+            description: Solo para consultar, no se cambia desde acá. Ej. "elabastorestaurant.com.ar".
+          - name: lema
+            label: Frase debajo del nombre
+            type: string
+            description: Ej. "Platos patagónicos, pastas y postres caseros en San Martín de los Andes".
+          - name: firma
+            label: Frase a mano (dorada)
+            type: string
+            description: Ej. "desde 2021, todo hecho en casa".
+          - name: logo
+            label: Logo (blanco, fondo transparente)
+            type: image
+            description: Ej. el logo blanco de El Abasto.
+          - name: logoAlt
+            label: Qué dice el logo
+            type: string
+            description: 'Para Google: lo que dice el logo; también le sirve a quien no lo puede ver. Ej. "El Abasto, restaurante. San Martín de los Andes, Patagonia Argentina".'
+          - name: historia
+            label: Nuestra historia (texto corto)
+            type: text
+            required: true
+            description: Ej. "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto. Desde 2021 servimos platos absolutamente caseros."
+          - name: locales
+            label: Locales
+            type: object
+            description: Tocá el nombre de un local para ver y cambiar sus datos. Ej. "Luisa del Abasto".
             list:
               collapsible:
                 collapsed: true
-                summary: "{fotoAlt}"
+                summary: "{nombre}"
             fields:
+              - name: nombre
+                label: Nombre del local
+                type: string
+                required: true
+                description: Ej. "Las Barricas del Abasto".
+              - name: nombreCorto
+                label: Nombre corto (botones de redes)
+                type: string
+                description: Ej. "Las Barricas".
+              - name: linea
+                label: Línea de la tarjeta
+                type: string
+                description: Se ve debajo del nombre. Ej. "Av. San Martín 1234 · a metros de la Plaza Sarmiento".
+              - name: descripcion
+                label: Descripción del local
+                type: string
+                description: 'Para Google: una o dos frases sobre el local. Ej. "Restaurante de comida casera en el centro de San Martín de los Andes, a metros de la Plaza Sarmiento."'
               - name: foto
-                label: Foto
+                label: Foto de la tarjeta
                 type: image
-                description: Conviene cuadrada.
+                description: Ej. la cava, para Las Barricas.
               - name: fotoAlt
-                label: Descripción de la foto
+                label: Qué se ve en la foto
                 type: string
-                description: Qué se ve en la foto. Ej. "Tabla de quesos y fiambres con una copa de vino".
-              - name: link
-                label: Link al posteo
+                description: Ej. "Cava de Las Barricas con estantes de madera llenos de botellas de vino".
+              - name: logo
+                label: Logo redondo (opcional)
+                type: image
+                description: Ej. el logo de Las Barricas.
+              - name: logoAlt
+                label: Qué es el logo
                 type: string
-                description: En Instagram, "..." → "Copiar enlace". Dirección completa, empezando con https://
-      - name: preguntas
-        label: Preguntas frecuentes
-        type: object
-        description: Las leen Google y los asistentes de IA cuando alguien pregunta dónde comer. Respuestas cortas y con datos concretos.
+                description: Ej. "Logo de Las Barricas del Abasto".
+              - name: textoMenu
+                label: Texto del botón del menú
+                type: string
+                default: Ver menú
+                description: Ej. "Ver menú" o "Ver carta".
+              - name: direccion
+                label: Dirección
+                type: string
+                description: Calle, número y ciudad; es lo que se ve junto al ícono de ubicación. Ej. "Rivadavia 759, San Martín de los Andes".
+              - name: ciudad
+                label: Ciudad del local
+                type: string
+                description: 'Para Google: si queda vacía se usa la ciudad del grupo. Ej. "San Martín de los Andes".'
+              - name: mapa
+                label: Link de Google Maps (opcional)
+                type: string
+                description: En Google Maps, "Compartir" y después "Copiar vínculo". Si queda vacío, se busca el local por nombre y dirección. Ej. el link copiado, que empieza con https://
+              - name: telefono
+                label: Teléfono
+                type: string
+                description: Escribilo como se tiene que ver; el botón para llamar se arma solo. Ej. "(02972) 42-1454".
+              - name: horario
+                label: Horario
+                type: string
+                description: Como se lee en la web. Ej. "Todos los días de 11 a 00 h".
+              - name: menu
+                label: Link al menú
+                type: string
+                description: Dirección completa, empezando con https://. Si el local tiene carta dentro de la web (más abajo), este link no se usa. Ej. "https://elabasto-restaurant.smaalacarta.com.ar/".
+              - name: zapan
+                label: Link para pedir en Zapan
+                type: string
+                description: Si queda vacío, el segundo botón es "Reservar" y llama al teléfono. Ej. "https://zapan.app/l/elabasto-restaurant".
+              - name: instagram
+                label: Instagram
+                type: string
+                description: Dirección completa, empezando con https://. Ej. "https://www.instagram.com/luisadelabasto".
+              - name: facebook
+                label: Facebook
+                type: string
+                description: Dirección completa, empezando con https://. Ej. "https://www.facebook.com/Elabasto.restaurant".
+              - name: horarioSchema
+                label: Horario para Google
+                type: string
+                description: 'Para Google: va en un formato fijo, distinto del horario de arriba. Días en inglés abreviados (Mo Tu We Th Fr Sa Su) y horas de 0 a 24. Ej. "Mo-Su 11:00-24:00" (todos los días de 11 a 00 h). Si cierra después de medianoche, va la hora del día siguiente, ej. "Mo-Su 11:00-02:00". Varios horarios se separan con coma, ej. "Mo-Fr 12:00-16:00, Sa-Su 12:00-24:00". Si no respeta el formato, no se publica.'
+              - name: googlePlaceId
+                label: Identificador de Google del local
+                type: string
+                description: 'Sirve para traer solas las reseñas de Google a la página principal. Buscá "Place ID Finder" en Google, escribí el nombre del local y copiá el identificador (Place ID). Ej. empieza con "ChIJ". Si queda vacío, de este local no se traen reseñas.'
+              - name: cartaSlug
+                label: Carta dentro de la web (nombre en smaalacarta)
+                type: string
+                description: 'El nombre con el que figura la carta en smaalacarta, ej. "las-barricas-del-abasto". Los platos y precios se cambian en smaalacarta y la web los trae sola al publicarse. Si está cargado, "Ver carta" lleva a elabastorestaurant.com.ar/ seguido de ese nombre; si lo cambiás, cambia esa dirección. Si queda vacío, el botón usa el "Link al menú".'
+              - name: codigoPostal
+                label: Código postal
+                type: string
+                description: 'Para Google: el del local. Ej. "Q8370".'
+              - name: provincia
+                label: Provincia
+                type: string
+                description: 'Para Google: la provincia del local. Ej. "Neuquén".'
+
+  - name: carta-qr
+    type: group
+    label: Cartas (página del QR)
+    icon: MenuRestaurant
+    items:
+      - name: cartas
+        label: Textos de la página del QR
+        icon: MenuRestaurant
+        description: Los títulos y botones de la página que se abre con el QR de las mesas. Ej. "Elegí tu restaurante".
+        type: file
+        path: src/contenido/cartas.json
+        format: json
         fields:
-          - name: mostrar
-            label: Mostrar la sección
-            type: boolean
-            default: true
-          - name: titulo
-            label: Título
-            type: string
-            description: Ej. "Preguntas frecuentes".
-          - name: lista
-            label: Preguntas
-            type: object
-            description: Si la pregunta o la respuesta queda entre corchetes [así], no se publica.
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{pregunta}"
-            fields:
-              - name: pregunta
-                label: Pregunta
-                type: string
-                required: true
-              - name: respuesta
-                label: Respuesta
-                type: text
-                required: true
-      - name: pie
-        label: Pie de contacto
-        type: object
-        description: Los teléfonos, las redes y los links de Zapan salen de "Datos del grupo y los locales".
-        fields:
-          - name: mostrar
-            label: Mostrar el pie
-            type: boolean
-            default: true
-          - name: titulo
-            label: Título de los teléfonos
-            type: string
-            description: Ej. "Reservá tu mesa".
           - name: tituloRedes
             label: Título de las redes
             type: string
-            description: Ej. "Redes".
-          - name: tituloPedidos
-            label: Título de los pedidos
+            description: Ej. "Seguinos".
+          - name: tituloLocales
+            label: Título sobre los locales
             type: string
-            description: Ej. "Pedidos".
+            description: Ej. "Elegí tu restaurante".
+          - name: historiaTitulo
+            label: Título del botón de historia
+            type: string
+            description: Ej. "Nuestra historia".
+          - name: historiaBajada
+            label: Texto chico del botón de historia
+            type: string
+            description: Ej. "Quiénes somos y cómo empezó".
+          - name: historiaLink
+            label: A dónde lleva el botón de historia
+            type: string
+            description: Una página de la web; si no existe, el botón no se muestra. Ej. "/nuestra-historia".
+          - name: webTitulo
+            label: Título del botón de la web
+            type: string
+            description: Ej. "Conocé Familia El Abasto".
+          - name: webBajada
+            label: Texto chico del botón de la web
+            type: string
+            description: Ej. "Platos, historia y nuestros tres restaurantes".
+          - name: webLink
+            label: A dónde lleva el botón de la web
+            type: string
+            description: Si queda vacío, el botón no se muestra. Ej. "/" (la página principal).
+
+  - name: publicaciones
+    type: group
+    label: Blog y páginas
+    icon: News01
+    items:
+      - name: blog
+        label: Blog
+        icon: News01
+        description: Las notas del blog. Ej. una nota con la receta de las pastas caseras.
+        type: collection
+        path: src/contenido/blog
+        format: yaml-frontmatter
+        filename:
+          template: "{primary}.md"
+          field: create
+        create:
+          label: Nueva nota
+        view:
+          fields: [titulo, fecha, borrador]
+          primary: titulo
+          search: [titulo]
+          sort: [fecha, titulo]
+          default:
+            sort: fecha
+            order: desc
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            description: Ej. "El vino del mes de Las Barricas".
+          - name: descripcion
+            label: Resumen
+            type: text
+            required: true
+            description: 'Para Google: una o dos líneas, que también se ven en la lista del blog. Ej. "El Abasto, a metros de la Plaza Sarmiento en San Martín de los Andes."'
+            options:
+              maxlength: 200
+          - name: fecha
+            label: Fecha
+            type: date
+            required: true
+            description: La fecha de la nota; las más nuevas van primero. Ej. 20/11/2026.
+            options:
+              format: yyyy-MM-dd
+          - name: imagen
+            label: Foto principal (opcional)
+            type: image
+            description: Ej. la foto del plato de pasta casera.
+          - name: imagenAlt
+            label: Qué se ve en la foto
+            type: string
+            description: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".'
+          - name: borrador
+            label: Borrador (no se publica)
+            type: boolean
+            default: false
+            description: Ej. dejalo prendido mientras la nota no esté terminada.
+          - name: body
+            label: Texto de la nota
+            type: rich-text
+            description: Ej. la receta, la historia de un plato regional o la novedad de la temporada.
+            options:
+              format: markdown
+
+      - name: paginas
+        label: Páginas
+        icon: File01
+        description: Las páginas sueltas de la web. Ej. "Nuestra historia".
+        type: collection
+        path: src/contenido/paginas
+        format: yaml-frontmatter
+        filename:
+          template: "{primary}.md"
+          field: create
+        create:
+          label: Nueva página
+        view:
+          fields: [titulo, enMenu, borrador]
+          primary: titulo
+          search: [titulo]
+          sort: [orden, titulo]
+          default:
+            sort: orden
+            order: asc
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+            required: true
+            description: Ej. "Nuestra historia".
+          - name: descripcion
+            label: Resumen
+            type: text
+            required: true
+            description: 'Para Google: una o dos oraciones que aparecen debajo del título. Ej. "El Abasto, a metros de la Plaza Sarmiento en San Martín de los Andes. Desde 2021 servimos platos absolutamente caseros."'
+            options:
+              maxlength: 200
+          - name: imagen
+            label: Foto principal (opcional)
+            type: image
+            description: Ej. la foto del salón de El Abasto.
+          - name: imagenAlt
+            label: Qué se ve en la foto
+            type: string
+            description: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Salón de El Abasto con la barra, el pizarrón y las estanterías llenas de vinos".'
+          - name: enMenu
+            label: Mostrar en el menú de arriba
+            type: boolean
+            default: false
+            description: Ej. "Nuestra historia" está en el menú.
+          - name: orden
+            label: Orden en el menú
+            type: number
+            default: 10
+            description: Los números más chicos van primero. Ej. 1.
+          - name: borrador
+            label: Borrador (no se publica)
+            type: boolean
+            default: false
+            description: Ej. dejalo prendido mientras la página no esté terminada.
+          - name: body
+            label: Texto de la página
+            type: rich-text
+            description: Ej. "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto."
+            options:
+              format: markdown
