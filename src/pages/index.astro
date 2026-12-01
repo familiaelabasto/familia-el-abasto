@@ -7,6 +7,7 @@ import Encabezado from '../componentes/sitio/Encabezado.astro';
 import Portada from '../componentes/inicio/Portada.astro';
 import Historia from '../componentes/inicio/Historia.astro';
 import Cocina from '../componentes/inicio/Cocina.astro';
+import SeccionGaleria from '../componentes/inicio/SeccionGaleria.astro';
 import Locales from '../componentes/inicio/Locales.astro';
 import Mapa from '../componentes/inicio/Mapa.astro';
 import Aviso from '../componentes/inicio/Aviso.astro';
@@ -58,6 +59,7 @@ const medidas = await medidasDeFoto(fotoPortada);
     <Aviso />
     {ver.historia && <Historia />}
     {ver.cocina && <Cocina />}
+    {ver.galeria && <SeccionGaleria />}
     {ver.locales && <Locales />}
     {/* No se muestra si ningún local tiene coordenadas. */}
     {inicio.mapa.mostrar !== false && <Mapa />}

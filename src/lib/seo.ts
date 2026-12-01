@@ -196,13 +196,32 @@ export function datosDeCarta(carta: Carta, local: Local, site?: URL) {
   };
 }
 
+/** Para el `image` de los datos estructurados: sin repetidas y hasta 5. */
+function listaDeImagenes(imagenes: string[] = []): string | string[] | undefined {
+  const unicas = [...new Set(imagenes.filter(Boolean))].slice(0, 5);
+  return unicas.length > 1 ? unicas : unicas[0];
+}
+
+/** Página del admin con fotos (WebPage). Sin fotos de galería no hace falta. */
+export function datosDePagina(pagina: { titulo: string; descripcion: string; url?: string; imagenes: string[] }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pagina.titulo,
+    description: pagina.descripcion || undefined,
+    url: pagina.url,
+    image: listaDeImagenes(pagina.imagenes),
+    inLanguage: 'es-AR',
+  };
+}
+
 export function datosDeNota(nota: {
   titulo: string;
   descripcion: string;
   fecha: string;
   actualizada?: string;
   url?: string;
-  imagen?: string;
+  imagenes?: string[];
   site?: URL;
 }) {
   const logo = valor(sitio.logo);
@@ -222,7 +241,7 @@ export function datosDeNota(nota: {
     dateModified: nota.actualizada || undefined,
     url: nota.url,
     mainEntityOfPage: nota.url,
-    image: nota.imagen || undefined,
+    image: listaDeImagenes(nota.imagenes),
     inLanguage: 'es-AR',
     author: organizacion,
     publisher: organizacion,

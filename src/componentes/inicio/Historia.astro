@@ -1,21 +1,21 @@
 ---
-// Nuestra historia: texto y fotos. En la sección se ven tres (una grande y dos chicas) y al tocarlas se abre
-// la galería con todas. En pantallas anchas van lado a lado y el panel elige de qué lado quedan las fotos;
-// en el celu, siempre abajo del texto.
-import Foto from '../sitio/Foto.astro';
-import Galeria from './Galeria.astro';
+// Nuestra historia: texto y una galería de fotos (cuántas se ven y cómo se arman lo decide la galería).
+// En pantallas anchas van lado a lado y el panel elige de qué lado quedan las fotos; en el celu, abajo del texto.
+import GaleriaFotos from '../sitio/GaleriaFotos.astro';
 import { inicio, mostrar, ANCLAS_DE_INICIO, fondoDeSeccion, ladoDeFotosDeHistoria } from '../../lib/contenido';
 import { linkExistente } from '../../lib/publicaciones';
+import { obtenerGaleria, type Galeria } from '../../lib/galerias';
 
 const { historia } = inicio;
 const etiqueta = mostrar(historia.etiqueta);
 const parrafos = (historia.parrafos ?? []).map(mostrar).filter(Boolean);
-const fotos = (historia.fotos ?? [])
-  .map((f) => ({ src: mostrar(f.foto), alt: mostrar(f.fotoAlt) }))
+// Respaldo: las fotos cargadas antes de que existieran las galerías.
+const fotosViejas = (historia.fotos ?? [])
+  .map((f) => ({ src: mostrar(f.foto), alt: mostrar(f.fotoAlt), titulo: '', descripcion: '' }))
   .filter((f) => f.src);
-const visibles = fotos.slice(0, 3);
-const resto = fotos.slice(3);
-const idGaleria = 'galeria-historia';
+const galeria: Galeria | null =
+  (await obtenerGaleria(historia.galeria, 'Nuestra historia')) ??
+  (fotosViejas.length ? { fotos: fotosViejas, textos: 'no', armado: 'mosaico', visibles: 3 } : null);
 const textoBoton = mostrar(historia.boton?.texto);
 const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)) : '';
 ---
@@ -27,57 +27,12 @@ const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)
       {parrafos.map((p) => <p>{p}</p>)}
       {linkBoton && <a class="boton boton--vino historia__boton" href={linkBoton}>{textoBoton}</a>}
     </div>
-    {visibles.length > 0 && (
+    {galeria && (
       <div class="historia__galeria">
-        <div class={`historia__fotos historia__fotos--${visibles.length}`}>
-          {visibles.map((f, i) => (
-            /* Sin JavaScript es un link a la foto; con JavaScript abre la galería. */
-            <a class="historia__foto" href={f.src} data-abre-galeria={idGaleria} data-indice={i}>
-              <Foto
-                src={f.src}
-                alt={f.alt}
-                recorte={i === 0 ? 16 / 9 : 3 / 2}
-                sizes={i === 0 || visibles.length === 1 ? '(min-width: 60rem) 36rem, 100vw' : '(min-width: 60rem) 18rem, 50vw'}
-              />
-              <span class="visualmente-oculto">Ampliar foto {i + 1} de {fotos.length}</span>
-              {i === 2 && resto.length > 0 && (
-                <span class="historia__mas" aria-hidden="true" data-solo-con-js hidden>+{resto.length}</span>
-              )}
-            </a>
-          ))}
-        </div>
-        {resto.length > 0 && (
-          <>
-            <button
-              class="boton historia__ver"
-              type="button"
-              aria-haspopup="dialog"
-              data-abre-galeria={idGaleria}
-              data-indice="0"
-              data-solo-con-js
-              hidden
-            >
-              Ver las {fotos.length} fotos
-            </button>
-            {/* Sin JavaScript, las demás fotos quedan como miniaturas con link. */}
-            <noscript>
-              <ul class="historia__resto" role="list">
-                {resto.map((f, i) => (
-                  <li>
-                    <a href={f.src}>
-                      <Foto src={f.src} alt={f.alt} />
-                      <span class="visualmente-oculto">Ampliar foto {i + 4} de {fotos.length}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </noscript>
-          </>
-        )}
+        <GaleriaFotos id="galeria-historia" galeria={galeria} />
       </div>
     )}
   </div>
-  {fotos.length > 0 && <Galeria id={idGaleria} fotos={fotos} />}
 </section>
 
 <style>
@@ -93,68 +48,7 @@ const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)
     color: var(--texto-suave);
   }
   .historia__boton { margin-top: 1.75rem; }
-  .historia__fotos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-  .historia__foto {
-    position: relative;
-    display: block;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: zoom-in;
-  }
-  .historia__foto :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    aspect-ratio: 3 / 2;
-  }
-  /* La primera foto ocupa todo el ancho; las otras dos van chicas, lado a lado. */
-  .historia__foto:first-child { grid-column: 1 / -1; }
-  .historia__foto:first-child :global(img) { aspect-ratio: 16 / 9; }
-  .historia__mas {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgb(28 33 30 / 0.65);
-    color: var(--papel);
-    font-family: var(--fuente-titulo);
-    font-size: 2rem;
-  }
-  .historia__mas[hidden],
-  .historia__ver[hidden] { display: none; }
-  .historia__ver {
-    width: 100%;
-    margin-top: 0.75rem;
-    border: 1px solid var(--oro-borde);
-    background: transparent;
-    color: var(--acento);
-    font-family: inherit;
-    cursor: pointer;
-  }
-  .historia__ver:hover { background: rgb(var(--tinta) / 0.08); }
-  .historia__resto {
-    list-style: none;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
-  }
-  .historia__resto a { display: block; }
-  .historia__resto :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 8px;
-  }
+  .historia__galeria { min-width: 0; }
   @media (min-width: 60rem) {
     .historia__grilla {
       grid-template-columns: 1fr 1fr;

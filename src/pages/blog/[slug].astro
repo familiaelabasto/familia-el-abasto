@@ -12,6 +12,7 @@ import { sitio, anclaVisible, ANCLAS_DE_INICIO } from '../../lib/contenido';
 import { rutaLimpia } from '../../lib/rutas';
 import { imagenParaCompartir } from '../../lib/compartir';
 import { datosDeNota } from '../../lib/seo';
+import { obtenerGaleria } from '../../lib/galerias';
 import { medidasDeFoto, sizesConRecorte } from '../../lib/fotos';
 
 export async function getStaticPaths() {
@@ -49,6 +50,8 @@ const migas = [{ nombre: 'Blog', ruta: '/blog' }, { nombre: titulo }];
 const reservar = anclaVisible(ANCLAS_DE_INICIO.pie);
 // Sin foto propia, los datos estructurados usan la misma imagen que se comparte en redes.
 const imagenDeDatos = datos?.imagen || imagenParaCompartir(undefined, undefined).ruta;
+const galeria = await obtenerGaleria(datos?.galeria, `Nota "${titulo}"`);
+const imagenes = [imagenDeDatos, ...(galeria?.fotos.map((f) => f.src) ?? [])];
 ---
 {lista && <Listado notas={lista} pagina={pagina!} paginas={paginas!} />}
 
@@ -66,12 +69,12 @@ const imagenDeDatos = datos?.imagen || imagenParaCompartir(undefined, undefined)
       fecha: fechaISO(datos.fecha),
       actualizada: datos.actualizada && fechaISO(datos.actualizada),
       url,
-      imagen: Astro.site ? new URL(imagenDeDatos, Astro.site).href : undefined,
+      imagenes: Astro.site ? imagenes.map((i) => new URL(i, Astro.site).href) : undefined,
       site: Astro.site,
     })}
     migas={migas}
   >
-    <Articulo titulo={titulo} migas={migas} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
+    <Articulo titulo={titulo} migas={migas} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt} galeria={galeria} galeriaPosicion={datos.galeriaPosicion}>
       <p slot="despues-del-titulo" class="fecha">
         <time datetime={fechaISO(datos.fecha)}>{formatearFecha(datos.fecha)}</time>
         <span aria-hidden="true">·</span>

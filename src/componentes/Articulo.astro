@@ -1,8 +1,10 @@
 ---
 // Cuerpo de una página o nota del blog: migas, título, foto grande (o franja pizarrón si no tiene)
-// y el texto en Markdown con tipografía para leer cómodo en el celu.
+// y el texto en Markdown con tipografía para leer cómodo en el celu. Puede sumar una galería antes o después.
 import Foto from './sitio/Foto.astro';
 import Migas from './sitio/Migas.astro';
+import GaleriaFotos from './sitio/GaleriaFotos.astro';
+import type { Galeria } from '../lib/galerias';
 import { fotosAdaptablesEnHtml } from '../lib/fotos';
 import type { Miga } from '../lib/seo';
 
@@ -11,8 +13,10 @@ interface Props {
   migas: Miga[];
   imagen?: string;
   imagenAlt?: string;
+  galeria?: Galeria | null;
+  galeriaPosicion?: 'arriba' | 'final';
 }
-const { titulo, migas, imagen, imagenAlt } = Astro.props;
+const { titulo, migas, imagen, imagenAlt, galeria, galeriaPosicion = 'final' } = Astro.props;
 const SIZES_DE_ARTICULO = '(min-width: 64rem) 60rem, 100vw';
 // Las fotos metidas en el texto también usan las versiones achicadas.
 const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '(min-width: 42rem) 40rem, 100vw');
@@ -30,7 +34,17 @@ const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '
       <Foto class="articulo__foto" src={imagen} alt={imagenAlt || titulo} sizes={SIZES_DE_ARTICULO} recorte={16 / 9} prioridad />
     </div>
   )}
+  {galeria && galeriaPosicion === 'arriba' && (
+    <div class="columna seccion--papel articulo__galeria articulo__galeria--arriba">
+      <GaleriaFotos id="galeria-articulo" galeria={galeria} ancho={40} />
+    </div>
+  )}
   <div class="columna prosa" set:html={texto} />
+  {galeria && galeriaPosicion === 'final' && (
+    <div class="columna seccion--papel articulo__galeria articulo__galeria--final">
+      <GaleriaFotos id="galeria-articulo" galeria={galeria} ancho={40} />
+    </div>
+  )}
 </article>
 <slot name="despues" />
 
@@ -52,6 +66,8 @@ const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '
     display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
     border-radius: 10px;
   }
+  .articulo__galeria--arriba { padding-top: 2rem; }
+  .articulo__galeria--final { margin-top: -1rem; padding-bottom: 3rem; }
   .prosa { padding-block: 2rem 3rem; font-size: 1.125rem; line-height: 1.75; }
   .prosa :global(> :first-child) { margin-top: 0; }
   .prosa :global(h2), .prosa :global(h3) {

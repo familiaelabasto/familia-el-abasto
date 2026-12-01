@@ -1,0 +1,20 @@
+{
+  "nombre": "Nuestra historia",
+  "textos": "no",
+  "armado": "mosaico",
+  "visibles": 3,
+  "fotos": [
+    {
+      "foto": "/fotos/el-abasto-salon.webp",
+      "alt": "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos"
+    },
+    {
+      "foto": "/fotos/las-barricas-cava.webp",
+      "alt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
+    },
+    {
+      "foto": "/fotos/luisa-plato.webp",
+      "alt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
+    }
+  ]
+}

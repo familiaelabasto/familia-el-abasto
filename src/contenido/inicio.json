@@ -15,6 +15,10 @@
       "ancla": "#cocina"
     },
     {
+      "texto": "Galería",
+      "ancla": "#galeria"
+    },
+    {
       "texto": "Restaurantes",
       "ancla": "#restaurantes"
     },
@@ -63,20 +67,7 @@
       "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto. Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes.",
       "[Espacio para que cuenten más: cómo empezó, quién está en la cocina, por qué el nombre. Este texto lo pueden cambiar ustedes.]"
     ],
-    "fotos": [
-      {
-        "foto": "/fotos/el-abasto-salon.webp",
-        "fotoAlt": "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos"
-      },
-      {
-        "foto": "/fotos/las-barricas-cava.webp",
-        "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
-      },
-      {
-        "foto": "/fotos/luisa-plato.webp",
-        "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
-      }
-    ],
+    "galeria": "Nuestra historia",
     "boton": {
       "texto": "Conocé más",
       "link": "/nuestra-historia"
@@ -107,6 +98,13 @@
         "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
       }
     ]
+  },
+  "galeria": {
+    "mostrar": false,
+    "fondo": "papel",
+    "frase": "",
+    "titulo": "Galería",
+    "galeria": ""
   },
   "locales": {
     "mostrar": true,
