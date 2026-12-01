@@ -42,3 +42,11 @@ export function motivo(error: unknown): string {
 export function traerExternos(): boolean {
   return variable('WORKERS_CI_BRANCH') === 'main' || variable('TRAER_EXTERNOS') === '1';
 }
+
+/**
+ * Local, `npm run dev` y vista previa de `dev`: todo lo que no es el build de producción.
+ * Acá se puede mostrar la muestra de reseñas e Instagram; en `main` nunca.
+ */
+export function esVistaPrevia(): boolean {
+  return !traerExternos();
+}

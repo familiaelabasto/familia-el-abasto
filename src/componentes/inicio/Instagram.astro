@@ -1,5 +1,6 @@
 ---
 // Seguinos en Instagram: los últimos posteos (o las fotos manuales del panel) en grilla, cada uno con link al posteo.
+// En muestra (vista previa sin datos) van fotos del lugar con un velo y un cartel, sin links.
 import { inicio, mostrar } from '../../lib/contenido';
 import type { Publicaciones } from '../../lib/instagram';
 
@@ -9,31 +10,57 @@ interface Props {
 const { datos } = Astro.props;
 const titulo = mostrar(inicio.instagram.titulo) || 'Seguinos en Instagram';
 const cuenta = /^https:\/\//.test(mostrar(inicio.instagram.cuenta)) ? mostrar(inicio.instagram.cuenta) : '';
+// Muestra: las fotos del sitio, repetidas con distinto encuadre.
+const MUESTRA = [
+  { foto: 'el-abasto-salon', encuadre: '20% center' },
+  { foto: 'las-barricas-cava', encuadre: '50% center' },
+  { foto: 'luisa-plato', encuadre: '50% center' },
+  { foto: 'las-barricas-cava', encuadre: '90% center' },
+  { foto: 'luisa-plato', encuadre: '15% center' },
+  { foto: 'el-abasto-salon', encuadre: '80% center' },
+];
 const srcset = (p: Publicaciones['posteos'][number]) =>
   p.tamanos.length ? [p.imagen, ...p.tamanos].map((t) => `${t.url} ${t.ancho}w`).join(', ') : undefined;
 ---
 <section class="instagram seccion seccion--papel" id="instagram" aria-labelledby="instagram-titulo">
   <div class="seccion__interior">
     <h2 id="instagram-titulo" class="titulo-seccion">{titulo}</h2>
-    <ul class="instagram__grilla" role="list">
-      {datos.posteos.map((p) => (
-        <li>
-          <a href={p.link} target="_blank" rel="noopener">
-            <img
-              src={p.imagen.url}
-              srcset={srcset(p)}
-              sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 33vw, 50vw"
-              alt={p.alt}
-              width="400"
-              height="400"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="visualmente-oculto"> (abre Instagram)</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    {datos.muestra ? (
+      <>
+        <p class="instagram__cartel">Vista previa · Acá van a aparecer los últimos posteos de Instagram</p>
+        <ul class="instagram__grilla" aria-hidden="true">
+          {MUESTRA.map((m) => (
+            <li class="instagram__muestra">
+              <img src={`/fotos/${m.foto}.webp`} alt="" width="400" height="400" style={`object-position: ${m.encuadre}`} loading="lazy" decoding="async" />
+              <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+        <ul class="instagram__grilla" role="list">
+          {datos.posteos.map((p) => (
+            <li>
+              <a href={p.link} target="_blank" rel="noopener">
+                <img
+                  src={p.imagen.url}
+                  srcset={srcset(p)}
+                  sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 33vw, 50vw"
+                  alt={p.alt}
+                  width="400"
+                  height="400"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="visualmente-oculto"> (abre Instagram)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+    )}
     {cuenta && (
       <a class="boton boton--vino instagram__boton" href={cuenta} target="_blank" rel="noopener me">Ver más en Instagram</a>
     )}
@@ -65,6 +92,38 @@ const srcset = (p: Publicaciones['posteos'][number]) =>
   }
   .instagram__grilla a:hover img { transform: scale(1.03); }
   .instagram__boton { margin-top: 2rem; }
+  /* Muestra: cartel, y fotos con velo e ícono de cámara. */
+  .instagram__cartel {
+    display: inline-block;
+    margin: 1.5rem 0 0;
+    padding: 0.625rem 0.875rem;
+    border: 1px dashed var(--vino);
+    border-radius: 8px;
+    color: var(--vino);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .instagram__cartel + .instagram__grilla { margin-top: 1.25rem; }
+  .instagram__muestra {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .instagram__muestra::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(28 33 30 / 0.55);
+  }
+  .instagram__muestra svg {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    color: var(--papel);
+  }
   @media (min-width: 48rem) {
     .instagram__grilla { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
   }

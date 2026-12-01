@@ -11,7 +11,7 @@
 // No se publican como AggregateRating/Review en el JSON-LD: Google no muestra estrellas
 // de reseñas propias del negocio y puede tomarlo como marcado engañoso.
 import { sitio, inicio, mostrar, type Local } from './contenido';
-import { variable, pedirJson, motivo, traerExternos } from './entorno';
+import { variable, pedirJson, motivo, traerExternos, esVistaPrevia } from './entorno';
 
 export interface Resena {
   autor: string;
@@ -35,6 +35,8 @@ export interface ResumenDeLocal {
 }
 
 export interface Resenas {
+  /** true si no hay nada real y es vista previa: se muestra la muestra ilustrada (la lista va vacía). */
+  muestra: boolean;
   /** true si vienen de Google; false si son las manuales del panel. */
   deGoogle: boolean;
   resenas: Resena[];
@@ -99,21 +101,27 @@ function manuales(minimo: number, cantidad: number): Resenas {
     }))
     .filter((r) => r.autor && r.texto && r.estrellas >= minimo)
     .slice(0, cantidad);
-  return { deGoogle: false, resenas, resumenes: [] };
+  return { muestra: false, deGoogle: false, resenas, resumenes: [] };
 }
 
 let enCurso: Promise<Resenas> | undefined;
 
 /** Reseñas para la principal: de Google si se puede, si no las manuales. Una sola consulta por build. */
 export function obtenerResenas(): Promise<Resenas> {
-  enCurso ??= traerResenas();
+  enCurso ??= traerResenas().then(conMuestra);
   return enCurso;
+}
+
+/** Sin nada real y fuera de producción, la sección se ve como muestra. Apagada desde el panel, no. */
+function conMuestra(datos: Resenas): Resenas {
+  const muestra = inicio.resenas.mostrar !== false && !datos.resenas.length && esVistaPrevia();
+  return muestra ? { ...datos, muestra } : datos;
 }
 
 async function traerResenas(): Promise<Resenas> {
   const minimo = numero(inicio.resenas.estrellasMinimas, 4);
   const cantidad = Math.max(1, Math.round(numero(inicio.resenas.cantidad, 6)));
-  if (inicio.resenas.mostrar === false) return { deGoogle: false, resenas: [], resumenes: [] };
+  if (inicio.resenas.mostrar === false) return { muestra: false, deGoogle: false, resenas: [], resumenes: [] };
   if (!traerExternos()) {
     console.info('[reseñas] Vista previa/local: se usan las manuales (Google solo se consulta al publicar main).');
     return manuales(minimo, cantidad);
@@ -157,5 +165,5 @@ async function traerResenas(): Promise<Resenas> {
     console.warn('[reseñas] Google no trajo reseñas que sirvan: se usan las manuales.');
     return { ...manuales(minimo, cantidad), resumenes };
   }
-  return { deGoogle: true, resenas, resumenes };
+  return { muestra: false, deGoogle: true, resenas, resumenes };
 }
