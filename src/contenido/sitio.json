@@ -28,7 +28,8 @@
       "codigoPostal": "Q8370",
       "provincia": "Neuquén",
       "latitud": -40.1549323,
-      "longitud": -71.3453319
+      "longitud": -71.3453319,
+      "color": "vino"
     },
     {
       "nombre": "Luisa del Abasto",
@@ -49,7 +50,8 @@
       "codigoPostal": "Q8370",
       "provincia": "Neuquén",
       "latitud": -40.1579064,
-      "longitud": -71.354412
+      "longitud": -71.354412,
+      "color": "terracota"
     },
     {
       "nombre": "Las Barricas del Abasto",
@@ -72,7 +74,8 @@
       "codigoPostal": "Q8370",
       "provincia": "Neuquén",
       "latitud": -40.1578848,
-      "longitud": -71.3551524
+      "longitud": -71.3551524,
+      "color": "ciruela"
     }
   ]
 }

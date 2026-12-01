@@ -90,6 +90,13 @@ La web no muestra los datos que empiezan con `[`, así nunca aparece un corchete
 de varios anchos en `/img/` y la web usa esas; el original no se toca. Si una foto pesa más de 2 MB,
 el build avisa en la consola (`[fotos]`).
 
+## Colores (Apariencia)
+
+En el panel, "Apariencia" elige la paleta y la intensidad (`src/contenido/apariencia.json`), y cada local tiene su
+`color` en `sitio.json`. Los valores están solo en `src/lib/apariencia.ts`; `src/lib/tema.ts` los pone en las páginas.
+Si un tono no se lee, el build lo corrige y avisa en la consola (`[colores] ...`). `npm test` prueba todas las
+combinaciones. No escribir colores sueltos en los componentes: usar las variables CSS.
+
 ## Páginas y blog (autoadministrable)
 
 Desde el panel, el admin puede:
@@ -273,7 +280,7 @@ Revisado el 2026-12-01. Nada de esto se ve roto en la web: lo que falta simpleme
 
 ## Para pasar a producción
 
-Solo con el OK de Herni, desde `dev` actualizado y probado (`npm run check && npm run build && npm run preview`):
+Solo con el OK de Herni, desde `dev` actualizado y probado (`npm run check && npm test && npm run build && npm run preview`):
 
 ```bash
 git switch dev && git pull

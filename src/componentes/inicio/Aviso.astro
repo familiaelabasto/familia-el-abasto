@@ -49,12 +49,12 @@ const externo = /^https?:\/\//i.test(link);
 
 <style>
   .aviso {
-    --linea-aviso: rgb(227 183 102 / 0.45);
+    --linea-aviso: rgb(var(--detalle-canales) / 0.45);
     padding-block: 1.75rem;
     border-block: 1px solid var(--linea-aviso);
     color: var(--papel);
   }
-  .aviso--vino { background: var(--vino); }
+  .aviso--vino { background: var(--vino); --dorado: var(--detalle-sobre-acento); }
   .aviso--pizarron { background: var(--pizarron); }
   .aviso__interior {
     display: flex;
@@ -90,7 +90,7 @@ const externo = /^https?:\/\//i.test(link);
   .aviso--pizarron h2 { color: var(--dorado); }
   .aviso__detalle {
     margin: 0.5rem 0 0;
-    color: rgb(244 238 227 / 0.88);
+    color: rgb(var(--papel-canales) / 0.88);
     /* Respeta los saltos de línea que se escriban en el panel. */
     white-space: pre-line;
   }
@@ -98,7 +98,7 @@ const externo = /^https?:\/\//i.test(link);
   .aviso--vino .aviso__boton { background: var(--papel); color: var(--vino); }
   .aviso--vino .aviso__boton:hover { background: var(--tarjeta); color: var(--vino-oscuro); }
   .aviso--pizarron .aviso__boton { border-color: var(--dorado); color: var(--dorado); }
-  .aviso--pizarron .aviso__boton:hover { background: rgb(227 183 102 / 0.14); }
+  .aviso--pizarron .aviso__boton:hover { background: rgb(var(--detalle-canales) / 0.14); }
   @media (min-width: 48rem) {
     .aviso { padding-block: 2.25rem; }
     .aviso__interior {

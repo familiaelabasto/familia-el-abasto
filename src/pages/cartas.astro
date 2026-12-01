@@ -6,6 +6,7 @@ import { sitio, cartas, esPendiente, linkTelefono, linkMapa, linkDeMenu } from '
 import { obtenerNotas, obtenerPaginas } from '../lib/publicaciones';
 import { datosDelGrupo } from '../lib/seo';
 import { fotoAdaptable } from '../lib/fotos';
+import { estiloDeLocal } from '../lib/tema';
 
 const [paginas, notas] = await Promise.all([obtenerPaginas(), obtenerNotas()]);
 
@@ -33,6 +34,7 @@ const locales = await Promise.all(sitio.locales.map(async (local) => {
   const menu = mostrar(linkDeMenu(local) ?? '');
   return {
     nombre: local.nombre,
+    estilo: estiloDeLocal(local),
     linea: mostrar(local.linea),
     foto: mostrar(local.foto),
     fotoWeb: await adaptable(mostrar(local.foto)),
@@ -102,7 +104,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
       <ul class="locales" role="list">
         {locales.map((local, i) => (
           <li>
-            <article class="local" aria-labelledby={`local-${i}`}>
+            <article class="local" style={local.estilo} aria-labelledby={`local-${i}`}>
               {local.foto && (
                 <div class="local__media">
                   <img
@@ -210,7 +212,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     max-width: 22rem;
     margin: 0.75rem auto 0;
     font-size: 1.0625rem;
-    color: rgb(244 238 227 / 0.85);
+    color: rgb(var(--papel-canales) / 0.85);
     text-wrap: balance;
   }
   .portada__firma {
@@ -236,7 +238,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     gap: 0.45rem;
     min-height: 44px;
     padding: 0.4rem 1rem;
-    border: 1px solid rgb(227 183 102 / 0.55);
+    border: 1px solid rgb(var(--detalle-canales) / 0.55);
     border-radius: 999px;
     color: var(--papel);
     font-size: 0.9375rem;
@@ -244,7 +246,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  .redes a:is(:hover, :focus-visible) { background: rgb(227 183 102 / 0.12); border-color: var(--dorado); }
+  .redes a:is(:hover, :focus-visible) { background: rgb(var(--detalle-canales) / 0.12); border-color: var(--dorado); }
 
   /* Foco visible: sobre el pizarrón de la portada, dorado (el vino del tema papel casi no se ve). */
   .portada :focus-visible { outline-color: var(--dorado); }
@@ -282,7 +284,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     display: flex;
     flex-direction: column;
     background: var(--tarjeta);
-    border: 1px solid #e4dccd;
+    border: 1px solid var(--borde);
     border-radius: 0.9rem;
     overflow: hidden;
   }
@@ -292,7 +294,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     height: auto;
     aspect-ratio: 27 / 10;
     object-fit: cover;
-    background: #2a302c;
+    background: var(--pizarron-claro);
   }
   .local__cuerpo {
     flex: 1;
@@ -320,15 +322,15 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     min-height: 36px;
     padding: 0.3rem 0.8rem 0.3rem 0.6rem;
     border-radius: 999px;
-    background: #efe6d6;
-    color: var(--vino);
+    background: var(--relleno);
+    color: var(--local);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
     transition: background-color 0.15s ease;
   }
-  .chip:is(:hover, :focus-visible) { background: #e6d9c3; }
-  .chip:focus-visible { outline: 3px solid var(--vino); outline-offset: 3px; }
+  .chip:is(:hover, :focus-visible) { background: var(--relleno-fuerte); }
+  .chip:focus-visible { outline: 3px solid var(--local); outline-offset: 3px; }
 
   .local__acciones {
     margin-top: auto;
@@ -384,7 +386,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
     transition: background-color 0.15s ease, color 0.15s ease;
   }
   .boton--oscuro { background: var(--pizarron); color: var(--papel); }
-  .boton--oscuro:is(:hover, :focus-visible) { background: #333a35; }
+  .boton--oscuro:is(:hover, :focus-visible) { background: var(--pizarron-hover); }
   .boton--vino { background: var(--vino); color: var(--papel); }
   .boton--vino:is(:hover, :focus-visible) { background: var(--vino-oscuro); }
   .boton--borde { border-color: var(--pizarron); color: var(--pizarron); background: transparent; }
@@ -418,7 +420,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
   .historia:focus-visible { outline: 3px solid var(--vino); outline-offset: 3px; }
   .historia svg { flex: none; transition: transform 0.15s ease; }
   .historia__titulo { display: block; font-family: var(--fuente-titulo); font-size: 1.35rem; line-height: 1.2; }
-  .historia__bajada { display: block; margin-top: 0.15rem; color: rgb(244 238 227 / 0.85); }
+  .historia__bajada { display: block; margin-top: 0.15rem; color: rgb(var(--papel-canales) / 0.85); }
 
   .pie {
     background: var(--papel);
@@ -451,7 +453,7 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
       border-radius: 50%;
       background: var(--tarjeta);
       border: 2px solid var(--tarjeta);
-      box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+      box-shadow: 0 2px 10px rgb(var(--pizarron-canales) / 0.45);
     }
     .local__logo--con-foto { display: none; }
 
@@ -461,10 +463,10 @@ const nombres = sitio.locales.map((l) => l.nombre).join(', ').replace(/, ([^,]*)
       padding: 1.25rem 1.5rem;
       background: var(--tarjeta);
       color: var(--pizarron);
-      border: 1px solid #e4dccd;
+      border: 1px solid var(--borde);
       transition: border-color 0.15s ease;
     }
-    .historia:is(:hover, :focus-visible) { border-color: #c9bba3; }
+    .historia:is(:hover, :focus-visible) { border-color: var(--borde-fuerte); }
     .historia svg { color: var(--vino); }
     .historia__bajada { color: var(--texto-suave); }
   }

@@ -2,6 +2,7 @@
 // Tres casas, una misma cocina: una tarjeta por local con los datos de sitio.json.
 import { sitio, inicio, mostrar, linkTelefono, linkDeMenu, ANCLAS_DE_INICIO, fondoDeSeccion } from '../../lib/contenido';
 import { tramosDeHorario } from '../../lib/horario';
+import { estiloDeLocal } from '../../lib/tema';
 
 const { locales: seccion } = inicio;
 const bajada = mostrar(seccion.bajada);
@@ -10,6 +11,7 @@ const locales = sitio.locales.map((local) => {
   const menu = linkDeMenu(local) ?? '';
   return {
     nombre: local.nombre,
+    estilo: estiloDeLocal(local),
     // En la tarjeta va la calle; la ciudad es la misma para los tres.
     calle: mostrar(local.direccion).split(',')[0].trim(),
     telefono: mostrar(local.telefono),
@@ -29,7 +31,7 @@ const locales = sitio.locales.map((local) => {
     {bajada && <p class="locales__bajada">{bajada}</p>}
     <ul class="locales__lista" role="list">
       {locales.map((l) => (
-        <li class="local">
+        <li class="local" style={l.estilo}>
           <h3>{l.nombre}</h3>
           {/* Lo completa el script con la hora de Argentina; sin JavaScript queda oculto. */}
           {l.horarioSchema && <p class="local__estado" data-horario={l.horarioSchema} hidden></p>}
@@ -96,8 +98,11 @@ const locales = sitio.locales.map((local) => {
     padding: 1.5rem 1.5rem 1.25rem;
     background: var(--superficie);
     border: 1px solid var(--linea);
+    /* Franja del color del local. */
+    border-top: 4px solid var(--local);
     border-radius: 10px;
   }
+  .seccion--pizarron .local { border-top-color: var(--local-alt); }
   h3 {
     margin: 0 0 0.75rem;
     font-family: var(--fuente-titulo);
