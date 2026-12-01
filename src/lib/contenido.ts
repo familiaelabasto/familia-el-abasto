@@ -207,6 +207,9 @@ export interface Inicio {
     fondo?: string;
     titulo: string;
     cantidad: number;
+    /** Frase manuscrita y bajada de la cabecera de /blog (el título es el de arriba). */
+    frase?: string;
+    bajada?: string;
   };
   preguntas: {
     mostrar: boolean;
@@ -279,7 +282,7 @@ const INICIO: Inicio = {
     manuales: [{ autor: '', local: '', estrellas: 5, texto: '', link: '' }],
   },
   instagram: { mostrar: true, titulo: '', cuenta: '', cantidad: 6, manuales: [{ link: '', ...FOTO }] },
-  notas: { mostrar: true, titulo: 'Novedades de la casa', cantidad: 3 },
+  notas: { mostrar: true, titulo: 'Novedades de la casa', cantidad: 3, frase: '', bajada: '' },
   preguntas: { mostrar: true, titulo: '', lista: [{ pregunta: '', respuesta: '' }] },
   pie: { mostrar: true, titulo: '', tituloRedes: '', tituloPedidos: '' },
 };

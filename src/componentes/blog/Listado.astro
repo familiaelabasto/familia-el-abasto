@@ -1,0 +1,86 @@
+---
+// Una página de la lista del blog: /blog (la primera, con la nota más nueva destacada), /blog/2, ...
+import Contenido from '../../layouts/Contenido.astro';
+import Tarjeta from './Tarjeta.astro';
+import { sitio, inicio, mostrar } from '../../lib/contenido';
+import { rutaDePaginaDelBlog, type Nota } from '../../lib/publicaciones';
+
+interface Props {
+  notas: Nota[];
+  pagina: number;
+  paginas: number;
+}
+const { notas, pagina, paginas } = Astro.props;
+
+const frase = mostrar(inicio.notas.frase);
+const titulo = mostrar(inicio.notas.titulo) || 'Novedades de la casa';
+const bajada = mostrar(inicio.notas.bajada);
+const destacada = pagina === 1 ? notas[0] : undefined;
+const resto = destacada ? notas.slice(1) : notas;
+const numero = pagina > 1 ? ` · Página ${pagina}` : '';
+---
+<Contenido
+  titulo={`Blog${numero} · ${sitio.nombre}`}
+  descripcion={`${bajada || `Novedades, recetas e historias de ${sitio.nombre}, en ${sitio.ciudad}.`}${numero}`}
+  indexar={notas.length > 0}
+  fuenteMano={!!frase}
+  migas={[{ nombre: 'Blog' }]}
+>
+  <header class="cabecera seccion--pizarron">
+    <div class="seccion__interior">
+      {frase && <p class="frase-mano">{frase}</p>}
+      <h1 class="titulo-seccion">{titulo}</h1>
+      {bajada && <p class="cabecera__bajada">{bajada}</p>}
+    </div>
+  </header>
+
+  <div class="lista seccion__interior">
+    {notas.length === 0 ? (
+      <div class="vacio">
+        <p>Todavía no hay notas publicadas. Mientras tanto, mirá lo que se cocina.</p>
+        <a class="boton boton--vino" href="/cartas">Ver las cartas</a>
+      </div>
+    ) : (
+      <>
+        {destacada && <div class="destacada"><Tarjeta nota={destacada} destacada /></div>}
+        {resto.length > 0 && (
+          <ul class="grilla" role="list">
+            {resto.map((nota) => <li><Tarjeta nota={nota} /></li>)}
+          </ul>
+        )}
+        {paginas > 1 && (
+          <nav class="paginado" aria-label="Páginas del blog">
+            {pagina > 1 && <a href={rutaDePaginaDelBlog(pagina - 1)} rel="prev">Más nuevas</a>}
+            <span>Página {pagina} de {paginas}</span>
+            {pagina < paginas && <a href={rutaDePaginaDelBlog(pagina + 1)} rel="next">Más viejas</a>}
+          </nav>
+        )}
+      </>
+    )}
+  </div>
+</Contenido>
+
+<style>
+  .cabecera { padding-block: 2.5rem; }
+  .cabecera__bajada { max-width: 48ch; margin: 0.75rem 0 0; font-size: 1.0625rem; color: var(--texto-suave); }
+  .lista { padding-block: 2.5rem 4rem; }
+  .vacio { text-align: center; padding-block: 2rem; }
+  .vacio p { max-width: 40ch; margin: 0 auto 1.5rem; font-size: 1.125rem; }
+  .grilla {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .destacada + .grilla { margin-top: 1.25rem; }
+  .paginado {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 0.5rem 1.5rem; margin-top: 2.5rem;
+  }
+  .paginado a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--vino); }
+  @media (min-width: 48rem) {
+    .cabecera { padding-block: 4rem; }
+  }
+</style>

@@ -1,46 +1,119 @@
 ---
-import { rutaLimpia } from '../../lib/rutas';
-// Notas del blog que crea el admin desde el panel (src/contenido/blog/*.md).
+// Notas del blog que crea el admin desde el panel (src/contenido/blog/*.md)
+// y las páginas 2, 3, ... de la lista (Astro no admite dos rutas dinámicas al mismo nivel).
 import { render } from 'astro:content';
 import Contenido from '../../layouts/Contenido.astro';
 import Articulo from '../../componentes/Articulo.astro';
-import { obtenerNotas, formatearFecha, fechaISO, type Nota } from '../../lib/publicaciones';
-import { sitio } from '../../lib/contenido';
+import Listado from '../../componentes/blog/Listado.astro';
+import Tarjeta from '../../componentes/blog/Tarjeta.astro';
+import Compartir from '../../componentes/blog/Compartir.astro';
+import { obtenerNotas, formatearFecha, fechaISO, minutosDeLectura, NOTAS_POR_PAGINA, type Nota } from '../../lib/publicaciones';
+import { sitio, anclaVisible, ANCLAS_DE_INICIO } from '../../lib/contenido';
+import { rutaLimpia } from '../../lib/rutas';
+import { imagenParaCompartir } from '../../lib/compartir';
 import { datosDeNota } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const notas = await obtenerNotas();
-  return notas.map((nota) => ({ params: { slug: nota.id }, props: { nota } }));
+  const paginas = Math.ceil(notas.length / NOTAS_POR_PAGINA);
+  return [
+    ...notas.map((nota) => ({
+      params: { slug: nota.id },
+      props: { nota, otras: notas.filter((n) => n.id !== nota.id).slice(0, 3) },
+    })),
+    ...Array.from({ length: Math.max(0, paginas - 1) }, (_, i) => i + 2).map((pagina) => ({
+      params: { slug: String(pagina) },
+      props: { lista: notas.slice((pagina - 1) * NOTAS_POR_PAGINA, pagina * NOTAS_POR_PAGINA), pagina, paginas },
+    })),
+  ];
 }
 
-const { nota } = Astro.props as { nota: Nota };
-const { Content } = await render(nota);
-const { titulo, fecha, imagen, imagenAlt } = nota.data;
+const { nota, otras = [], lista, pagina, paginas } = Astro.props as {
+  nota?: Nota;
+  otras?: Nota[];
+  lista?: Nota[];
+  pagina?: number;
+  paginas?: number;
+};
+
+const contenido = nota ? await render(nota) : undefined;
+const datos = nota?.data;
+const titulo = datos?.titulo ?? '';
 // Sin resumen cargado, Google igual necesita una descripción.
-const descripcion = nota.data.descripcion || `${titulo}. Una nota del blog de ${sitio.nombre}, en ${sitio.ciudad}.`;
+const descripcion = datos?.descripcion || `${titulo}. Una nota del blog de ${sitio.nombre}, en ${sitio.ciudad}.`;
 const url = Astro.site ? new URL(rutaLimpia(Astro.url.pathname), Astro.site).href : undefined;
-const imagenAbsoluta = imagen && Astro.site ? new URL(imagen, Astro.site).href : undefined;
+const migas = [{ nombre: 'Blog', ruta: '/blog' }, { nombre: titulo }];
+const reservar = anclaVisible(ANCLAS_DE_INICIO.pie);
+// Sin foto propia, los datos estructurados usan la misma imagen que se comparte en redes.
+const imagenDeDatos = datos?.imagen || imagenParaCompartir(undefined, undefined).ruta;
 ---
-<Contenido
-  titulo={`${titulo} · ${sitio.nombre}`}
-  descripcion={descripcion}
-  imagen={imagen || undefined}
-  imagenAlt={imagenAlt}
-  tipo="article"
-  datosEstructurados={datosDeNota({ titulo, descripcion, fecha: fechaISO(fecha), url, imagen: imagenAbsoluta, site: Astro.site })}
-  migas={[{ nombre: 'Blog', ruta: '/blog' }, { nombre: titulo }]}
->
-  <Articulo titulo={titulo} imagen={imagen || undefined} imagenAlt={imagenAlt}>
-    <a slot="antes-del-titulo" class="volver" href="/blog">Volver al blog</a>
-    <p slot="despues-del-titulo" class="fecha"><time datetime={fechaISO(fecha)}>{formatearFecha(fecha)}</time></p>
-    <Content />
-  </Articulo>
-</Contenido>
+{lista && <Listado notas={lista} pagina={pagina!} paginas={paginas!} />}
+
+{nota && datos && contenido && (
+  <Contenido
+    titulo={`${titulo} · ${sitio.nombre}`}
+    descripcion={descripcion}
+    imagen={datos.imagen || undefined}
+    imagenAlt={datos.imagenAlt}
+    tipo="article"
+    datosEstructurados={datosDeNota({
+      titulo,
+      descripcion,
+      fecha: fechaISO(datos.fecha),
+      actualizada: datos.actualizada && fechaISO(datos.actualizada),
+      url,
+      imagen: Astro.site ? new URL(imagenDeDatos, Astro.site).href : undefined,
+      site: Astro.site,
+    })}
+    migas={migas}
+  >
+    <Articulo titulo={titulo} migas={migas} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
+      <p slot="despues-del-titulo" class="fecha">
+        <time datetime={fechaISO(datos.fecha)}>{formatearFecha(datos.fecha)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutosDeLectura(nota.body)} min de lectura</span>
+      </p>
+      <contenido.Content />
+      <Fragment slot="despues">
+        {url && <div class="columna"><Compartir titulo={titulo} url={url} /></div>}
+
+        <aside class="venir seccion--pizarron" aria-labelledby="venir-titulo">
+          <div class="seccion__interior">
+            <h2 id="venir-titulo" class="titulo-seccion">¿Venís a comer?</h2>
+            <div class="venir__botones">
+              <a class="boton boton--vino" href="/cartas">Ver las cartas</a>
+              {reservar && <a class="boton boton--borde" href={ANCLAS_DE_INICIO.pie}>Reservar</a>}
+            </div>
+          </div>
+        </aside>
+
+        {otras.length > 0 && (
+          <section class="seguir" aria-labelledby="seguir-titulo">
+            <div class="seccion__interior">
+              <h2 id="seguir-titulo" class="titulo-seccion">Seguí leyendo</h2>
+              <ul role="list">
+                {otras.map((otra) => <li><Tarjeta nota={otra} nivel="h3" /></li>)}
+              </ul>
+            </div>
+          </section>
+        )}
+      </Fragment>
+    </Articulo>
+  </Contenido>
+)}
 
 <style>
-  .volver {
-    display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.5rem;
-    font-weight: 600; color: var(--vino);
+  .fecha {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0;
+    font-size: 0.9375rem; color: var(--texto-suave);
   }
-  .fecha { margin: 0 0 1rem; color: var(--texto-suave); }
+  .columna { max-width: calc(65ch + 2rem); margin-inline: auto; padding-inline: 1rem; font-size: 1.125rem; }
+  .columna:has(+ .venir) { padding-bottom: 1rem; }
+  .venir { padding-block: 3rem; text-align: center; }
+  .venir__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+  .seguir { padding-block: 3rem 4rem; }
+  .seguir ul {
+    list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
 </style>
