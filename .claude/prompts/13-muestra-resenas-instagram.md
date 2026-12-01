@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-11-30, commit d27e3d1)
 
 # 13 · Muestra de reseñas e Instagram mientras no hay claves
 
