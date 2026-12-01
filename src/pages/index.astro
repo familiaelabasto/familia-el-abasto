@@ -8,6 +8,8 @@ import Portada from '../componentes/inicio/Portada.astro';
 import Historia from '../componentes/inicio/Historia.astro';
 import Cocina from '../componentes/inicio/Cocina.astro';
 import Locales from '../componentes/inicio/Locales.astro';
+import Mapa from '../componentes/inicio/Mapa.astro';
+import Aviso from '../componentes/inicio/Aviso.astro';
 import Pie from '../componentes/inicio/Pie.astro';
 import Resenas from '../componentes/inicio/Resenas.astro';
 import Instagram from '../componentes/inicio/Instagram.astro';
@@ -45,9 +47,13 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   <Encabezado />
   <main id="contenido">
     {ver.portada ? <Portada /> : <h1 class="visualmente-oculto">{sitio.nombre}, {sitio.ciudad}</h1>}
+    {/* Se muestra solo si está prendido y en fecha. */}
+    <Aviso />
     {ver.historia && <Historia />}
     {ver.cocina && <Cocina />}
     {ver.locales && <Locales />}
+    {/* No se muestra si ningún local tiene coordenadas. */}
+    {inicio.mapa.mostrar !== false && <Mapa />}
     {(resenas.resenas.length > 0 || resenas.muestra) && <Resenas datos={resenas} />}
     {(publicaciones.posteos.length > 0 || publicaciones.muestra) && <Instagram datos={publicaciones} />}
     {notas.length > 0 && <Notas notas={notas} />}

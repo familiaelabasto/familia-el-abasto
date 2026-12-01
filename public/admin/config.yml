@@ -156,6 +156,81 @@ collections:
                     hint: Ej. "#contacto" (baja hasta los teléfonos del final).
                     widget: string
                     required: false
+          - name: aviso
+            label: Aviso destacado
+            hint: 'Una franja para una promo o un evento, entre la portada y "Nuestra historia". Se ve si está prendida y la fecha está entre "Desde" y "Hasta" (los dos días incluidos). La web se vuelve a publicar todos los días a las 06:00, así que se prende y se apaga sola en la fecha. Ej. un evento de fin de semana.'
+            widget: object
+            fields:
+              - name: mostrar
+                label: 'Mostrar el aviso'
+                hint: 'Prendelo cuando tengas algo para anunciar. Ej. apagado el resto del año.'
+                widget: boolean
+                required: false
+                default: false
+              - name: fondo
+                label: 'Color de fondo'
+                hint: 'Ej. "Bordó" para que se destaque.'
+                widget: select
+                required: false
+                default: vino
+                options:
+                  - label: Bordó (vino)
+                    value: vino
+                  - label: Oscuro con dorado (pizarrón)
+                    value: pizarron
+              - name: etiqueta
+                label: 'Texto chico arriba del título'
+                hint: 'Si queda vacío no se muestra. Ej. "Novedad".'
+                widget: string
+                required: false
+              - name: titulo
+                label: 'Título'
+                hint: 'Una línea corta. Ej. "Noche de música en vivo".'
+                widget: string
+                required: false
+              - name: texto
+                label: 'Texto'
+                hint: 'Dos o tres líneas con el día, la hora y el local. Ej. "Te esperamos el sábado en Las Barricas."'
+                widget: text
+                required: false
+              - name: boton
+                label: Botón (opcional)
+                widget: object
+                fields:
+                  - name: texto
+                    label: 'Texto del botón'
+                    hint: 'Si queda vacío, el botón no se muestra. Ej. "Reservar mesa".'
+                    widget: string
+                    required: false
+                  - name: link
+                    label: 'A dónde lleva'
+                    hint: 'Una página de la web, una sección o una dirección completa con https://. Ej. "#contacto".'
+                    widget: string
+                    required: false
+              - name: foto
+                label: 'Foto (opcional)'
+                hint: 'Ej. una foto del salón.'
+                widget: image
+                required: false
+              - name: fotoAlt
+                label: 'Qué se ve en la foto'
+                hint: 'Ej. "Cava de Las Barricas con estantes de madera llenos de botellas de vino".'
+                widget: string
+                required: false
+              - name: desde
+                label: 'Desde (opcional)'
+                hint: 'Primer día en que se ve, incluido. Si queda vacío, se ve desde ya. Ej. 04/12/2026.'
+                widget: datetime
+                required: false
+                type: date
+                format: YYYY-MM-DD
+              - name: hasta
+                label: 'Hasta (opcional)'
+                hint: 'Último día en que se ve, incluido. Si queda vacío, queda hasta que lo apagues. Ej. 08/12/2026.'
+                widget: datetime
+                required: false
+                type: date
+                format: YYYY-MM-DD
           - name: historia
             label: Nuestra historia
             widget: object
@@ -336,6 +411,38 @@ collections:
                 widget: boolean
                 required: false
                 default: true
+          - name: mapa
+            label: Mapa de los locales
+            hint: 'Un mapa con los locales, debajo de las tarjetas. Las coordenadas de cada local se cargan en "Datos de los locales y del grupo". Ej. los tres locales del centro.'
+            widget: object
+            fields:
+              - name: mostrar
+                label: 'Mostrar la sección'
+                hint: 'Ej. apagalo si no querés mostrar el mapa.'
+                widget: boolean
+                required: false
+                default: true
+              - name: fondo
+                label: 'Color de fondo'
+                hint: 'Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.'
+                widget: select
+                required: false
+                default: pizarron
+                options:
+                  - label: Oscuro (pizarrón)
+                    value: pizarron
+                  - label: Claro (papel)
+                    value: papel
+              - name: titulo
+                label: 'Título'
+                hint: 'Ej. "Dónde estamos".'
+                widget: string
+                required: false
+              - name: bajada
+                label: 'Texto debajo del título (opcional)'
+                hint: 'Una línea corta; si queda vacío no se muestra. Ej. "Los tres en el centro".'
+                widget: string
+                required: false
           - name: resenas
             label: Reseñas de Google
             hint: Se traen solas de Google al publicar la web (todos los días a las 6). Las que cargues a mano se muestran solo si Google no trae ninguna.
@@ -764,6 +871,18 @@ collections:
                 hint: 'Para Google: la provincia del local. Ej. "Neuquén".'
                 widget: string
                 required: false
+              - name: latitud
+                label: 'Latitud (para el mapa)'
+                hint: 'En Google Maps, clic derecho sobre el local → el primer renglón son los dos números. Ej. -40.1572, -71.3523. Acá va el primero. Si queda vacío, el local no aparece en el mapa.'
+                widget: number
+                required: false
+                value_type: float
+              - name: longitud
+                label: 'Longitud (para el mapa)'
+                hint: 'En Google Maps, clic derecho sobre el local → el primer renglón son los dos números. Ej. -40.1572, -71.3523. Acá va el segundo.'
+                widget: number
+                required: false
+                value_type: float
   - divider: true
   - name: cartas
     label: Cartas (página del QR)

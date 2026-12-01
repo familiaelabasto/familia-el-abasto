@@ -1,6 +1,6 @@
 // Datos estructurados (schema.org) a partir del contenido editable.
 // Ayudan a Google y a los modelos de IA a entender quiénes son, dónde están y cómo contactarlos.
-import { sitio, esPendiente, linkMapa, linkTelefono, type Local } from './contenido';
+import { sitio, esPendiente, linkMapa, linkTelefono, coordenadasDe, type Local } from './contenido';
 import { rutaDeCarta, type Carta } from './carta';
 import { gruposDeHorario } from './horario';
 
@@ -43,6 +43,7 @@ function restaurante(local: Local, site?: URL) {
   const redes = [valor(local.instagram), valor(local.facebook)].filter(Boolean);
   const foto = valor(local.foto);
   const tel = linkTelefono(local.telefono);
+  const coordenadas = coordenadasDe(local);
   return {
     '@type': 'Restaurant',
     '@id': idDeRestaurante(local, site),
@@ -53,6 +54,9 @@ function restaurante(local: Local, site?: URL) {
     telephone: tel ? tel.replace('tel:', '') : undefined,
     hasMenu: urlDeMenu(local, site),
     hasMap: linkMapa(local) ?? undefined,
+    geo: coordenadas
+      ? { '@type': 'GeoCoordinates', latitude: coordenadas.latitud, longitude: coordenadas.longitud }
+      : undefined,
     openingHours: horarioSchema(local.horarioSchema),
     acceptsReservations: tel ? true : undefined,
     sameAs: redes.length ? redes : undefined,

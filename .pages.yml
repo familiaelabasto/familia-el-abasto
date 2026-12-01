@@ -127,6 +127,69 @@ content:
                     label: A dónde lleva
                     type: string
                     description: Ej. "#contacto" (baja hasta los teléfonos del final).
+          - name: aviso
+            label: Aviso destacado
+            type: object
+            description: 'Una franja para una promo o un evento, entre la portada y "Nuestra historia". Se ve si está prendida y la fecha está entre "Desde" y "Hasta" (los dos días incluidos). La web se vuelve a publicar todos los días a las 06:00, así que se prende y se apaga sola en la fecha. Ej. un evento de fin de semana.'
+            fields:
+              - name: mostrar
+                label: 'Mostrar el aviso'
+                type: boolean
+                description: 'Prendelo cuando tengas algo para anunciar. Ej. apagado el resto del año.'
+                default: false
+              - name: fondo
+                label: 'Color de fondo'
+                type: select
+                description: 'Ej. "Bordó" para que se destaque.'
+                default: vino
+                options:
+                  values:
+                    - { value: vino, label: "Bordó (vino)" }
+                    - { value: pizarron, label: "Oscuro con dorado (pizarrón)" }
+              - name: etiqueta
+                label: 'Texto chico arriba del título'
+                type: string
+                description: 'Si queda vacío no se muestra. Ej. "Novedad".'
+              - name: titulo
+                label: 'Título'
+                type: string
+                description: 'Una línea corta. Ej. "Noche de música en vivo".'
+              - name: texto
+                label: 'Texto'
+                type: text
+                description: 'Dos o tres líneas con el día, la hora y el local. Ej. "Te esperamos el sábado en Las Barricas."'
+              - name: boton
+                label: Botón (opcional)
+                type: object
+                fields:
+                  - name: texto
+                    label: 'Texto del botón'
+                    type: string
+                    description: 'Si queda vacío, el botón no se muestra. Ej. "Reservar mesa".'
+                  - name: link
+                    label: 'A dónde lleva'
+                    type: string
+                    description: 'Una página de la web, una sección o una dirección completa con https://. Ej. "#contacto".'
+              - name: foto
+                label: 'Foto (opcional)'
+                type: image
+                description: 'Ej. una foto del salón.'
+              - name: fotoAlt
+                label: 'Qué se ve en la foto'
+                type: string
+                description: 'Ej. "Cava de Las Barricas con estantes de madera llenos de botellas de vino".'
+              - name: desde
+                label: 'Desde (opcional)'
+                type: date
+                description: 'Primer día en que se ve, incluido. Si queda vacío, se ve desde ya. Ej. 04/12/2026.'
+                options:
+                  format: yyyy-MM-dd
+              - name: hasta
+                label: 'Hasta (opcional)'
+                type: date
+                description: 'Último día en que se ve, incluido. Si queda vacío, queda hasta que lo apagues. Ej. 08/12/2026.'
+                options:
+                  format: yyyy-MM-dd
           - name: historia
             label: Nuestra historia
             type: object
@@ -280,6 +343,33 @@ content:
                 type: boolean
                 default: true
                 description: 'Muestra en cada tarjeta si el local está abierto o cerrado, según el horario para Google de cada local. Ej. "Abierto ahora · cierra a las 00 h".'
+          - name: mapa
+            label: Mapa de los locales
+            type: object
+            description: 'Un mapa con los locales, debajo de las tarjetas. Las coordenadas de cada local se cargan en "Datos de los locales y del grupo". Ej. los tres locales del centro.'
+            fields:
+              - name: mostrar
+                label: 'Mostrar la sección'
+                type: boolean
+                description: 'Ej. apagalo si no querés mostrar el mapa.'
+                default: true
+              - name: fondo
+                label: 'Color de fondo'
+                type: select
+                description: 'Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.'
+                default: pizarron
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: titulo
+                label: 'Título'
+                type: string
+                description: 'Ej. "Dónde estamos".'
+              - name: bajada
+                label: 'Texto debajo del título (opcional)'
+                type: string
+                description: 'Una línea corta; si queda vacío no se muestra. Ej. "Los tres en el centro".'
           - name: resenas
             label: Reseñas de Google
             type: object
@@ -658,6 +748,14 @@ content:
                 label: Provincia
                 type: string
                 description: 'Para Google: la provincia del local. Ej. "Neuquén".'
+              - name: latitud
+                label: 'Latitud (para el mapa)'
+                type: number
+                description: 'En Google Maps, clic derecho sobre el local → el primer renglón son los dos números. Ej. -40.1572, -71.3523. Acá va el primero. Si queda vacío, el local no aparece en el mapa.'
+              - name: longitud
+                label: 'Longitud (para el mapa)'
+                type: number
+                description: 'En Google Maps, clic derecho sobre el local → el primer renglón son los dos números. Ej. -40.1572, -71.3523. Acá va el segundo.'
 
   - name: carta-qr
     type: group

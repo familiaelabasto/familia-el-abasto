@@ -1,0 +1,296 @@
+---
+// Mapa de los locales (Leaflet + OpenStreetMap), con los datos de sitio.json.
+// Leaflet, su CSS y las teselas se piden recién cuando el mapa entra en pantalla. La lista de abajo
+// está siempre: es lo que queda sin JavaScript o si el mapa no carga.
+import { sitio, inicio, mostrar, linkMapa, coordenadasDe, fondoDeSeccion } from '../../lib/contenido';
+import { tramosDeHorario } from '../../lib/horario';
+
+const titulo = mostrar(inicio.mapa.titulo) || 'Dónde estamos';
+const bajada = mostrar(inicio.mapa.bajada);
+const mostrarAbierto = inicio.locales.mostrarAbierto !== false;
+
+const locales = sitio.locales
+  .map((local) => ({
+    nombre: mostrar(local.nombre),
+    direccion: mostrar(local.direccion).split(',')[0].trim(),
+    comoLlegar: linkMapa(local) ?? '',
+    horarioSchema: mostrarAbierto && tramosDeHorario(mostrar(local.horarioSchema)) ? mostrar(local.horarioSchema) : '',
+    coordenadas: coordenadasDe(local),
+  }))
+  .filter((l) => l.nombre);
+// En el mapa, solo los que tienen coordenadas. Si ninguno tiene, la sección no se muestra.
+const puntos = locales.filter((l) => l.coordenadas);
+---
+{puntos.length > 0 && (
+  <section class={`mapa seccion seccion--${fondoDeSeccion('mapa')}`} id="mapa" aria-labelledby="mapa-titulo">
+    <div class="seccion__interior">
+      <h2 id="mapa-titulo" class="titulo-seccion">{titulo}</h2>
+      {bajada && <p class="mapa__bajada">{bajada}</p>}
+      <noscript><style is:inline>.mapa__marco { display: none !important; }</style></noscript>
+      <div class="mapa__marco" data-locales={JSON.stringify(puntos)}>
+        <div class="mapa__lienzo" role="region" aria-label="Mapa de los locales"></div>
+        {/* Solo en pantallas táctiles: sin tocarlo, deslizar con un dedo mueve la página y no el mapa. */}
+        <button class="mapa__mover" type="button" hidden>Mover el mapa</button>
+      </div>
+      <ul class="mapa__lista" role="list">
+        {locales.map((l) => (
+          <li>
+            <h3>{l.nombre}</h3>
+            {l.direccion && <address>{l.direccion}</address>}
+            {l.comoLlegar && (
+              <a href={l.comoLlegar} target="_blank" rel="noopener">
+                Cómo llegar<span class="visualmente-oculto"> a {l.nombre} (se abre en otra pestaña)</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<script>
+  import type * as Leaflet from 'leaflet';
+  import { estadoDeHorario, textoDeEstado } from '../../lib/horario';
+
+  interface Punto {
+    nombre: string;
+    direccion: string;
+    comoLlegar: string;
+    horarioSchema: string;
+    coordenadas: { latitud: number; longitud: number };
+  }
+
+  const PIN =
+    '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true" focusable="false">' +
+    '<path d="M16 1C7.7 1 1 7.6 1 15.8 1 26.5 16 41 16 41s15-14.5 15-25.2C31 7.6 24.3 1 16 1z"/>' +
+    '<circle cx="16" cy="15.5" r="5.5"/></svg>';
+
+  function elemento<K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase: string, texto = '') {
+    const nuevo = document.createElement(etiqueta);
+    nuevo.className = clase;
+    nuevo.textContent = texto;
+    return nuevo;
+  }
+
+  /** El globito se arma cada vez que se abre, así "Abierto ahora" es el de ese momento. */
+  function globito(punto: Punto): HTMLElement {
+    const caja = elemento('div', 'globito');
+    caja.append(elemento('strong', 'globito__nombre', punto.nombre));
+    if (punto.direccion) caja.append(elemento('span', 'globito__direccion', punto.direccion));
+    const estado = punto.horarioSchema ? estadoDeHorario(punto.horarioSchema) : null;
+    if (estado) {
+      const marca = elemento('span', 'globito__estado', textoDeEstado(estado));
+      marca.dataset.abierto = String(estado.abierto);
+      caja.append(marca);
+    }
+    if (punto.comoLlegar) {
+      const link = elemento('a', 'globito__link', 'Cómo llegar');
+      link.href = punto.comoLlegar;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      caja.append(link);
+    }
+    return caja;
+  }
+
+  async function armarMapa(marco: HTMLElement) {
+    const lienzo = marco.querySelector<HTMLElement>('.mapa__lienzo')!;
+    const boton = marco.querySelector<HTMLButtonElement>('.mapa__mover')!;
+    let mapa: Leaflet.Map | undefined;
+    // Si algo falla queda solo la lista.
+    const descartar = () => {
+      mapa?.remove();
+      marco.hidden = true;
+    };
+
+    try {
+      const [{ default: L }, { default: css }] = await Promise.all([
+        import('leaflet'),
+        // Como texto: si se importa normal, Astro lo sube al <head> y se descarga con la página.
+        import('leaflet/dist/leaflet.css?inline'),
+      ]);
+      const estilo = document.createElement('style');
+      estilo.textContent = css;
+      document.head.prepend(estilo);
+
+      const puntos: Punto[] = JSON.parse(marco.dataset.locales ?? '[]');
+      const tactil = window.matchMedia('(any-pointer: coarse)').matches;
+      // Sin zoom con la rueda: al pasar por arriba del mapa, la página sigue bajando.
+      mapa = L.map(lienzo, { scrollWheelZoom: false, dragging: !tactil, zoomControl: false });
+      L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+
+      const posiciones = puntos.map((p) => L.latLng(p.coordenadas.latitud, p.coordenadas.longitud));
+      // El margen de arriba deja lugar al pin, que crece hacia arriba desde el punto.
+      mapa.fitBounds(L.latLngBounds(posiciones), { paddingTopLeft: [44, 56], paddingBottomRight: [44, 28], maxZoom: 16 });
+
+      const teselas = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      });
+      let llegoAlguna = false;
+      teselas.on('tileload', () => (llegoAlguna = true));
+      // Fuera del evento: Leaflet sigue usando el mapa después de avisar.
+      teselas.once('load', () => setTimeout(() => llegoAlguna || descartar()));
+      teselas.addTo(mapa);
+
+      const icono = L.divIcon({
+        className: 'pin', html: PIN, iconSize: [32, 42], iconAnchor: [16, 41], popupAnchor: [0, -38],
+      });
+      puntos.forEach((punto, i) => {
+        L.marker(posiciones[i], { icon: icono, title: punto.nombre, riseOnHover: true })
+          .bindPopup(() => globito(punto), { maxWidth: 240, minWidth: 180 })
+          .addTo(mapa!);
+      });
+      mapa.on('popupopen', (evento) => {
+        evento.popup.getElement()?.querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', 'Cerrar');
+      });
+
+      if (tactil) {
+        boton.hidden = false;
+        boton.addEventListener('click', () => {
+          const mover = !mapa!.dragging.enabled();
+          if (mover) mapa!.dragging.enable();
+          else mapa!.dragging.disable();
+          boton.textContent = mover ? 'Soltar el mapa' : 'Mover el mapa';
+        });
+      }
+    } catch (error) {
+      console.warn('No se pudo cargar el mapa.', error);
+      descartar();
+    }
+  }
+
+  const marco = document.querySelector<HTMLElement>('.mapa__marco');
+  if (marco) {
+    if ('IntersectionObserver' in window) {
+      const vigia = new IntersectionObserver((entradas) => {
+        if (!entradas.some((e) => e.isIntersecting)) return;
+        vigia.disconnect();
+        armarMapa(marco);
+      });
+      vigia.observe(marco);
+    } else {
+      marco.hidden = true;
+    }
+  }
+</script>
+
+<style>
+  .mapa__bajada {
+    margin: 0.75rem 0 0;
+    max-width: 38rem;
+    color: var(--texto-suave);
+    font-size: 1.0625rem;
+  }
+  /* El tamaño está fijo desde el principio: la página no salta cuando llega el mapa. */
+  .mapa__marco {
+    position: relative;
+    isolation: isolate;
+    height: 22rem;
+    margin-top: 2.25rem;
+    overflow: hidden;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+  }
+  .mapa__marco[hidden] { display: none; }
+  .mapa__lienzo { position: absolute; inset: 0; }
+  .mapa__mover {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    z-index: 1000;
+    min-height: 44px;
+    padding: 0 1rem;
+    background: var(--tarjeta);
+    color: var(--vino);
+    border: 1px solid var(--vino);
+    border-radius: 6px;
+    font: 600 0.9375rem var(--fuente-texto);
+    cursor: pointer;
+  }
+  .mapa__mover[hidden] { display: none; }
+
+  /* Lo que sigue lo crea Leaflet en el navegador, por eso va con :global(). */
+  .mapa__lienzo:global(.leaflet-container) {
+    background: var(--superficie);
+    font-family: var(--fuente-texto);
+    font-size: 0.9375rem;
+  }
+  .mapa__lienzo :global(.leaflet-control-attribution) { font-size: 0.6875rem; }
+  .mapa__lienzo :global(.leaflet-control-attribution a) { color: var(--vino); }
+  .mapa__lienzo :global(:focus-visible) { outline: 3px solid var(--vino); outline-offset: 1px; }
+  .mapa__lienzo :global(.pin) { background: none; border: 0; }
+  .mapa__lienzo :global(.pin svg) {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px rgb(28 33 30 / 0.45));
+  }
+  .mapa__lienzo :global(.pin path) { fill: var(--vino); stroke: var(--papel); stroke-width: 2; }
+  .mapa__lienzo :global(.pin circle) { fill: var(--papel); }
+  .mapa__lienzo :global(.leaflet-popup-content-wrapper),
+  .mapa__lienzo :global(.leaflet-popup-tip) { background: var(--tarjeta); color: var(--pizarron); }
+  .mapa__lienzo :global(.leaflet-popup-content-wrapper) { border-radius: 10px; }
+  .mapa__lienzo :global(.leaflet-popup-content) { margin: 0.875rem 1.25rem 0.5rem 1rem; line-height: 1.4; }
+  .mapa__lienzo :global(.globito) { display: flex; flex-direction: column; gap: 0.25rem; }
+  .mapa__lienzo :global(.globito__nombre) {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+  .mapa__lienzo :global(.globito__estado) { font-weight: 600; font-size: 0.875rem; color: #4a4f4b; }
+  .mapa__lienzo :global(.globito__estado[data-abierto='true']) { color: #80590f; }
+  .mapa__lienzo :global(.leaflet-popup-content a.globito__link) {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 44px;
+    color: var(--vino);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .mapa__lista {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+  }
+  .mapa__lista li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 0.875rem 0.25rem;
+    border-top: 1px solid var(--linea-lista);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.125rem;
+    line-height: 1.25;
+  }
+  address {
+    margin-top: 0.25rem;
+    font-style: normal;
+    font-size: 0.9375rem;
+    color: var(--texto-suave);
+  }
+  .mapa__lista a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--acento);
+    font-weight: 600;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+  }
+  .mapa__lista a:hover { color: var(--acento-hover); }
+  @media (min-width: 48rem) {
+    .mapa__marco { height: 28rem; }
+    .mapa__lista { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); column-gap: 1.25rem; }
+  }
+</style>
