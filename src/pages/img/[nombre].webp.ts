@@ -10,6 +10,6 @@ export const getStaticPaths: GetStaticPaths = async () =>
 export const GET: APIRoute = async ({ props }) => {
   const { archivo, ancho } = props.variante as Variante;
   // autoOrient: las fotos del celu quedan derechas.
-  const imagen = await sharp(archivo).autoOrient().resize({ width: ancho, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
+  const imagen = await sharp(archivo).autoOrient().resize({ width: ancho, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
   return new Response(new Uint8Array(imagen), { headers: { 'Content-Type': 'image/webp' } });
 };
