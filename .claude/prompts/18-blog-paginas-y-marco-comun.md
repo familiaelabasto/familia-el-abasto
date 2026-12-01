@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (2026-12-01, commit 009030e)
 
 # 18 · Encabezado y pie comunes, blog, notas y páginas internas con el estilo de la principal
 
