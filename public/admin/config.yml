@@ -95,6 +95,8 @@ collections:
                     value: "#historia"
                   - label: Nuestra cocina
                     value: "#cocina"
+                  - label: Galería
+                    value: "#galeria"
                   - label: Restaurantes
                     value: "#restaurantes"
                   - label: Contacto
@@ -283,24 +285,15 @@ collections:
                   name: parrafo
                   label: Párrafo
                   widget: text
-              - name: fotos
-                label: Fotos
-                hint: La primera es la grande. Se ven las 3 primeras; el resto, en la galería. Ej. el salón, la cava y un plato de pasta.
-                widget: list
+              - name: galeria
+                label: Galería de fotos
+                hint: 'Las fotos se cargan en "Galerías". Ej. "Nuestra historia".'
+                widget: relation
                 required: false
-                collapsed: true
-                summary: "{{fields.fotoAlt}}"
-                fields:
-                  - name: foto
-                    label: Foto
-                    hint: Ej. la cava de Las Barricas.
-                    widget: image
-                    required: false
-                  - name: fotoAlt
-                    label: Qué se ve en la foto
-                    hint: Ej. "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos".
-                    widget: string
-                    required: false
+                collection: galerias
+                value_field: nombre
+                display_fields: [nombre]
+                search_fields: [nombre]
               - name: boton
                 label: Botón (opcional)
                 widget: object
@@ -374,6 +367,47 @@ collections:
                     hint: Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".
                     widget: string
                     required: false
+          - name: galeria
+            label: Galería
+            hint: 'Una sección de fotos después de "Nuestra cocina". Ej. el salón y los platos de la temporada.'
+            widget: object
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                hint: 'Prendela cuando la galería esté lista; también aparece su link en el menú. Ej. apagada mientras juntás las fotos.'
+                widget: boolean
+                required: false
+                default: false
+              - name: fondo
+                label: Color de fondo
+                hint: 'Ej. "Claro (papel)" para letra oscura sobre fondo claro.'
+                widget: select
+                required: false
+                default: papel
+                options:
+                  - label: Oscuro (pizarrón)
+                    value: pizarron
+                  - label: Claro (papel)
+                    value: papel
+              - name: frase
+                label: Frase a mano (dorada)
+                hint: 'Va arriba del título; si queda vacía no se muestra. Ej. "así se vive".'
+                widget: string
+                required: false
+              - name: titulo
+                label: Título
+                hint: 'Si queda vacío, la sección no se muestra. Ej. "Galería".'
+                widget: string
+                required: false
+              - name: galeria
+                label: Qué galería
+                hint: 'Si no elegís ninguna, la sección no se muestra. Ej. "El salón".'
+                widget: relation
+                required: false
+                collection: galerias
+                value_field: nombre
+                display_fields: [nombre]
+                search_fields: [nombre]
           - name: locales
             label: Restaurantes
             hint: Acá va el título de la sección. La dirección, el teléfono, el horario y el menú de cada tarjeta se cambian en "Datos de los locales y del grupo".
@@ -945,6 +979,88 @@ collections:
             widget: string
             required: false
   - divider: true
+  - name: galerias
+    label: Galerías
+    label_singular: galería
+    icon: photo_library
+    description: 'Grupos de fotos para poner en la historia, en la página principal, en notas y en páginas. Ej. "El salón".'
+    folder: src/contenido/galerias
+    extension: json
+    format: json
+    create: true
+    identifier_field: nombre
+    slug: "{{nombre}}"
+    summary: "{{nombre}}"
+    fields:
+      - name: nombre
+        label: Nombre de la galería
+        hint: 'Sirve para elegirla desde otros lugares. Si lo cambiás, volvé a elegirla donde la uses. Ej. "El salón".'
+        widget: string
+        required: true
+      - name: textos
+        label: Textos sobre las fotos
+        hint: 'El título y la descripción de cada foto. Ej. "Mostrar al pasar el mouse o tocar" (en el celu se ven siempre).'
+        widget: select
+        required: false
+        default: "no"
+        options:
+          - label: No mostrar textos
+            value: "no"
+          - label: Mostrar al pasar el mouse o tocar
+            value: al-pasar
+          - label: Mostrar siempre
+            value: siempre
+      - name: armado
+        label: Cómo se arman
+        hint: 'Ej. "Mosaico" para destacar la primera foto.'
+        widget: select
+        required: false
+        default: mosaico
+        options:
+          - label: Mosaico (una grande y chicas)
+            value: mosaico
+          - label: Grilla pareja
+            value: grilla
+          - label: Carrusel
+            value: carrusel
+      - name: visibles
+        label: Cuántas fotos se ven en la página
+        hint: 'Las demás se ven con el botón "Ver las N fotos". Ej. 3.'
+        widget: number
+        required: false
+        default: 3
+        value_type: int
+        min: 1
+      - name: fotos
+        label: Fotos
+        hint: 'Van en este orden. Ej. el salón, la cava y un plato de pasta.'
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{fields.alt}}"
+        fields:
+          - name: foto
+            label: Foto
+            hint: 'Ej. la cava de Las Barricas.'
+            widget: image
+            required: true
+          - name: alt
+            label: Qué se ve en la foto (no se muestra)
+            hint: 'Para Google y para quien no ve la foto: contá lo que se ve. No es el título que aparece encima. Ej. "Cava con estantes de madera llenos de botellas de vino".'
+            widget: string
+            required: true
+          - name: titulo
+            label: Título sobre la foto (opcional)
+            hint: 'Lo ven todos, según "Textos sobre las fotos". Ej. "La cava".'
+            widget: string
+            required: false
+          - name: descripcion
+            label: Texto sobre la foto (opcional)
+            hint: 'Una línea corta debajo del título. Ej. "Más de cien etiquetas para elegir".'
+            widget: string
+            required: false
+            maxlength: 140
+  - divider: true
   - name: blog
     label: Blog
     label_singular: nota
@@ -1001,6 +1117,26 @@ collections:
         hint: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".'
         widget: string
         required: false
+      - name: galeria
+        label: Galería de fotos (opcional)
+        hint: 'Las fotos se cargan en "Galerías". Ej. "El salón".'
+        widget: relation
+        required: false
+        collection: galerias
+        value_field: nombre
+        display_fields: [nombre]
+        search_fields: [nombre]
+      - name: galeriaPosicion
+        label: Dónde va la galería
+        hint: 'Ej. "Al final del texto".'
+        widget: select
+        required: false
+        default: final
+        options:
+          - label: "Arriba, después de la foto"
+            value: arriba
+          - label: Al final del texto
+            value: final
       - name: borrador
         label: Borrador (no se publica)
         hint: Ej. dejalo prendido mientras la nota no esté terminada.
@@ -1053,6 +1189,26 @@ collections:
         hint: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Salón de El Abasto con la barra, el pizarrón y las estanterías llenas de vinos".'
         widget: string
         required: false
+      - name: galeria
+        label: Galería de fotos (opcional)
+        hint: 'Las fotos se cargan en "Galerías". Ej. "El salón".'
+        widget: relation
+        required: false
+        collection: galerias
+        value_field: nombre
+        display_fields: [nombre]
+        search_fields: [nombre]
+      - name: galeriaPosicion
+        label: Dónde va la galería
+        hint: 'Ej. "Al final del texto".'
+        widget: select
+        required: false
+        default: final
+        options:
+          - label: "Arriba, después de la foto"
+            value: arriba
+          - label: Al final del texto
+            value: final
       - name: enMenu
         label: Mostrar en el menú de arriba
         hint: Ej. "Nuestra historia" está en el menú.

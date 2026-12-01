@@ -3,8 +3,8 @@
 # elige este repositorio y edita estos archivos desde un panel simple.
 # Cada "Guardar" hace un commit y Cloudflare Pages publica solo.
 #
-# El panel se ordena en cuatro grupos: página principal, locales,
-# cartas (la página del QR) y blog y páginas.
+# El panel se ordena en cinco grupos: página principal, locales,
+# cartas (la página del QR), fotos y galerías, y blog y páginas.
 #
 # Los datos que todavía faltan van entre corchetes, por ejemplo
 # "[Dirección de Luisa del Abasto]". Mientras estén así no se muestran en la web.
@@ -76,6 +76,7 @@ content:
                   values:
                     - { value: "#historia", label: Nuestra historia }
                     - { value: "#cocina", label: Nuestra cocina }
+                    - { value: "#galeria", label: Galería }
                     - { value: "#restaurantes", label: Restaurantes }
                     - { value: "#contacto", label: Contacto }
           - name: portada
@@ -230,23 +231,15 @@ content:
                 type: text
                 description: Un párrafo por casilla; los que estén entre corchetes [así] no se muestran. Ej. "Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes."
                 list: true
-              - name: fotos
-                label: Fotos
-                type: object
-                description: La primera es la grande. Se ven las 3 primeras; el resto, en la galería. Ej. el salón, la cava y un plato de pasta.
-                list:
-                  collapsible:
-                    collapsed: true
-                    summary: "{fotoAlt}"
-                fields:
-                  - name: foto
-                    label: Foto
-                    type: image
-                    description: Ej. la cava de Las Barricas.
-                  - name: fotoAlt
-                    label: Qué se ve en la foto
-                    type: string
-                    description: Ej. "Salón de El Abasto lleno de gente cenando, con la barra y las estanterías de vinos".
+              - name: galeria
+                label: Galería de fotos
+                type: reference
+                description: Las fotos se cargan en "Fotos y galerías". Ej. "Nuestra historia".
+                options:
+                  collection: galerias
+                  value: "{nombre}"
+                  label: "{nombre}"
+                  search: nombre
               - name: boton
                 label: Botón (opcional)
                 type: object
@@ -311,6 +304,42 @@ content:
                     label: Qué se ve en la foto
                     type: string
                     description: Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".
+          - name: galeria
+            label: Galería
+            type: object
+            description: Una sección de fotos después de "Nuestra cocina". Ej. el salón y los platos de la temporada.
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                type: boolean
+                default: false
+                description: Prendela cuando la galería esté lista; también aparece su link en el menú. Ej. apagada mientras juntás las fotos.
+              - name: fondo
+                label: Color de fondo
+                type: select
+                default: papel
+                description: Ej. "Claro (papel)" para letra oscura sobre fondo claro.
+                options:
+                  values:
+                    - { value: pizarron, label: "Oscuro (pizarrón)" }
+                    - { value: papel, label: "Claro (papel)" }
+              - name: frase
+                label: Frase a mano (dorada)
+                type: string
+                description: Va arriba del título; si queda vacía no se muestra. Ej. "así se vive".
+              - name: titulo
+                label: Título
+                type: string
+                description: Si queda vacío, la sección no se muestra. Ej. "Galería".
+              - name: galeria
+                label: Qué galería
+                type: reference
+                description: Si no elegís ninguna, la sección no se muestra. Ej. "El salón".
+                options:
+                  collection: galerias
+                  value: "{nombre}"
+                  label: "{nombre}"
+                  search: nombre
           - name: locales
             label: Restaurantes
             type: object
@@ -811,6 +840,90 @@ content:
             type: string
             description: Si queda vacío, el botón no se muestra. Ej. "/" (la página principal).
 
+  - name: fotos-y-galerias
+    type: group
+    label: Fotos y galerías
+    icon: Image01
+    items:
+      - name: galerias
+        label: Galerías
+        icon: Image01
+        description: Grupos de fotos para poner en la historia, en la página principal, en notas y en páginas. Ej. "El salón" o "Platos de invierno".
+        type: collection
+        path: src/contenido/galerias
+        format: json
+        filename:
+          template: "{primary}.json"
+          field: create
+        create:
+          label: Nueva galería
+        view:
+          fields: [nombre]
+          primary: nombre
+          search: [nombre]
+        fields:
+          - name: nombre
+            label: Nombre de la galería
+            type: string
+            required: true
+            description: 'Sirve para elegirla desde otros lugares. Si lo cambiás, volvé a elegirla donde la uses. Ej. "El salón".'
+          - name: textos
+            label: Textos sobre las fotos
+            type: select
+            default: "no"
+            description: El título y la descripción de cada foto. Ej. "Mostrar al pasar el mouse o tocar" (en el celu se ven siempre).
+            options:
+              values:
+                - { value: "no", label: "No mostrar textos" }
+                - { value: al-pasar, label: "Mostrar al pasar el mouse o tocar" }
+                - { value: siempre, label: "Mostrar siempre" }
+          - name: armado
+            label: Cómo se arman
+            type: select
+            default: mosaico
+            description: Ej. "Mosaico" para destacar la primera foto.
+            options:
+              values:
+                - { value: mosaico, label: "Mosaico (una grande y chicas)" }
+                - { value: grilla, label: "Grilla pareja" }
+                - { value: carrusel, label: "Carrusel" }
+          - name: visibles
+            label: Cuántas fotos se ven en la página
+            type: number
+            default: 3
+            description: Las demás se ven con el botón "Ver las N fotos". Ej. 3.
+            options:
+              min: 1
+          - name: fotos
+            label: Fotos
+            type: object
+            description: Van en este orden. Ej. el salón, la cava y un plato de pasta.
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{alt}"
+            fields:
+              - name: foto
+                label: Foto
+                type: image
+                required: true
+                description: Ej. la cava de Las Barricas.
+              - name: alt
+                label: Qué se ve en la foto (no se muestra)
+                type: string
+                required: true
+                description: 'Para Google y para quien no ve la foto: contá lo que se ve. No es el título que aparece encima. Ej. "Cava con estantes de madera llenos de botellas de vino".'
+              - name: titulo
+                label: Título sobre la foto (opcional)
+                type: string
+                description: Lo ven todos, según "Textos sobre las fotos". Ej. "La cava".
+              - name: descripcion
+                label: Texto sobre la foto (opcional)
+                type: string
+                description: Una línea corta debajo del título. Ej. "Más de cien etiquetas para elegir".
+                options:
+                  maxlength: 140
+
   - name: publicaciones
     type: group
     label: Blog y páginas
@@ -870,6 +983,24 @@ content:
             label: Qué se ve en la foto
             type: string
             description: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso".'
+          - name: galeria
+            label: Galería de fotos (opcional)
+            type: reference
+            description: Las fotos se cargan en "Fotos y galerías". Ej. "El salón".
+            options:
+              collection: galerias
+              value: "{nombre}"
+              label: "{nombre}"
+              search: nombre
+          - name: galeriaPosicion
+            label: Dónde va la galería
+            type: select
+            default: final
+            description: Ej. "Al final del texto".
+            options:
+              values:
+                - { value: arriba, label: "Arriba, después de la foto" }
+                - { value: final, label: "Al final del texto" }
           - name: borrador
             label: Borrador (no se publica)
             type: boolean
@@ -923,6 +1054,24 @@ content:
             label: Qué se ve en la foto
             type: string
             description: 'Para Google: contá qué se ve; también le sirve a quien no puede ver la foto. Ej. "Salón de El Abasto con la barra, el pizarrón y las estanterías llenas de vinos".'
+          - name: galeria
+            label: Galería de fotos (opcional)
+            type: reference
+            description: Las fotos se cargan en "Fotos y galerías". Ej. "El salón".
+            options:
+              collection: galerias
+              value: "{nombre}"
+              label: "{nombre}"
+              search: nombre
+          - name: galeriaPosicion
+            label: Dónde va la galería
+            type: select
+            default: final
+            description: Ej. "Al final del texto".
+            options:
+              values:
+                - { value: arriba, label: "Arriba, después de la foto" }
+                - { value: final, label: "Al final del texto" }
           - name: enMenu
             label: Mostrar en el menú de arriba
             type: boolean

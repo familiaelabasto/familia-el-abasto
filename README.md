@@ -66,6 +66,7 @@ npx wrangler deploy --dry-run   # chequea la config sin publicar
 | Carta de ejemplo para `npm run dev` sin conexión | `src/contenido/carta-barricas.ejemplo.json` |
 | Lectura del contenido (los componentes nunca leen los JSON directo) | `src/lib/contenido.ts` |
 | Carta: `obtenerCarta()` hoy lee el JSON; mañana, el panel de Zapan | `src/lib/carta.ts` |
+| Galerías de fotos (cada archivo es una; se eligen por su nombre) | `src/contenido/galerias/*.json`, `src/lib/galerias.ts`, `src/componentes/sitio/GaleriaFotos.astro` |
 | Fotos que sube el cliente | `public/fotos/` |
 | Versiones `.webp` achicadas de esas fotos (se arman solas en cada build) | `src/lib/fotos.ts`, `src/pages/img/[nombre].webp.ts` |
 | Encabezado y pie de todas las páginas (menos las cartas) | `src/componentes/sitio/`, `src/estilos/sitio.css` |
@@ -73,7 +74,7 @@ npx wrangler deploy --dry-run   # chequea la config sin publicar
 | Redirecciones y cabeceras de Cloudflare | `public/_redirects`, `public/_headers` |
 | Páginas que crea el admin (cada archivo es `/<nombre>`) | `src/contenido/paginas/*.md` |
 | Notas del blog (cada archivo es `/blog/<nombre>`) | `src/contenido/blog/*.md` |
-| Esquema de páginas y blog | `src/content.config.ts` |
+| Esquema de páginas, blog y galerías | `src/content.config.ts` |
 | Sitemap, robots, `llms.txt`, `llms-full.txt` | `src/pages/*.ts` |
 | `<head>` de todas las páginas (SEO, redes, JSON-LD `WebSite` y migas de pan) | `src/layouts/Base.astro`, `src/lib/seo.ts` |
 | Imágenes para compartir en redes y WhatsApp (1200×630, se arman solas de cada foto de `public/fotos/`) | `src/pages/og/[nombre].jpg.ts`, `src/lib/compartir.ts` |
