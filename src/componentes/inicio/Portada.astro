@@ -1,14 +1,21 @@
 ---
-// Portada: foto del salón de fondo, frase a mano, el H1 de la página y los dos botones.
+// Portada: foto del salón (o video) de fondo, frase a mano, el H1 de la página y los dos botones.
 import Foto from '../sitio/Foto.astro';
+import Adorno from '../sitio/Adorno.astro';
+import { portadaDeHoy, detalle } from '../../lib/temporada';
+import { videoUsable } from '../../lib/video';
 import { medidasDeFoto, sizesDePortada } from '../../lib/fotos';
 import { inicio, mostrar, anclaVisible } from '../../lib/contenido';
 import { linkExistente } from '../../lib/publicaciones';
 
 const { portada } = inicio;
-const foto = mostrar(portada.foto);
+const { foto, fotoAlt, frase, ...hoy } = portadaDeHoy();
 const medidas = await medidasDeFoto(foto);
-const frase = mostrar(portada.frase);
+// Primero el .webm (más liviano) y de respaldo el .mp4.
+const videos = [
+  { src: videoUsable(hoy.videoWebm), type: 'video/webm' },
+  { src: videoUsable(hoy.video), type: 'video/mp4' },
+].filter((v) => v.src);
 
 async function boton(b: { texto: string; link: string } | undefined) {
   const texto = mostrar(b?.texto);
@@ -19,7 +26,10 @@ const principal = await boton(portada.botonPrincipal);
 const secundario = await boton(portada.botonSecundario);
 ---
 <section class="portada" aria-labelledby="portada-titulo">
-  {foto && <Foto class="portada__foto" src={foto} alt={mostrar(portada.fotoAlt)} sizes={sizesDePortada(medidas.ancho / medidas.alto)} prioridad />}
+  {foto && <Foto class="portada__foto" src={foto} alt={fotoAlt} sizes={sizesDePortada(medidas.ancho / medidas.alto)} prioridad />}
+  {/* El video lo agrega el script después de cargar la página, delante de la foto y debajo del velo. */}
+  {videos.length > 0 && <div class="portada__video" data-videos={JSON.stringify(videos)} />}
+  {detalle && <Adorno detalle={detalle} lugar="portada" />}
   <div class="portada__interior">
     {frase && <p class="portada__frase">{frase}</p>}
     <h1 id="portada-titulo">{mostrar(portada.titulo)}</h1>
@@ -30,7 +40,74 @@ const secundario = await boton(portada.botonSecundario);
       </div>
     )}
   </div>
+  {videos.length > 0 && (
+    <button class="portada__pausa" type="button" aria-label="Pausar el video" hidden>
+      <svg class="icono-pausa" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor" /></svg>
+      <svg class="icono-seguir" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor" /></svg>
+    </button>
+  )}
 </section>
+
+<script>
+  // Video de la portada. Es un extra: si no se reproduce, queda la foto.
+  function ponerVideo(caja: HTMLElement, boton: HTMLButtonElement) {
+    const conexion = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (conexion?.saveData || ['slow-2g', '2g', '3g'].includes(conexion?.effectiveType ?? '')) return;
+
+    const video = document.createElement('video');
+    video.muted = video.defaultMuted = video.loop = video.playsInline = true;
+    video.preload = 'none';
+    video.tabIndex = -1;
+    video.setAttribute('aria-hidden', 'true');
+    for (const { src, type } of JSON.parse(caja.dataset.videos ?? '[]') as { src: string; type: string }[]) {
+      video.append(Object.assign(document.createElement('source'), { src, type }));
+    }
+    // El error del último <source> quiere decir que no se pudo con ninguno.
+    video.lastElementChild?.addEventListener('error', () => {
+      video.remove();
+      boton.hidden = true;
+    });
+
+    let pausado = false;
+    const marcar = () => {
+      boton.dataset.pausado = String(video.paused);
+      boton.setAttribute('aria-label', video.paused ? 'Reproducir el video' : 'Pausar el video');
+    };
+    const reproducir = () => {
+      // Algunos celus (ahorro de batería) no dejan arrancar solo: queda la foto y el botón para darle play.
+      video.play().catch(() => {
+        boton.hidden = false;
+        marcar();
+      });
+    };
+    video.addEventListener('playing', () => {
+      video.classList.add('visible');
+      boton.hidden = false;
+      marcar();
+    });
+    video.addEventListener('pause', marcar);
+    boton.addEventListener('click', () => {
+      pausado = !video.paused;
+      if (pausado) video.pause();
+      else reproducir();
+    });
+    // Con la pestaña oculta no se reproduce (ni se descarga, si todavía no arrancó).
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+      else if (!pausado) reproducir();
+    });
+    caja.append(video);
+    if (!document.hidden) reproducir();
+  }
+
+  const caja = document.querySelector<HTMLElement>('.portada__video');
+  const boton = document.querySelector<HTMLButtonElement>('.portada__pausa');
+  if (caja && boton) {
+    if (document.readyState === 'complete') ponerVideo(caja, boton);
+    else window.addEventListener('load', () => ponerVideo(caja, boton), { once: true });
+  }
+</script>
 
 <style>
   .portada {
@@ -51,6 +128,34 @@ const secundario = await boton(portada.botonSecundario);
     height: 100%;
     object-fit: cover;
   }
+  .portada__video { position: absolute; inset: 0; z-index: -2; }
+  .portada__video :global(video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Transparente hasta que arranca: mientras tanto se ve la foto. */
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .portada__video :global(video.visible) { opacity: 1; }
+  .portada__pausa {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgb(var(--papel-canales) / 0.5);
+    border-radius: 50%;
+    background: rgb(var(--pizarron-canales) / 0.7);
+    color: var(--papel);
+    cursor: pointer;
+  }
+  .portada__pausa[hidden] { display: none; }
+  .portada__pausa .icono-seguir, .portada__pausa[data-pausado='true'] .icono-pausa { display: none; }
+  .portada__pausa[data-pausado='true'] .icono-seguir { display: block; }
   /* Velo del pizarrón: más denso a la izquierda y abajo, donde va el texto. */
   .portada::before {
     content: '';
