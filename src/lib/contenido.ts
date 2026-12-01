@@ -94,6 +94,7 @@ export type Fondo = 'pizarron' | 'papel';
 const FONDOS_POR_DEFECTO = {
   historia: 'papel',
   cocina: 'pizarron',
+  galeria: 'papel',
   locales: 'papel',
   mapa: 'pizarron',
   resenas: 'pizarron',
@@ -149,8 +150,10 @@ export interface Inicio {
     titulo: string;
     /** Un párrafo entre corchetes no se muestra. */
     parrafos: string[];
-    /** Sin tope. La primera es la grande; en la sección se ven 3 y el resto, en la galería. */
-    fotos: Foto[];
+    /** Nombre de la galería (src/contenido/galerias/). Leer con obtenerGaleria(). */
+    galeria?: string;
+    /** Campo viejo, de antes de las galerías: se usa solo si no hay `galeria`. */
+    fotos?: Foto[];
     /** Opcional. Si lleva a una página del sitio que no existe, no se muestra. */
     boton?: Boton;
   };
@@ -161,6 +164,16 @@ export interface Inicio {
     frase: string;
     titulo: string;
     platos: ({ titulo: string; texto: string } & Foto)[];
+  };
+  /** Sección con una galería, después de "Nuestra cocina". */
+  galeria: {
+    mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
+    frase: string;
+    titulo: string;
+    /** Nombre de la galería. */
+    galeria: string;
   };
   /** Las tarjetas salen de los locales (sitio.json). */
   locales: {
@@ -273,8 +286,9 @@ const INICIO: Inicio = {
   aviso: {
     mostrar: false, etiqueta: '', titulo: '', texto: '', boton: BOTON, ...FOTO, desde: '', hasta: '',
   },
-  historia: { mostrar: true, etiqueta: '', titulo: '', parrafos: [''], fotos: [FOTO], boton: BOTON },
+  historia: { mostrar: true, etiqueta: '', titulo: '', parrafos: [''], galeria: '', fotos: [FOTO], boton: BOTON },
   cocina: { mostrar: true, frase: '', titulo: '', platos: [{ titulo: '', texto: '', ...FOTO }] },
+  galeria: { mostrar: false, frase: '', titulo: '', galeria: '' },
   locales: { mostrar: true, titulo: '', bajada: '', mostrarAbierto: true },
   mapa: { mostrar: true, titulo: 'Dónde estamos', bajada: '' },
   resenas: {
@@ -366,10 +380,33 @@ export function ladoDeFotosDeHistoria(): 'derecha' | 'izquierda' {
   return inicio.historia.fotoLado?.trim() === 'izquierda' ? 'izquierda' : 'derecha';
 }
 
+/**
+ * ¿La referencia es de esta galería? Los paneles guardan el nombre; también se acepta
+ * el nombre del archivo o su ruta ("src/contenido/galerias/el-salon.json").
+ */
+export function esLaGaleria(referencia: string, id: string, nombre: string | undefined): boolean {
+  const limpia = (v: string) => v.trim().replace(/^.*\//, '').replace(/\.json$/i, '').toLocaleLowerCase('es');
+  const buscada = limpia(referencia);
+  return !!buscada && (buscada === limpia(id) || (nombre ?? '').trim().toLocaleLowerCase('es') === referencia.trim().toLocaleLowerCase('es'));
+}
+
+// Lectura directa solo para saber, sin esperar, si el menú tiene que linkear la galería.
+const archivosDeGalerias = import.meta.glob<{ nombre?: string; fotos?: { foto?: string }[] }>(
+  '../contenido/galerias/*.json',
+  { eager: true, import: 'default' },
+);
+
+function galeriaConFotos(referencia: string | undefined): boolean {
+  return Object.entries(archivosDeGalerias).some(
+    ([archivo, g]) => esLaGaleria(referencia ?? '', archivo, g.nombre) && (g.fotos ?? []).some((f) => mostrar(f.foto)),
+  );
+}
+
 /** Ancla de cada sección de la principal, para el menú y los botones que apuntan a ella. */
 export const ANCLAS_DE_INICIO = {
   historia: '#historia',
   cocina: '#cocina',
+  galeria: '#galeria',
   locales: '#restaurantes',
   pie: '#contacto',
 } as const;
@@ -379,7 +416,7 @@ export const ANCLAS_DE_INICIO = {
  * y los datos mínimos (título, al menos un párrafo, un plato, un local, un dato de contacto).
  */
 export function seccionesVisiblesDeInicio() {
-  const { portada, historia, cocina, locales, pie } = inicio;
+  const { portada, historia, cocina, galeria, locales, pie } = inicio;
   const contacto = sitio.locales.some(
     (l) => linkTelefono(l.telefono) || mostrar(l.instagram) || mostrar(l.facebook) || mostrar(l.zapan),
   );
@@ -387,6 +424,8 @@ export function seccionesVisiblesDeInicio() {
     portada: portada.mostrar !== false && !!mostrar(portada.titulo),
     historia: historia.mostrar !== false && !!mostrar(historia.titulo) && (historia.parrafos ?? []).some((p) => mostrar(p)),
     cocina: cocina.mostrar !== false && !!mostrar(cocina.titulo) && (cocina.platos ?? []).some((p) => mostrar(p.titulo)),
+    // Es la única que arranca apagada.
+    galeria: galeria.mostrar === true && !!mostrar(galeria.titulo) && galeriaConFotos(galeria.galeria),
     locales: locales.mostrar !== false && !!mostrar(locales.titulo) && sitio.locales.length > 0,
     pie: pie.mostrar !== false && contacto,
   };

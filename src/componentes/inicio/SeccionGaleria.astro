@@ -1,0 +1,26 @@
+---
+// Sección "Galería" de la principal, después de "Nuestra cocina".
+import GaleriaFotos from '../sitio/GaleriaFotos.astro';
+import { inicio, mostrar, ANCLAS_DE_INICIO, fondoDeSeccion } from '../../lib/contenido';
+import { obtenerGaleria } from '../../lib/galerias';
+
+const frase = mostrar(inicio.galeria.frase);
+const galeria = await obtenerGaleria(inicio.galeria.galeria, 'Página principal, sección Galería');
+---
+{galeria && (
+  <section class={`vitrina seccion seccion--${fondoDeSeccion('galeria')}`} id={ANCLAS_DE_INICIO.galeria.slice(1)} aria-labelledby="galeria-titulo">
+    <div class="seccion__interior vitrina__interior">
+      {frase && <p class="frase-mano">{frase}</p>}
+      <h2 id="galeria-titulo" class="titulo-seccion">{mostrar(inicio.galeria.titulo)}</h2>
+      <div class="vitrina__fotos">
+        <GaleriaFotos id="galeria-inicio" galeria={galeria} ancho={56} />
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* Más angosta que las otras secciones: la foto grande no queda gigante. */
+  :global(.marco) .vitrina__interior { max-width: 61rem; }
+  .vitrina__fotos { margin-top: 2.25rem; }
+</style>

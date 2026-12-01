@@ -12,6 +12,9 @@ import { obtenerPaginas, type Pagina } from '../lib/publicaciones';
 import { sitio, type Local } from '../lib/contenido';
 import { rutaDeCarta } from '../lib/carta';
 import { medidasDeFoto, sizesConRecorte } from '../lib/fotos';
+import { obtenerGaleria } from '../lib/galerias';
+import { datosDePagina } from '../lib/seo';
+import { rutaLimpia } from '../lib/rutas';
 
 export async function getStaticPaths() {
   const paginas = await obtenerPaginas();
@@ -26,6 +29,17 @@ const { pagina, local } = Astro.props as { pagina?: Pagina; local?: Local };
 const contenido = pagina ? await render(pagina) : undefined;
 const datos = pagina?.data;
 const medidas = await medidasDeFoto(datos?.imagen ?? '');
+const galeria = await obtenerGaleria(datos?.galeria, `Página "${datos?.titulo}"`);
+const site = Astro.site;
+const datosEstructurados =
+  site && datos && galeria
+    ? datosDePagina({
+        titulo: datos.titulo,
+        descripcion: datos.descripcion,
+        url: new URL(rutaLimpia(Astro.url.pathname), site).href,
+        imagenes: [datos.imagen, ...galeria.fotos.map((f) => f.src)].filter(Boolean).map((i) => new URL(i, site).href),
+      })
+    : undefined;
 const sizesDeArticulo = sizesConRecorte('(min-width: 64rem) 60rem, 100vw', medidas.ancho / medidas.alto, 16 / 9);
 ---
 {local && <CartaLocal local={local} />}
@@ -36,9 +50,10 @@ const sizesDeArticulo = sizesConRecorte('(min-width: 64rem) 60rem, 100vw', medid
     imagen={datos.imagen || undefined}
     imagenAlt={datos.imagenAlt}
     precargarSizes={sizesDeArticulo}
+    datosEstructurados={datosEstructurados}
     migas={[{ nombre: datos.titulo }]}
   >
-    <Articulo titulo={datos.titulo} migas={[{ nombre: datos.titulo }]} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt}>
+    <Articulo titulo={datos.titulo} migas={[{ nombre: datos.titulo }]} imagen={datos.imagen || undefined} imagenAlt={datos.imagenAlt} galeria={galeria} galeriaPosicion={datos.galeriaPosicion}>
       <contenido.Content />
     </Articulo>
   </Contenido>

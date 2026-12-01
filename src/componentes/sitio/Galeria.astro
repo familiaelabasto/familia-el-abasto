@@ -1,16 +1,17 @@
 ---
 // Galería a pantalla completa con <dialog>. La abre cualquier elemento con data-abre-galeria="<id>"
 // y data-indice="<número de foto>". Las fotos grandes se piden recién al abrirla.
+// El título y la descripción de cada foto, si tiene, van como epígrafe abajo.
 // Se mueve con las flechas (botones o teclado) y deslizando el dedo; se cierra con Esc o con la cruz.
 import { medidasDeFoto, fotoAdaptable } from '../../lib/fotos';
 
 interface Props {
   id: string;
-  fotos: { src: string; alt: string }[];
+  fotos: { src: string; alt: string; titulo?: string; descripcion?: string }[];
 }
 const { id, fotos } = Astro.props;
 const datos = await Promise.all(
-  fotos.map(async (f) => ({ alt: f.alt, ...(await fotoAdaptable(f.src)), ...(await medidasDeFoto(f.src)) })),
+  fotos.map(async (f) => ({ alt: f.alt, titulo: f.titulo, descripcion: f.descripcion, ...(await fotoAdaptable(f.src)), ...(await medidasDeFoto(f.src)) })),
 );
 ---
 <dialog class="galeria" id={id} aria-label="Galería de fotos" data-fotos={JSON.stringify(datos)}>
@@ -21,6 +22,7 @@ const datos = await Promise.all(
     <span class="visualmente-oculto">Cerrar la galería</span>
   </button>
   <div class="galeria__escenario"></div>
+  <p class="galeria__epigrafe" aria-live="polite" hidden><strong></strong><span></span></p>
   <button class="galeria__boton galeria__anterior" type="button">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <path d="M15 5l-7 7 7 7" />
@@ -41,6 +43,8 @@ const datos = await Promise.all(
     src: string;
     srcset?: string;
     alt: string;
+    titulo?: string;
+    descripcion?: string;
     ancho: number;
     alto: number;
   }
@@ -53,6 +57,7 @@ const datos = await Promise.all(
 
     const escenario = dialogo.querySelector<HTMLElement>('.galeria__escenario')!;
     const contador = dialogo.querySelector<HTMLElement>('.galeria__contador')!;
+    const epigrafe = dialogo.querySelector<HTMLElement>('.galeria__epigrafe')!;
     const cerrar = dialogo.querySelector<HTMLButtonElement>('.galeria__cerrar')!;
     const anterior = dialogo.querySelector<HTMLButtonElement>('.galeria__anterior')!;
     const siguiente = dialogo.querySelector<HTMLButtonElement>('.galeria__siguiente')!;
@@ -81,6 +86,9 @@ const datos = await Promise.all(
         for (const paso of [1, -1]) cargar(new Image(), fotos[(actual + paso + fotos.length) % fotos.length]);
       });
       escenario.replaceChildren(img);
+      epigrafe.querySelector('strong')!.textContent = foto.titulo ?? '';
+      epigrafe.querySelector('span')!.textContent = foto.descripcion ?? '';
+      epigrafe.hidden = !foto.titulo && !foto.descripcion;
       contador.textContent = `${actual + 1} / ${fotos.length}`;
     };
 
@@ -162,10 +170,11 @@ const datos = await Promise.all(
   .galeria[open] {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       '. . cerrar'
       'foto foto foto'
+      'epigrafe epigrafe epigrafe'
       'anterior contador siguiente';
     align-items: center;
     gap: 0.75rem;
@@ -187,6 +196,15 @@ const datos = await Promise.all(
     color: inherit;
     cursor: pointer;
   }
+  .galeria__epigrafe {
+    grid-area: epigrafe;
+    display: grid;
+    margin: 0;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .galeria__epigrafe strong { font-family: var(--fuente-titulo); font-weight: 400; }
+  .galeria__epigrafe[hidden],
   .galeria__boton[hidden],
   .galeria__contador[hidden] { display: none; }
   .galeria__boton:hover { background: rgb(244 238 227 / 0.12); }
@@ -224,6 +242,7 @@ const datos = await Promise.all(
       grid-template-areas:
         '. . cerrar'
         'anterior foto siguiente'
+        '. epigrafe .'
         '. contador .';
     }
   }
