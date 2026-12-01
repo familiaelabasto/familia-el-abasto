@@ -16,6 +16,9 @@ Pasos:
    - `public/_redirects` sigue mandando `/menus`, `/menu`, `/qr`, `/carta` a `/cartas`.
    - Ningún `.html` muestra texto entre corchetes de datos pendientes: `grep -rnE '>\s*\[[^]]+\]' dist --include=*.html`.
    - `sitemap.xml` y `robots.txt` se generaron.
+   - Build de producción: `WORKERS_CI_BRANCH=main npm run build` y `grep -rn "Vista previa" dist` no tiene
+     que dar ningún resultado (la muestra de reseñas e Instagram nunca se publica). Después, `npm run build`
+     de nuevo para dejar `dist/` como estaba.
 4. Si cambió algo en `src/contenido/`, que esté declarado en `.pages.yml`.
 5. Si cambió algún componente, que no lea JSON directo (todo por `src/lib/contenido.ts` o `src/lib/carta.ts`).
 

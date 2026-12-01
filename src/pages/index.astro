@@ -19,6 +19,7 @@ import { datosDelGrupo, datosDePreguntas, grafo } from '../lib/seo';
 
 const ver = seccionesVisiblesDeInicio();
 // Reseñas e Instagram se traen al publicar; si fallan, quedan las manuales (o la sección no se muestra).
+// Fuera de producción, sin datos reales, se ve una muestra ilustrada marcada como "Vista previa".
 const [resenas, publicaciones] = await Promise.all([obtenerResenas(), obtenerPublicaciones()]);
 const preguntas = preguntasPublicadas();
 const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}`;
@@ -42,8 +43,8 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
     {ver.historia && <Historia />}
     {ver.cocina && <Cocina />}
     {ver.locales && <Locales />}
-    {resenas.resenas.length > 0 && <Resenas datos={resenas} />}
-    {publicaciones.posteos.length > 0 && <Instagram datos={publicaciones} />}
+    {(resenas.resenas.length > 0 || resenas.muestra) && <Resenas datos={resenas} />}
+    {(publicaciones.posteos.length > 0 || publicaciones.muestra) && <Instagram datos={publicaciones} />}
     {preguntas.length > 0 && <Preguntas />}
   </main>
   {ver.pie && <Pie />}

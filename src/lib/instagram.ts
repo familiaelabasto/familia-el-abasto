@@ -9,7 +9,7 @@
 // Si falta la URL, Behold no responde o no hay posteos, se usan las fotos manuales del panel.
 // Nunca corta el build: solo avisa en la consola.
 import { inicio, mostrar } from './contenido';
-import { variable, pedirJson, motivo, traerExternos } from './entorno';
+import { variable, pedirJson, motivo, traerExternos, esVistaPrevia } from './entorno';
 
 export interface Imagen {
   url: string;
@@ -27,6 +27,8 @@ export interface Posteo {
 }
 
 export interface Publicaciones {
+  /** true si no hay nada real y es vista previa: se muestra la muestra ilustrada (la lista va vacía). */
+  muestra: boolean;
   deInstagram: boolean;
   posteos: Posteo[];
 }
@@ -75,20 +77,26 @@ function manuales(cantidad: number): Publicaciones {
     .filter((m) => m.link && m.foto)
     .slice(0, cantidad)
     .map((m) => ({ link: m.link, imagen: { url: m.foto, ancho: LADO, alto: LADO }, tamanos: [], alt: m.alt || 'Publicación de Instagram' }));
-  return { deInstagram: false, posteos };
+  return { muestra: false, deInstagram: false, posteos };
 }
 
 let enCurso: Promise<Publicaciones> | undefined;
 
 /** Posteos para la principal: los de Behold si se puede, si no los manuales. Una sola consulta por build. */
 export function obtenerPublicaciones(): Promise<Publicaciones> {
-  enCurso ??= traerPublicaciones();
+  enCurso ??= traerPublicaciones().then(conMuestra);
   return enCurso;
+}
+
+/** Sin nada real y fuera de producción, la sección se ve como muestra. Apagada desde el panel, no. */
+function conMuestra(datos: Publicaciones): Publicaciones {
+  const muestra = inicio.instagram.mostrar !== false && !datos.posteos.length && esVistaPrevia();
+  return muestra ? { ...datos, muestra } : datos;
 }
 
 async function traerPublicaciones(): Promise<Publicaciones> {
   const cantidad = Math.max(1, Math.round(Number(inicio.instagram.cantidad) || 6));
-  if (inicio.instagram.mostrar === false) return { deInstagram: false, posteos: [] };
+  if (inicio.instagram.mostrar === false) return { muestra: false, deInstagram: false, posteos: [] };
   if (!traerExternos()) {
     console.info('[instagram] Vista previa/local: se usan las fotos manuales (Behold solo se consulta al publicar main).');
     return manuales(cantidad);
@@ -116,7 +124,7 @@ async function traerPublicaciones(): Promise<Publicaciones> {
       console.warn('[instagram] El feed de Behold vino sin posteos: se usan las fotos manuales.');
       return manuales(cantidad);
     }
-    return { deInstagram: true, posteos };
+    return { muestra: false, deInstagram: true, posteos };
   } catch (error) {
     console.warn(`[instagram] No se pudo traer el feed de Behold (${motivo(error)}). Se usan las fotos manuales.`);
     return manuales(cantidad);
