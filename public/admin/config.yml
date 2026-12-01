@@ -208,11 +208,10 @@ collections:
                   label: Párrafo
                   widget: text
               - name: fotos
-                label: Fotos (de 1 a 3)
-                hint: La primera va grande y las otras dos, chicas debajo. Ej. el salón, la cava y un plato de pasta.
+                label: Fotos
+                hint: La primera es la grande. Se ven las 3 primeras; el resto, en la galería. Ej. el salón, la cava y un plato de pasta.
                 widget: list
                 required: false
-                max: 3
                 collapsed: true
                 summary: "{{fields.fotoAlt}}"
                 fields:
@@ -331,6 +330,12 @@ collections:
                 hint: Una línea corta; si queda vacío no se muestra. Ej. "Elegí tu restaurante".
                 widget: string
                 required: false
+              - name: mostrarAbierto
+                label: Mostrar "Abierto ahora"
+                hint: 'Muestra en cada tarjeta si el local está abierto o cerrado, según el horario para Google de cada local. Ej. "Abierto ahora · cierra a las 00 h".'
+                widget: boolean
+                required: false
+                default: true
           - name: resenas
             label: Reseñas de Google
             hint: Se traen solas de Google al publicar la web (todos los días a las 6). Las que cargues a mano se muestran solo si Google no trae ninguna.
@@ -477,6 +482,42 @@ collections:
                     hint: En Instagram, "..." y después "Copiar enlace". Ej. el link copiado, que empieza con https://
                     widget: string
                     required: false
+          - name: notas
+            label: Últimas notas del blog
+            hint: Las notas más nuevas del blog aparecen solas; los borradores no. Si no hay ninguna publicada, la sección no se muestra.
+            widget: object
+            fields:
+              - name: mostrar
+                label: Mostrar la sección
+                hint: Ej. apagalo si no querés mostrar las notas en la página principal.
+                widget: boolean
+                required: false
+                default: true
+              - name: fondo
+                label: Color de fondo
+                hint: Ej. "Oscuro (pizarrón)" para letra clara sobre fondo oscuro.
+                widget: select
+                required: false
+                default: pizarron
+                options:
+                  - label: Oscuro (pizarrón)
+                    value: pizarron
+                  - label: Claro (papel)
+                    value: papel
+              - name: titulo
+                label: Título
+                hint: Ej. "Novedades de la casa".
+                widget: string
+                required: false
+              - name: cantidad
+                label: Cuántas notas mostrar
+                hint: Entre 1 y 12. Ej. 3.
+                widget: number
+                required: false
+                default: 3
+                value_type: int
+                min: 1
+                max: 12
           - name: preguntas
             label: Preguntas frecuentes
             hint: "Para Google: las leen el buscador y los asistentes de inteligencia artificial cuando alguien pregunta dónde comer. Respuestas cortas y con datos concretos."
