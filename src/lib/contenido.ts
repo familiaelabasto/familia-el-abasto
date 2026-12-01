@@ -185,9 +185,61 @@ export interface Cartas {
   webLink: string;
 }
 
-export const sitio: Sitio = sitioJson;
-export const inicio: Inicio = inicioJson;
-export const cartas: Cartas = cartasJson;
+// Al guardar, el panel borra del archivo los campos que quedan vacíos. Los moldes de abajo reponen
+// cada campo ausente, así el resto del código siempre lo encuentra.
+// Las listas del molde traen un único elemento de ejemplo: si la lista falta, queda vacía.
+function completar<T>(molde: T, datos: unknown): T {
+  if (Array.isArray(molde)) {
+    const lista = Array.isArray(datos) ? datos : [];
+    return lista.map((d) => completar(molde[0], d)) as T;
+  }
+  if (typeof molde !== 'object' || molde === null) return (datos ?? molde) as T;
+  const completo = { ...(datos as Record<string, unknown> | undefined) };
+  for (const [clave, valor] of Object.entries(molde)) completo[clave] = completar(valor, completo[clave]);
+  return completo as T;
+}
+
+const LOCAL: Local = {
+  nombre: '', nombreCorto: '', linea: '', descripcion: '', direccion: '', ciudad: '', provincia: '',
+  codigoPostal: '', mapa: '', googlePlaceId: '', telefono: '', horario: '', horarioSchema: '', foto: '',
+  fotoAlt: '', logo: '', logoAlt: '', textoMenu: '', menu: '', cartaSlug: '', zapan: '', instagram: '',
+  facebook: '',
+};
+
+const SITIO: Sitio = {
+  nombre: '', ciudad: '', dominio: '', lema: '', firma: '', logo: '', logoAlt: '', historia: '',
+  locales: [LOCAL],
+};
+
+const BOTON: Boton = { texto: '', link: '' };
+const FOTO: Foto = { foto: '', fotoAlt: '' };
+
+const INICIO: Inicio = {
+  seo: { titulo: '', descripcion: '', imagen: '', imagenAlt: '' },
+  menu: [{ texto: '', ancla: '' }],
+  portada: {
+    mostrar: true, frase: '', titulo: '', ...FOTO, botonPrincipal: BOTON, botonSecundario: BOTON,
+  },
+  historia: { mostrar: true, etiqueta: '', titulo: '', parrafos: [''], fotos: [FOTO], boton: BOTON },
+  cocina: { mostrar: true, frase: '', titulo: '', platos: [{ titulo: '', texto: '', ...FOTO }] },
+  locales: { mostrar: true, titulo: '', bajada: '' },
+  resenas: {
+    mostrar: true, titulo: '', estrellasMinimas: 4, cantidad: 6,
+    manuales: [{ autor: '', local: '', estrellas: 5, texto: '', link: '' }],
+  },
+  instagram: { mostrar: true, titulo: '', cuenta: '', cantidad: 6, manuales: [{ link: '', ...FOTO }] },
+  preguntas: { mostrar: true, titulo: '', lista: [{ pregunta: '', respuesta: '' }] },
+  pie: { mostrar: true, titulo: '', tituloRedes: '', tituloPedidos: '' },
+};
+
+const CARTAS: Cartas = {
+  tituloRedes: '', tituloLocales: '', historiaTitulo: '', historiaBajada: '', historiaLink: '',
+  webTitulo: '', webBajada: '', webLink: '',
+};
+
+export const sitio: Sitio = completar(SITIO, sitioJson);
+export const inicio: Inicio = completar(INICIO, inicioJson);
+export const cartas: Cartas = completar(CARTAS, cartasJson);
 
 /** Un dato entre corchetes es un dato que todavía falta confirmar. */
 export function esPendiente(valor: string | undefined): boolean {
