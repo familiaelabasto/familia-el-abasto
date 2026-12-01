@@ -92,5 +92,5 @@ const texto = await fotosAdaptablesEnHtml(await Astro.slots.render('default'), '
   .prosa :global(blockquote p:last-child) { margin-bottom: 0; }
   .prosa :global(pre) { overflow-x: auto; }
   .prosa :global(table) { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
-  .prosa :global(th), .prosa :global(td) { padding: 0.5rem; border-bottom: 1px solid #d9d0c1; text-align: left; }
+  .prosa :global(th), .prosa :global(td) { padding: 0.5rem; border-bottom: 1px solid var(--borde); text-align: left; }
 </style>

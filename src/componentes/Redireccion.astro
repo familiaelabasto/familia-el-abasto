@@ -6,6 +6,7 @@ interface Props {
   /** Texto del link, por si la redirección automática no anda. */
   texto?: string;
 }
+import { cssDelTema } from '../lib/tema';
 const { destino, texto = 'Ir a las cartas' } = Astro.props;
 ---
 <!doctype html>
@@ -17,7 +18,8 @@ const { destino, texto = 'Ir a las cartas' } = Astro.props;
     <meta name="robots" content="noindex" />
     <meta http-equiv="refresh" content={`0; url=${destino}`} />
     <link rel="canonical" href={destino} />
-    <style>body{margin:0;padding:2rem 1rem;background:#1c211e;color:#f4eee3;font-family:system-ui,sans-serif;text-align:center}a{color:#e3b766}</style>
+    <style is:inline set:html={cssDelTema}></style>
+    <style>body{margin:0;padding:2rem 1rem;background:var(--pizarron);color:var(--papel);font-family:system-ui,sans-serif;text-align:center}a{color:var(--dorado)}</style>
   </head>
   <body>
     <p><a href={destino}>{texto}</a></p>

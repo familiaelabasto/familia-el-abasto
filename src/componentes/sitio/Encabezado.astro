@@ -86,7 +86,7 @@ const esActual = (href: string) => actual === href || actual.startsWith(`${href}
     z-index: 10;
     background: var(--pizarron);
     color: var(--papel);
-    border-bottom: 1px solid rgb(244 238 227 / 0.08);
+    border-bottom: 1px solid rgb(var(--papel-canales) / 0.08);
   }
   .encabezado__interior {
     max-width: var(--ancho-inicio);
@@ -124,7 +124,7 @@ const esActual = (href: string) => actual === href || actual.startsWith(`${href}
     gap: 0.5rem;
     min-height: 44px;
     padding: 0 0.875rem;
-    border: 1px solid rgb(244 238 227 / 0.35);
+    border: 1px solid rgb(var(--papel-canales) / 0.35);
     border-radius: 6px;
     background: transparent;
     color: inherit;
@@ -169,7 +169,7 @@ const esActual = (href: string) => actual === href || actual.startsWith(`${href}
     font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
-    border-top: 1px solid rgb(244 238 227 / 0.1);
+    border-top: 1px solid rgb(var(--papel-canales) / 0.1);
   }
   .menu a:hover,
   .menu a[aria-current='page'] { color: var(--dorado); }

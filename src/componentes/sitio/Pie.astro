@@ -27,7 +27,7 @@ const titulo = mostrar(pie.titulo);
 const tituloRedes = mostrar(pie.tituloRedes) || 'Redes';
 const tituloPedidos = mostrar(pie.tituloPedidos) || 'Pedidos';
 ---
-<footer class="pie seccion seccion--pizarron" id={ANCLAS_DE_INICIO.pie.slice(1)} aria-label="Contacto">
+<footer class="pie seccion seccion--pizarron seccion--siempre-oscura" id={ANCLAS_DE_INICIO.pie.slice(1)} aria-label="Contacto">
   <div class="seccion__interior pie__grilla">
     {telefonos.length > 0 && (
       <div class="pie__reservas">
@@ -73,7 +73,7 @@ const tituloPedidos = mostrar(pie.tituloPedidos) || 'Pedidos';
     margin: 0;
     padding: 0;
   }
-  li { color: rgb(244 238 227 / 0.8); }
+  li { color: rgb(var(--papel-canales) / 0.8); }
   a {
     display: inline-flex;
     align-items: center;
@@ -97,7 +97,7 @@ const tituloPedidos = mostrar(pie.tituloPedidos) || 'Pedidos';
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgb(244 238 227 / 0.6);
+    color: rgb(var(--papel-canales) / 0.6);
   }
   .pie__zapan { color: var(--dorado); font-weight: 600; }
   @media (min-width: 48rem) {

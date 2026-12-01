@@ -4,8 +4,9 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp, { type OverlayOptions } from 'sharp';
 import { ANCHO_OG, ALTO_OG, OG_POR_DEFECTO, fotosParaCompartir, fotoPorDefecto, logoDelGrupo } from '../../lib/compartir';
+import { colores } from '../../lib/tema';
 
-const PIZARRON = { r: 28, g: 33, b: 30 }; // --pizarron (#1c211e)
+const PIZARRON = colores['--pizarron'];
 
 export const getStaticPaths: GetStaticPaths = () => [
   { params: { nombre: OG_POR_DEFECTO }, props: { foto: undefined } },
@@ -26,7 +27,7 @@ async function imagenPorDefecto(): Promise<Buffer> {
     {
       input: Buffer.from(
         `<svg width="${ANCHO_OG}" height="${ALTO_OG}"><defs><radialGradient id="v" cx="50%" cy="50%" r="60%">` +
-          `<stop offset="0" stop-color="#1c211e" stop-opacity="0.75"/><stop offset="1" stop-color="#1c211e" stop-opacity="0.2"/>` +
+          `<stop offset="0" stop-color="${PIZARRON}" stop-opacity="0.75"/><stop offset="1" stop-color="${PIZARRON}" stop-opacity="0.2"/>` +
           `</radialGradient></defs><rect width="100%" height="100%" fill="url(#v)"/></svg>`,
       ),
     },

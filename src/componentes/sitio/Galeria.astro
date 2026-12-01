@@ -190,7 +190,7 @@ const datos = await Promise.all(
     width: 48px;
     height: 48px;
     padding: 0;
-    border: 1px solid rgb(244 238 227 / 0.35);
+    border: 1px solid rgb(var(--papel-canales) / 0.35);
     border-radius: 6px;
     background: transparent;
     color: inherit;
@@ -207,7 +207,7 @@ const datos = await Promise.all(
   .galeria__epigrafe[hidden],
   .galeria__boton[hidden],
   .galeria__contador[hidden] { display: none; }
-  .galeria__boton:hover { background: rgb(244 238 227 / 0.12); }
+  .galeria__boton:hover { background: rgb(var(--papel-canales) / 0.12); }
   /* La galería es oscura aunque la sección sea clara: el foco va en dorado. */
   .galeria .galeria__boton:focus-visible { outline-color: var(--dorado); }
   .galeria__cerrar { grid-area: cerrar; }

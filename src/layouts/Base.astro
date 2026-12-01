@@ -1,6 +1,7 @@
 ---
 import { rutaLimpia } from '../lib/rutas';
 import { sitio } from '../lib/contenido';
+import { colores, cssDelTema } from '../lib/tema';
 import { imagenParaCompartir } from '../lib/compartir';
 import { fotoAdaptable } from '../lib/fotos';
 import { datosDelSitio, datosDeMigas, grafo, type Miga } from '../lib/seo';
@@ -63,7 +64,9 @@ const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
     <meta name="description" content={descripcion} />
     <meta name="robots" content={indexar ? 'max-image-preview:large' : 'noindex'} />
     {canonica && <link rel="canonical" href={canonica} />}
-    <meta name="theme-color" content={tema === 'papel' ? '#f4eee3' : '#1c211e'} />
+    <meta name="theme-color" content={colores[tema === 'papel' ? '--papel' : '--pizarron']} />
+    {/* Colores de la paleta elegida en el panel (src/lib/apariencia.ts). */}
+    <style is:inline set:html={cssDelTema}></style>
     {/* Fuentes servidas desde el propio sitio (public/fuentes/). Se precargan las que se ven arriba de todo. */}
     <link rel="preload" href="/fuentes/alfa-slab-one-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fuentes/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
@@ -132,13 +135,6 @@ const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
   :root {
-    --pizarron: #1c211e;
-    --papel: #f4eee3;
-    --tarjeta: #fffaf2;
-    --vino: #7d2a33;
-    --vino-oscuro: #5f1f27;
-    --dorado: #e3b766;
-    --texto-suave: #4a4f4b;
     --fuente-titulo: 'Alfa Slab One', Georgia, serif;
     --fuente-texto: 'Work Sans', system-ui, sans-serif;
     --fuente-mano: 'Caveat', cursive;
@@ -153,7 +149,7 @@ const jsonLd = JSON.stringify(datos).replace(/</g, '\\u003c');
     overflow-wrap: break-word;
   }
   .tema-pizarron { background: var(--pizarron); color: var(--papel); color-scheme: dark; }
-  .tema-papel { background: var(--papel); color: var(--pizarron); color-scheme: light; }
+  .tema-papel { background: var(--papel); color: var(--texto); color-scheme: light; }
   a { color: inherit; }
   img { max-width: 100%; height: auto; }
   :focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }

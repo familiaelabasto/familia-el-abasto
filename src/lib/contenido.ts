@@ -3,6 +3,7 @@
 import sitioJson from '../contenido/sitio.json';
 import inicioJson from '../contenido/inicio.json';
 import cartasJson from '../contenido/cartas.json';
+import aparienciaJson from '../contenido/apariencia.json';
 import { rutaDeCarta } from './carta';
 
 export interface Local {
@@ -53,6 +54,8 @@ export interface Local {
   /** Coordenadas para el mapa y Google. null si faltan. Leer con coordenadasDe(). */
   latitud: number | null;
   longitud: number | null;
+  /** Nombre de uno de los 8 tonos de apariencia.ts ("vino", "terracota"...). */
+  color: string;
 }
 
 export interface Sitio {
@@ -266,7 +269,7 @@ const LOCAL: Local = {
   nombre: '', nombreCorto: '', linea: '', descripcion: '', direccion: '', ciudad: '', provincia: '',
   codigoPostal: '', mapa: '', googlePlaceId: '', telefono: '', horario: '', horarioSchema: '', foto: '',
   fotoAlt: '', logo: '', logoAlt: '', textoMenu: '', menu: '', cartaSlug: '', zapan: '', instagram: '',
-  facebook: '', latitud: null, longitud: null,
+  facebook: '', latitud: null, longitud: null, color: '',
 };
 
 const SITIO: Sitio = {
@@ -309,6 +312,9 @@ const CARTAS: Cartas = {
 export const sitio: Sitio = completar(SITIO, sitioJson);
 export const inicio: Inicio = completar(INICIO, inicioJson);
 export const cartas: Cartas = completar(CARTAS, cartasJson);
+
+/** Colores elegidos en el panel. Se leen ya resueltos desde lib/tema.ts. */
+export const apariencia: { paleta?: string; intensidad?: string } = aparienciaJson;
 
 /** Un dato entre corchetes es un dato que todavía falta confirmar. */
 export function esPendiente(valor: string | undefined): boolean {

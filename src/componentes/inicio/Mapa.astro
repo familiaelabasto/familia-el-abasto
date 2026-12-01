@@ -4,6 +4,7 @@
 // está siempre: es lo que queda sin JavaScript o si el mapa no carga.
 import { sitio, inicio, mostrar, linkMapa, coordenadasDe, fondoDeSeccion } from '../../lib/contenido';
 import { tramosDeHorario } from '../../lib/horario';
+import { coloresDeLocal } from '../../lib/tema';
 
 const titulo = mostrar(inicio.mapa.titulo) || 'Dónde estamos';
 const bajada = mostrar(inicio.mapa.bajada);
@@ -16,6 +17,7 @@ const locales = sitio.locales
     comoLlegar: linkMapa(local) ?? '',
     horarioSchema: mostrarAbierto && tramosDeHorario(mostrar(local.horarioSchema)) ? mostrar(local.horarioSchema) : '',
     coordenadas: coordenadasDe(local),
+    color: coloresDeLocal(local).color,
   }))
   .filter((l) => l.nombre);
 // En el mapa, solo los que tienen coordenadas. Si ninguno tiene, la sección no se muestra.
@@ -58,6 +60,7 @@ const puntos = locales.filter((l) => l.coordenadas);
     direccion: string;
     comoLlegar: string;
     horarioSchema: string;
+    color: string;
     coordenadas: { latitud: number; longitud: number };
   }
 
@@ -134,11 +137,14 @@ const puntos = locales.filter((l) => l.coordenadas);
       teselas.once('load', () => setTimeout(() => llegoAlguna || descartar()));
       teselas.addTo(mapa);
 
-      const icono = L.divIcon({
-        className: 'pin', html: PIN, iconSize: [32, 42], iconAnchor: [16, 41], popupAnchor: [0, -38],
-      });
+      // Cada pin lleva el color de su local.
+      const icono = (color: string) =>
+        L.divIcon({
+          className: 'pin', html: `<span style="--local:${color}">${PIN}</span>`,
+          iconSize: [32, 42], iconAnchor: [16, 41], popupAnchor: [0, -38],
+        });
       puntos.forEach((punto, i) => {
-        L.marker(posiciones[i], { icon: icono, title: punto.nombre, riseOnHover: true })
+        L.marker(posiciones[i], { icon: icono(punto.color), title: punto.nombre, riseOnHover: true })
           .bindPopup(() => globito(punto), { maxWidth: 240, minWidth: 180 })
           .addTo(mapa!);
       });
@@ -225,9 +231,9 @@ const puntos = locales.filter((l) => l.coordenadas);
   .mapa__lienzo :global(.pin svg) {
     display: block;
     overflow: visible;
-    filter: drop-shadow(0 2px 3px rgb(28 33 30 / 0.45));
+    filter: drop-shadow(0 2px 3px rgb(var(--pizarron-canales) / 0.45));
   }
-  .mapa__lienzo :global(.pin path) { fill: var(--vino); stroke: var(--papel); stroke-width: 2; }
+  .mapa__lienzo :global(.pin path) { fill: var(--local, var(--vino)); stroke: var(--papel); stroke-width: 2; }
   .mapa__lienzo :global(.pin circle) { fill: var(--papel); }
   .mapa__lienzo :global(.leaflet-popup-content-wrapper),
   .mapa__lienzo :global(.leaflet-popup-tip) { background: var(--tarjeta); color: var(--pizarron); }
@@ -240,8 +246,8 @@ const puntos = locales.filter((l) => l.coordenadas);
     font-size: 1.0625rem;
     line-height: 1.2;
   }
-  .mapa__lienzo :global(.globito__estado) { font-weight: 600; font-size: 0.875rem; color: #4a4f4b; }
-  .mapa__lienzo :global(.globito__estado[data-abierto='true']) { color: #80590f; }
+  .mapa__lienzo :global(.globito__estado) { font-weight: 600; font-size: 0.875rem; color: var(--texto-suave-base); }
+  .mapa__lienzo :global(.globito__estado[data-abierto='true']) { color: var(--detalle-oscuro); }
   .mapa__lienzo :global(.leaflet-popup-content a.globito__link) {
     display: inline-flex;
     align-items: center;

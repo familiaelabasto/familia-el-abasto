@@ -34,37 +34,49 @@
  * --tinta es el color del texto en canales RGB, para usarlo con transparencia.
  */
 :where(.marco) .seccion--papel {
-  --tinta: 28 33 30;
-  --texto-suave: #4a4f4b;
-  --texto-muestra: rgb(28 33 30 / 0.65);
-  --linea: rgb(28 33 30 / 0.12);
-  --linea-lista: rgb(28 33 30 / 0.15);
+  --tinta: var(--texto-canales);
+  --texto-suave: var(--texto-suave-base);
+  --texto-muestra: rgb(var(--tinta) / 0.65);
+  --linea: rgb(var(--tinta) / 0.12);
+  --linea-lista: rgb(var(--tinta) / 0.15);
   --superficie: var(--tarjeta);
   --acento: var(--vino);
   --acento-hover: var(--vino-oscuro);
   /* El dorado de la marca no se lee sobre claro: va uno más oscuro. */
-  --oro: #80590f;
-  --oro-borde: #80590f;
-  --oro-tenue: rgb(128 89 15 / 0.4);
+  --oro: var(--detalle-oscuro);
+  --oro-borde: var(--detalle-oscuro);
+  --oro-tenue: rgb(var(--detalle-oscuro-canales) / 0.4);
   background: var(--papel);
-  color: var(--pizarron);
+  color: var(--texto);
 }
 :where(.marco) .seccion--papel :focus-visible { outline-color: var(--vino); }
 :where(.marco) .seccion--pizarron {
-  --tinta: 244 238 227;
-  --texto-suave: rgb(244 238 227 / 0.75);
-  --texto-muestra: rgb(244 238 227 / 0.55);
-  --linea: rgb(244 238 227 / 0.14);
-  --linea-lista: rgb(244 238 227 / 0.16);
-  --superficie: rgb(244 238 227 / 0.04);
-  --acento: var(--dorado);
+  --tinta: var(--alt-tinta);
+  --texto-suave: var(--alt-texto-suave);
+  --texto-muestra: var(--alt-texto-muestra);
+  --linea: rgb(var(--tinta) / 0.14);
+  --linea-lista: rgb(var(--tinta) / 0.16);
+  --superficie: var(--alt-superficie);
+  --acento: var(--alt-acento);
+  --acento-hover: var(--alt-acento-hover);
+  --oro: var(--alt-oro);
+  --oro-borde: color-mix(in srgb, var(--alt-oro) 60%, transparent);
+  --oro-tenue: color-mix(in srgb, var(--alt-oro) 40%, transparent);
+  background: var(--alt-fondo);
+  color: var(--alt-texto);
+}
+:where(.marco) .seccion--pizarron :focus-visible { outline-color: var(--alt-acento); }
+/* El pie queda oscuro en todas las paletas, también en la clara ("Nieve"). */
+:where(.marco) .seccion--pizarron.seccion--siempre-oscura {
+  --tinta: var(--papel-canales);
+  --texto-suave: rgb(var(--papel-canales) / 0.75);
+  --acento: var(--detalle);
   --acento-hover: var(--papel);
-  --oro: var(--dorado);
-  --oro-borde: rgb(227 183 102 / 0.6);
-  --oro-tenue: rgb(227 183 102 / 0.4);
+  --oro: var(--detalle);
   background: var(--pizarron);
   color: var(--papel);
 }
+:where(.marco) .seccion--siempre-oscura :focus-visible { outline-color: var(--detalle); }
 :where(.marco) .seccion__interior {
   max-width: var(--ancho-inicio);
   margin: 0 auto;
@@ -74,10 +86,10 @@
   :where(.marco) .seccion { padding-block: 6rem; }
 }
 /* Dos secciones seguidas del mismo fondo (por ejemplo, si se apaga una del medio): una línea las separa. */
-:where(.marco) .seccion--papel + .seccion--papel { border-top: 1px solid rgb(28 33 30 / 0.12); }
+:where(.marco) .seccion--papel + .seccion--papel { border-top: 1px solid rgb(var(--texto-canales) / 0.12); }
 :where(.marco) .seccion--pizarron + .seccion--pizarron,
-:where(.marco) .portada + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
-:where(.marco) main:has(> .seccion--pizarron:last-child) + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
+:where(.marco) .portada + .seccion--pizarron { border-top: 1px solid rgb(var(--alt-tinta) / 0.1); }
+:where(.marco) main:has(> .seccion--pizarron:last-child) + .seccion--pizarron { border-top: 1px solid rgb(var(--alt-tinta) / 0.1); }
 
 :where(.marco) .titulo-seccion {
   margin: 0;
@@ -120,6 +132,10 @@
 :where(.marco) .boton--vino { background: var(--vino); color: var(--papel); border: 1px solid var(--vino); }
 :where(.marco) .boton--vino:hover { background: var(--vino-oscuro); border-color: var(--vino-oscuro); }
 /* Sobre pizarrón el bordó casi no se despega del fondo: un borde claro marca el botón. */
-:where(.marco) .seccion--pizarron .boton--vino { border-color: rgb(244 238 227 / 0.55); }
-:where(.marco) .boton--borde { border: 1px solid rgb(244 238 227 / 0.85); color: var(--papel); }
-:where(.marco) .boton--borde:hover { background: rgb(244 238 227 / 0.12); }
+:where(.marco) .seccion--pizarron .boton--vino { border-color: rgb(var(--tinta) / 0.55); }
+/* El botón con borde toma el color del texto de su fondo; fuera de una sección (portada) es claro. */
+:where(.marco) .boton--borde {
+  border: 1px solid rgb(var(--tinta, var(--papel-canales)) / 0.85);
+  color: rgb(var(--tinta, var(--papel-canales)));
+}
+:where(.marco) .boton--borde:hover { background: rgb(var(--tinta, var(--papel-canales)) / 0.12); }
