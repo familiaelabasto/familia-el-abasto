@@ -1,6 +1,6 @@
 ---
 // Tres casas, una misma cocina: una tarjeta por local con los datos de sitio.json.
-import { sitio, inicio, mostrar, linkTelefono, linkDeMenu, ANCLAS_DE_INICIO } from '../../lib/contenido';
+import { sitio, inicio, mostrar, linkTelefono, linkDeMenu, ANCLAS_DE_INICIO, fondoDeSeccion } from '../../lib/contenido';
 
 const { locales: seccion } = inicio;
 const bajada = mostrar(seccion.bajada);
@@ -19,7 +19,7 @@ const locales = sitio.locales.map((local) => {
   };
 });
 ---
-<section class="locales seccion seccion--papel" id={ANCLAS_DE_INICIO.locales.slice(1)} aria-labelledby="locales-titulo">
+<section class={`locales seccion seccion--${fondoDeSeccion('locales')}`} id={ANCLAS_DE_INICIO.locales.slice(1)} aria-labelledby="locales-titulo">
   <div class="seccion__interior">
     <h2 id="locales-titulo" class="titulo-seccion">{mostrar(seccion.titulo)}</h2>
     {bajada && <p class="locales__bajada">{bajada}</p>}
@@ -61,8 +61,8 @@ const locales = sitio.locales.map((local) => {
     display: flex;
     flex-direction: column;
     padding: 1.5rem 1.5rem 1.25rem;
-    background: var(--tarjeta);
-    border: 1px solid rgb(28 33 30 / 0.12);
+    background: var(--superficie);
+    border: 1px solid var(--linea);
     border-radius: 10px;
   }
   h3 {
@@ -87,12 +87,12 @@ const locales = sitio.locales.map((local) => {
     align-items: center;
     min-height: 44px;
     margin-top: 0.5rem;
-    color: var(--vino);
+    color: var(--acento);
     font-weight: 600;
     text-underline-offset: 4px;
     text-decoration-thickness: 2px;
   }
-  .local__menu:hover { color: var(--vino-oscuro); }
+  .local__menu:hover { color: var(--acento-hover); }
   @media (min-width: 48rem) {
     .locales__lista { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; }
   }

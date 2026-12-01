@@ -1,7 +1,7 @@
 ---
 // Nuestra cocina: frase a mano, título y los platos del pizarrón (foto, nombre y texto).
 import Foto from './Foto.astro';
-import { inicio, mostrar, ANCLAS_DE_INICIO } from '../../lib/contenido';
+import { inicio, mostrar, ANCLAS_DE_INICIO, fondoDeSeccion } from '../../lib/contenido';
 
 const { cocina } = inicio;
 const frase = mostrar(cocina.frase);
@@ -9,7 +9,7 @@ const platos = (cocina.platos ?? [])
   .map((p) => ({ titulo: mostrar(p.titulo), texto: mostrar(p.texto), foto: mostrar(p.foto), fotoAlt: mostrar(p.fotoAlt) }))
   .filter((p) => p.titulo);
 ---
-<section class="cocina seccion seccion--pizarron" id={ANCLAS_DE_INICIO.cocina.slice(1)} aria-labelledby="cocina-titulo">
+<section class={`cocina seccion seccion--${fondoDeSeccion('cocina')}`} id={ANCLAS_DE_INICIO.cocina.slice(1)} aria-labelledby="cocina-titulo">
   <div class="seccion__interior">
     {frase && <p class="frase-mano">{frase}</p>}
     <h2 id="cocina-titulo" class="titulo-seccion">{mostrar(cocina.titulo)}</h2>
@@ -51,7 +51,7 @@ const platos = (cocina.platos ?? [])
   .plato p {
     margin: 0.75rem 0 0;
     max-width: 34rem;
-    color: rgb(244 238 227 / 0.75);
+    color: var(--texto-suave);
     line-height: 1.65;
   }
   @media (min-width: 48rem) {

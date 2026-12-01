@@ -84,6 +84,21 @@ export interface ResenaManual {
   link: string;
 }
 
+/** Color de fondo de una sección de la principal. */
+export type Fondo = 'pizarron' | 'papel';
+
+/** Secciones de la principal con fondo elegible, y el fondo del diseño original. */
+const FONDOS_POR_DEFECTO = {
+  historia: 'papel',
+  cocina: 'pizarron',
+  locales: 'papel',
+  resenas: 'pizarron',
+  instagram: 'papel',
+  preguntas: 'papel',
+} as const satisfies Record<string, Fondo>;
+
+export type SeccionConFondo = keyof typeof FONDOS_POR_DEFECTO;
+
 /** Contenido de la página principal (/). Cada sección se puede apagar con `mostrar: false`. */
 export interface Inicio {
   seo: { titulo: string; descripcion: string; imagen: string; imagenAlt: string };
@@ -102,6 +117,10 @@ export interface Inicio {
   };
   historia: {
     mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
+    /** "derecha" o "izquierda" (en pantallas anchas). Leer con ladoDeFotosDeHistoria(). */
+    fotoLado?: string;
     etiqueta: string;
     titulo: string;
     /** Un párrafo entre corchetes no se muestra. */
@@ -113,15 +132,19 @@ export interface Inicio {
   };
   cocina: {
     mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
     frase: string;
     titulo: string;
     platos: ({ titulo: string; texto: string } & Foto)[];
   };
   /** Las tarjetas salen de los locales (sitio.json). */
-  locales: { mostrar: boolean; titulo: string; bajada?: string };
+  locales: { mostrar: boolean; fondo?: string; titulo: string; bajada?: string };
   /** Reseñas de Google: se traen solas al publicar; las manuales son el respaldo. */
   resenas: {
     mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
     titulo: string;
     estrellasMinimas: number;
     cantidad: number;
@@ -130,6 +153,8 @@ export interface Inicio {
   /** Últimas de Instagram (feed de Behold); las manuales son el respaldo. */
   instagram: {
     mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
     titulo: string;
     /** Link al perfil, para el botón "Ver más en Instagram". */
     cuenta: string;
@@ -138,6 +163,8 @@ export interface Inicio {
   };
   preguntas: {
     mostrar: boolean;
+    /** "pizarron" o "papel". Leer con fondoDeSeccion(). */
+    fondo?: string;
     titulo: string;
     /** Una pregunta o respuesta entre corchetes no se publica. */
     lista: { pregunta: string; respuesta: string }[];
@@ -205,6 +232,17 @@ export function linkDeMenu(local: Local): string | null {
 /** El valor sin espacios de más, o '' si falta o está pendiente (entre corchetes). */
 export function mostrar(valor: string | undefined | null): string {
   return esPendiente(valor ?? undefined) ? '' : (valor ?? '').trim();
+}
+
+/** Fondo elegido en el panel para la sección; vacío o desconocido = el del diseño original. */
+export function fondoDeSeccion(seccion: SeccionConFondo): Fondo {
+  const valor = inicio[seccion].fondo?.trim();
+  return valor === 'papel' || valor === 'pizarron' ? valor : FONDOS_POR_DEFECTO[seccion];
+}
+
+/** De qué lado van las fotos de la historia en pantallas anchas ("derecha" si no se eligió). */
+export function ladoDeFotosDeHistoria(): 'derecha' | 'izquierda' {
+  return inicio.historia.fotoLado?.trim() === 'izquierda' ? 'izquierda' : 'derecha';
 }
 
 /** Ancla de cada sección de la principal, para el menú y los botones que apuntan a ella. */

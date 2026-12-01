@@ -2,7 +2,7 @@
 // Lo que dicen de nosotros: reseñas de Google (o las manuales del panel) y el promedio de cada local.
 // Condiciones de Google: se muestra "Reseñas de Google" y el nombre de cada autor tal como viene.
 // En muestra (vista previa sin datos) van esqueletos y un cartel: nunca textos ni nombres inventados.
-import { sitio, inicio, mostrar } from '../../lib/contenido';
+import { sitio, inicio, mostrar, fondoDeSeccion } from '../../lib/contenido';
 import type { Resenas } from '../../lib/resenas';
 
 interface Props {
@@ -19,7 +19,7 @@ const LARGO_CORTADO = 180;
 const ESQUELETOS = [[100, 92, 96, 58], [96, 100, 74], [92, 98, 88, 42]];
 const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
 ---
-<section class="resenas seccion seccion--pizarron" id="resenas" aria-labelledby="resenas-titulo">
+<section class={`resenas seccion seccion--${fondoDeSeccion('resenas')}`} id="resenas" aria-labelledby="resenas-titulo">
   <div class="seccion__interior">
     <div class="resenas__cabecera">
       <h2 id="resenas-titulo" class="titulo-seccion">{titulo}</h2>
@@ -125,7 +125,7 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
     margin: 0;
     font-size: 0.875rem;
     font-weight: 600;
-    color: rgb(244 238 227 / 0.7);
+    color: rgb(var(--tinta) / 0.7);
   }
   .resenas__lista {
     list-style: none;
@@ -138,18 +138,18 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
     display: flex;
     flex-direction: column;
     padding: 1.5rem;
-    border: 1px solid rgb(244 238 227 / 0.14);
+    border: 1px solid var(--linea);
     border-radius: 10px;
-    background: rgb(244 238 227 / 0.04);
+    background: var(--superficie);
   }
   .estrellas {
     margin: 0;
-    color: var(--dorado);
+    color: var(--oro);
     font-size: 1.125rem;
     letter-spacing: 0.1em;
     line-height: 1;
   }
-  .estrellas__vacias { color: rgb(244 238 227 / 0.2); }
+  .estrellas__vacias { color: rgb(var(--tinta) / 0.2); }
   .resena__texto { margin: 1rem 0 0; }
   /* Texto cortado a cuatro líneas: el resto, en Google. */
   .resena__texto p {
@@ -160,14 +160,14 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
     line-clamp: 4;
     overflow: hidden;
     line-height: 1.6;
-    color: rgb(244 238 227 / 0.88);
+    color: rgb(var(--tinta) / 0.88);
   }
   .resena__leer {
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--dorado);
+    color: var(--acento);
     font-size: 0.9375rem;
     font-weight: 600;
     text-underline-offset: 4px;
@@ -183,12 +183,12 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
   .resena__autor img { border-radius: 50%; flex: none; }
   .resena__autor > span { display: flex; flex-direction: column; }
   .resena__autor a { text-underline-offset: 3px; font-weight: 600; }
-  .resena__dato { font-size: 0.875rem; color: rgb(244 238 227 / 0.65); }
+  .resena__dato { font-size: 0.875rem; color: rgb(var(--tinta) / 0.65); }
   .resenas__resumen {
     list-style: none;
     margin: 2rem 0 0;
     padding: 1.5rem 0 0;
-    border-top: 1px solid rgb(244 238 227 / 0.14);
+    border-top: 1px solid var(--linea);
     display: grid;
     gap: 0.75rem 2rem;
   }
@@ -196,15 +196,15 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    color: rgb(244 238 227 / 0.8);
+    color: rgb(var(--tinta) / 0.8);
   }
-  .resenas__resumen strong { color: var(--papel); }
+  .resenas__resumen strong { color: rgb(var(--tinta)); }
   .resenas__resumen .estrellas { display: inline; font-size: 1rem; }
   .resenas__resumen a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--dorado);
+    color: var(--acento);
     font-weight: 600;
     text-underline-offset: 4px;
   }
@@ -215,33 +215,33 @@ const locales = sitio.locales.map((l) => mostrar(l.nombre)).filter(Boolean);
     gap: 1rem;
     margin-top: 2rem;
   }
-  .resenas__dibujo { flex: none; width: 4.5rem; height: auto; color: var(--dorado); }
+  .resenas__dibujo { flex: none; width: 4.5rem; height: auto; color: var(--oro); }
   .resenas__cartel {
     margin: 0;
     padding: 0.625rem 0.875rem;
-    border: 1px dashed rgb(227 183 102 / 0.6);
+    border: 1px dashed var(--oro-borde);
     border-radius: 8px;
     font-size: 0.9375rem;
     font-weight: 600;
     text-wrap: balance;
   }
-  .estrellas--tenues { color: rgb(227 183 102 / 0.4); }
+  .estrellas--tenues { color: var(--oro-tenue); }
   .esqueleto { display: grid; gap: 0.75rem; margin: 1.25rem 0 1rem; }
   .esqueleto__barra {
     display: block;
     height: 0.625rem;
     border-radius: 999px;
-    background: rgb(244 238 227 / 0.12);
+    background: rgb(var(--tinta) / 0.12);
   }
   .resena__autor > .esqueleto__circulo {
     flex: none;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgb(244 238 227 / 0.12);
+    background: rgb(var(--tinta) / 0.12);
   }
   .resena__autor > .esqueleto__barra--autor { width: 7rem; }
-  .resenas__vacio { color: rgb(244 238 227 / 0.55); }
+  .resenas__vacio { color: var(--texto-muestra); }
   @media (min-width: 48rem) {
     .resenas__lista { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem; }
     .resenas__resumen { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }

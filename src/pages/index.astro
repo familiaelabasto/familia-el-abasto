@@ -77,9 +77,43 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   .saltar:focus { top: 0.75rem; }
 
   .seccion { padding-block: 4rem; }
-  .seccion--papel { background: var(--papel); color: var(--pizarron); }
+  /*
+   * Cada sección puede ir sobre papel o sobre pizarrón (se elige en el panel).
+   * Los componentes no usan colores fijos: toman estas variables según el fondo.
+   * --tinta es el color del texto en canales RGB, para usarlo con transparencia.
+   */
+  .seccion--papel {
+    --tinta: 28 33 30;
+    --texto-suave: #4a4f4b;
+    --texto-muestra: rgb(28 33 30 / 0.65);
+    --linea: rgb(28 33 30 / 0.12);
+    --linea-lista: rgb(28 33 30 / 0.15);
+    --superficie: var(--tarjeta);
+    --acento: var(--vino);
+    --acento-hover: var(--vino-oscuro);
+    /* El dorado de la marca no se lee sobre claro: va uno más oscuro. */
+    --oro: #80590f;
+    --oro-borde: #80590f;
+    --oro-tenue: rgb(128 89 15 / 0.4);
+    background: var(--papel);
+    color: var(--pizarron);
+  }
   .seccion--papel :focus-visible { outline-color: var(--vino); }
-  .seccion--pizarron { background: var(--pizarron); color: var(--papel); }
+  .seccion--pizarron {
+    --tinta: 244 238 227;
+    --texto-suave: rgb(244 238 227 / 0.75);
+    --texto-muestra: rgb(244 238 227 / 0.55);
+    --linea: rgb(244 238 227 / 0.14);
+    --linea-lista: rgb(244 238 227 / 0.16);
+    --superficie: rgb(244 238 227 / 0.04);
+    --acento: var(--dorado);
+    --acento-hover: var(--papel);
+    --oro: var(--dorado);
+    --oro-borde: rgb(227 183 102 / 0.6);
+    --oro-tenue: rgb(227 183 102 / 0.4);
+    background: var(--pizarron);
+    color: var(--papel);
+  }
   .seccion__interior {
     max-width: var(--ancho-inicio);
     margin: 0 auto;
@@ -90,7 +124,8 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   }
   /* Dos secciones seguidas del mismo fondo (por ejemplo, si se apaga una del medio): una línea las separa. */
   .seccion--papel + .seccion--papel { border-top: 1px solid rgb(28 33 30 / 0.12); }
-  .seccion--pizarron + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
+  .seccion--pizarron + .seccion--pizarron,
+  .portada + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
   main:has(> .seccion--pizarron:last-child) + .seccion--pizarron { border-top: 1px solid rgb(244 238 227 / 0.1); }
 
   .titulo-seccion {
@@ -116,7 +151,7 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
     font-weight: 600;
     font-size: 1.75rem;
     line-height: 1.2;
-    color: var(--dorado);
+    color: var(--oro, var(--dorado));
   }
 
   .boton {
@@ -133,6 +168,8 @@ const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
   }
   .boton--vino { background: var(--vino); color: var(--papel); border: 1px solid var(--vino); }
   .boton--vino:hover { background: var(--vino-oscuro); border-color: var(--vino-oscuro); }
+  /* Sobre pizarrón el bordó casi no se despega del fondo: un borde claro marca el botón. */
+  .seccion--pizarron .boton--vino { border-color: rgb(244 238 227 / 0.55); }
   .boton--borde { border: 1px solid rgb(244 238 227 / 0.85); color: var(--papel); }
   .boton--borde:hover { background: rgb(244 238 227 / 0.12); }
 </style>

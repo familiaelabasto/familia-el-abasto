@@ -1,7 +1,8 @@
 ---
-// Nuestra historia: texto a la izquierda y hasta tres fotos (una grande y dos chicas) a la derecha.
+// Nuestra historia: texto y hasta tres fotos (una grande y dos chicas). En pantallas anchas van lado a lado
+// y el panel elige de qué lado quedan las fotos; en el celu, siempre abajo del texto.
 import Foto from './Foto.astro';
-import { inicio, mostrar, ANCLAS_DE_INICIO } from '../../lib/contenido';
+import { inicio, mostrar, ANCLAS_DE_INICIO, fondoDeSeccion, ladoDeFotosDeHistoria } from '../../lib/contenido';
 import { linkExistente } from '../../lib/publicaciones';
 
 const { historia } = inicio;
@@ -14,8 +15,8 @@ const fotos = (historia.fotos ?? [])
 const textoBoton = mostrar(historia.boton?.texto);
 const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)) : '';
 ---
-<section class="historia seccion seccion--papel" id={ANCLAS_DE_INICIO.historia.slice(1)} aria-labelledby="historia-titulo">
-  <div class="seccion__interior historia__grilla">
+<section class={`historia seccion seccion--${fondoDeSeccion('historia')}`} id={ANCLAS_DE_INICIO.historia.slice(1)} aria-labelledby="historia-titulo">
+  <div class:list={['seccion__interior', 'historia__grilla', { 'historia__grilla--fotos-izquierda': ladoDeFotosDeHistoria() === 'izquierda' }]}>
     <div class="historia__texto">
       {etiqueta && <p class="etiqueta">{etiqueta}</p>}
       <h2 id="historia-titulo" class="titulo-seccion">{mostrar(historia.titulo)}</h2>
@@ -70,5 +71,7 @@ const linkBoton = textoBoton ? await linkExistente(mostrar(historia.boton?.link)
       align-items: center;
       gap: 4rem;
     }
+    /* Solo cambia el orden visual: en el HTML el texto sigue primero. */
+    .historia__grilla--fotos-izquierda .historia__fotos { order: -1; }
   }
 </style>
