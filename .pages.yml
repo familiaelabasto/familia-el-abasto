@@ -696,6 +696,21 @@ content:
                 type: string
                 required: true
                 description: Ej. "Las Barricas del Abasto".
+              - name: color
+                label: Color del local
+                type: select
+                default: vino
+                description: 'Se usa en su tarjeta, su punto del mapa y su carta. Ej. "Ciruela" para Las Barricas.'
+                options:
+                  values:
+                    - { value: vino, label: "Vino" }
+                    - { value: terracota, label: "Terracota" }
+                    - { value: mostaza, label: "Mostaza" }
+                    - { value: musgo, label: "Verde musgo" }
+                    - { value: bosque, label: "Verde bosque" }
+                    - { value: petroleo, label: "Azul petróleo" }
+                    - { value: ciruela, label: "Ciruela" }
+                    - { value: grafito, label: "Grafito" }
               - name: nombreCorto
                 label: Nombre corto (botones de redes)
                 type: string
@@ -793,6 +808,42 @@ content:
                 label: 'Longitud (para el mapa)'
                 type: number
                 description: 'En Google Maps, clic derecho sobre el local → el primer renglón son los dos números. Ej. -40.1572, -71.3523. Acá va el segundo.'
+
+  - name: apariencia
+    type: group
+    label: Apariencia
+    icon: PaintBrush01
+    items:
+      - name: apariencia
+        label: Colores de la web
+        icon: PaintBrush01
+        description: 'Los colores de toda la web. Cualquier combinación se lee bien. Ej. "Lago Lácar" en verano.'
+        type: file
+        path: src/contenido/apariencia.json
+        format: json
+        fields:
+          - name: paleta
+            label: Paleta
+            type: select
+            default: pizarron-vino
+            description: 'Pizarrón y vino: oscuro y bordó. Bosque patagónico: verde profundo y musgo. Lago Lácar: azul petróleo y arena. Otoño en la cordillera: marrón, terracota y mostaza. Nieve: fondos claros, oscuro solo arriba y abajo.'
+            options:
+              values:
+                - { value: pizarron-vino, label: "Pizarrón y vino (la original)" }
+                - { value: bosque, label: "Bosque patagónico" }
+                - { value: lago, label: "Lago Lácar" }
+                - { value: otono, label: "Otoño en la cordillera" }
+                - { value: nieve, label: "Nieve (versión clara)" }
+          - name: intensidad
+            label: Intensidad
+            type: select
+            default: normal
+            description: 'Qué tan fuerte se ven los colores principales. Ej. "Suave" para algo más tranquilo.'
+            options:
+              values:
+                - { value: suave, label: "Suave" }
+                - { value: normal, label: "Normal" }
+                - { value: intensa, label: "Intensa" }
 
   - name: carta-qr
     type: group

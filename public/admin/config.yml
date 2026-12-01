@@ -805,6 +805,29 @@ collections:
                 hint: Ej. "Las Barricas del Abasto".
                 widget: string
                 required: true
+              - name: color
+                label: Color del local
+                hint: 'Se usa en su tarjeta, su punto del mapa y su carta. Ej. "Ciruela" para Las Barricas.'
+                widget: select
+                required: false
+                default: vino
+                options:
+                  - label: "Vino"
+                    value: vino
+                  - label: "Terracota"
+                    value: terracota
+                  - label: "Mostaza"
+                    value: mostaza
+                  - label: "Verde musgo"
+                    value: musgo
+                  - label: "Verde bosque"
+                    value: bosque
+                  - label: "Azul petróleo"
+                    value: petroleo
+                  - label: "Ciruela"
+                    value: ciruela
+                  - label: "Grafito"
+                    value: grafito
               - name: nombreCorto
                 label: Nombre corto (botones de redes)
                 hint: Ej. "Las Barricas".
@@ -928,6 +951,46 @@ collections:
                 widget: number
                 required: false
                 value_type: float
+  - divider: true
+  - name: apariencia
+    label: Apariencia
+    icon: palette
+    description: 'Los colores de toda la web. Cualquier combinación se lee bien. Ej. "Lago Lácar" en verano.'
+    files:
+      - name: apariencia
+        label: Colores de la web
+        file: src/contenido/apariencia.json
+        fields:
+          - name: paleta
+            label: Paleta
+            hint: 'Pizarrón y vino: oscuro y bordó. Bosque patagónico: verde profundo y musgo. Lago Lácar: azul petróleo y arena. Otoño en la cordillera: marrón, terracota y mostaza. Nieve: fondos claros, oscuro solo arriba y abajo.'
+            widget: select
+            required: false
+            default: pizarron-vino
+            options:
+              - label: "Pizarrón y vino (la original)"
+                value: pizarron-vino
+              - label: "Bosque patagónico"
+                value: bosque
+              - label: "Lago Lácar"
+                value: lago
+              - label: "Otoño en la cordillera"
+                value: otono
+              - label: "Nieve (versión clara)"
+                value: nieve
+          - name: intensidad
+            label: Intensidad
+            hint: 'Qué tan fuerte se ven los colores principales. Ej. "Suave" para algo más tranquilo.'
+            widget: select
+            required: false
+            default: normal
+            options:
+              - label: "Suave"
+                value: suave
+              - label: "Normal"
+                value: normal
+              - label: "Intensa"
+                value: intensa
   - divider: true
   - name: cartas
     label: Cartas (página del QR)
