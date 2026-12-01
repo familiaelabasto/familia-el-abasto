@@ -22,6 +22,7 @@ import { obtenerPublicaciones } from '../lib/instagram';
 import { obtenerNotas } from '../lib/publicaciones';
 import { medidasDeFoto, sizesDePortada } from '../lib/fotos';
 import { datosDelGrupo, datosDePreguntas, grafo } from '../lib/seo';
+import { portadaDeHoy } from '../lib/temporada';
 import '../estilos/sitio.css';
 
 const ver = seccionesVisiblesDeInicio();
@@ -36,7 +37,8 @@ const notas = inicio.notas.mostrar === false ? [] : todasLasNotas.slice(0, canti
 const titulo = mostrar(inicio.seo.titulo) || `${sitio.nombre} · ${sitio.ciudad}`;
 const descripcion = mostrar(inicio.seo.descripcion) || `${sitio.nombre}, ${sitio.ciudad}. ${sitio.historia}`;
 const imagen = mostrar(inicio.seo.imagen) || undefined;
-const fotoPortada = ver.portada ? mostrar(inicio.portada.foto) : '';
+const portada = portadaDeHoy();
+const fotoPortada = ver.portada ? portada.foto : '';
 const medidas = await medidasDeFoto(fotoPortada);
 ---
 <Base
@@ -46,7 +48,7 @@ const medidas = await medidasDeFoto(fotoPortada);
   imagenAlt={mostrar(inicio.seo.imagenAlt) || undefined}
   precargar={fotoPortada || undefined}
   precargarSizes={sizesDePortada(medidas.ancho / medidas.alto)}
-  fuenteMano={ver.portada && !!mostrar(inicio.portada.frase)}
+  fuenteMano={ver.portada && !!portada.frase}
   datosEstructurados={grafo(datosDelGrupo(Astro.site), datosDePreguntas(preguntas))}
   claseCuerpo="marco"
 >

@@ -124,6 +124,9 @@ export interface Inicio {
     titulo: string;
     foto: string;
     fotoAlt: string;
+    /** Opcionales (.mp4 y .webm de public/videos/). La foto es lo que se ve mientras tanto. */
+    video: string;
+    videoWebm: string;
     botonPrincipal: Boton;
     botonSecundario: Boton;
   };
@@ -284,7 +287,7 @@ const INICIO: Inicio = {
   seo: { titulo: '', descripcion: '', imagen: '', imagenAlt: '' },
   menu: [{ texto: '', ancla: '' }],
   portada: {
-    mostrar: true, frase: '', titulo: '', ...FOTO, botonPrincipal: BOTON, botonSecundario: BOTON,
+    mostrar: true, frase: '', titulo: '', ...FOTO, video: '', videoWebm: '', botonPrincipal: BOTON, botonSecundario: BOTON,
   },
   aviso: {
     mostrar: false, etiqueta: '', titulo: '', texto: '', boton: BOTON, ...FOTO, desde: '', hasta: '',
@@ -313,8 +316,31 @@ export const sitio: Sitio = completar(SITIO, sitioJson);
 export const inicio: Inicio = completar(INICIO, inicioJson);
 export const cartas: Cartas = completar(CARTAS, cartasJson);
 
-/** Colores elegidos en el panel. Se leen ya resueltos desde lib/tema.ts. */
-export const apariencia: { paleta?: string; intensidad?: string } = aparienciaJson;
+/** Tema de temporada: se aplica entre sus fechas. Leer desde lib/temporada.ts. */
+export interface Temporada {
+  /** Entre corchetes ("[Invierno]") queda apagada. */
+  nombre: string;
+  /** "yyyy-MM-dd". */
+  desde: string;
+  hasta: string;
+  /** Lo que sigue es opcional ('' = no cambia). */
+  paleta: string;
+  detalle: string;
+  frase: string;
+  foto: string;
+  fotoAlt: string;
+  video: string;
+}
+
+const TEMPORADA: Temporada = {
+  nombre: '', desde: '', hasta: '', paleta: '', detalle: '', frase: '', foto: '', fotoAlt: '', video: '',
+};
+
+/** Colores y temporadas del panel. Los colores se leen ya resueltos desde lib/tema.ts. */
+export const apariencia: { paleta: string; intensidad: string; temporadas: Temporada[] } = completar(
+  { paleta: '', intensidad: '', temporadas: [TEMPORADA] },
+  aparienciaJson,
+);
 
 /** Un dato entre corchetes es un dato que todavía falta confirmar. */
 export function esPendiente(valor: string | undefined): boolean {

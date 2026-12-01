@@ -28,8 +28,11 @@ const propios = [
 
 const enlaces = [...secciones, ...propios];
 const esActual = (href: string) => actual === href || actual.startsWith(`${href}/`);
+import Adorno from './Adorno.astro';
+import { detalle } from '../../lib/temporada';
 ---
 <header class="encabezado" data-encabezado>
+  {detalle && <Adorno detalle={detalle} lugar="borde" />}
   <div class="encabezado__interior">
     <a class="marca" href="/">
       {logoAdaptable && <img class="marca__logo" {...logoAdaptable} sizes="40px" alt="" width="40" height="38" />}
