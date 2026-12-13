@@ -82,29 +82,29 @@
       {
         "titulo": "Pastas caseras",
         "texto": "Las hacemos a mano todos los días: tallarines, ñoquis y pastas rellenas con sabores de la Patagonia, como trucha, ciervo, jabalí y cordero. En Las Barricas, no te vayas sin probar los raviolones de ciervo.",
-        "foto": "/fotos/luisa-plato.webp",
-        "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
+        "foto": "/fotos/web-anterior/barricas-raviolones-de-ciervo.jpg",
+        "fotoAlt": "Raviolones de ciervo de Las Barricas en salsa cremosa de hongos, con brotes por encima"
       },
       {
         "titulo": "Platos regionales",
         "texto": "Ciervo, cordero, trucha a la manteca negra, osobuco braseado con risotto, paella de mariscos y cortes como bife de chorizo y ojo de bife. Y de postre, nuestro famoso \"El volcán\".",
-        "foto": "/fotos/el-abasto-salon.webp",
-        "fotoAlt": "Salón de El Abasto con el pizarrón de los platos regionales del día"
+        "foto": "/fotos/web-anterior/abasto-trucha-manteca-negra.jpg",
+        "fotoAlt": "Trucha a la manteca negra con alcaparras, ensalada verde, cebolla encurtida y pan casero"
       },
       {
         "titulo": "Bebidas y cava",
         "texto": "Cócteles de autor, cervezas artesanales, opciones sin alcohol y una cava de tintos, blancos, rosados y espumantes. Si no sabés cuál elegir, preguntanos: te ayudamos a encontrar el vino para tu plato.",
-        "foto": "/fotos/las-barricas-cava.webp",
-        "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
+        "foto": "/fotos/web-anterior/barricas-copas-y-vinos.jpg",
+        "fotoAlt": "Copas de vino sobre una mesa de Las Barricas, con la cava de botellas de fondo"
       }
     ]
   },
   "galeria": {
-    "mostrar": false,
+    "mostrar": true,
     "fondo": "papel",
-    "frase": "",
+    "frase": "las casas y la mesa",
     "titulo": "Galería",
-    "galeria": ""
+    "galeria": "Los locales"
   },
   "locales": {
     "mostrar": true,

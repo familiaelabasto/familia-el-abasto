@@ -1,0 +1,44 @@
+{
+  "nombre": "Los locales",
+  "textos": "no",
+  "armado": "mosaico",
+  "visibles": 5,
+  "fotos": [
+    {
+      "foto": "/fotos/web-anterior/abasto-salon.jpg",
+      "alt": "Salón de El Abasto con mesas puestas, el cartel de la casa, pizarrones y estanterías llenas de vinos"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-salon-y-cava.jpg",
+      "alt": "Salón de Las Barricas del Abasto con manteles rojos frente a una pared entera de botellas de vino"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-paella-de-mariscos.jpg",
+      "alt": "Paella de mariscos con langostinos y mejillones en paellera de hierro"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-patio.jpg",
+      "alt": "Patio de Las Barricas de noche, con una barrica, mesas y el cartel iluminado en la pared de madera"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-osobuco-con-risotto.jpg",
+      "alt": "Osobuco braseado sobre risotto amarillo en plato blanco"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-barra.jpg",
+      "alt": "Barra de El Abasto con copas colgadas, lámparas de época y el pizarrón con los platos del día"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-bondiola-a-la-barbacoa.jpg",
+      "alt": "Bondiola de cerdo a la barbacoa sobre puré, con brotes y verdeo"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-patio-carreta.jpg",
+      "alt": "Entrada de Las Barricas de noche, con una carreta antigua, barricas y árboles iluminados"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-rincon-de-patentes.jpg",
+      "alt": "Rincón de El Abasto con patentes viejas, carteles y botellas en paredes de madera"
+    }
+  ]
+}

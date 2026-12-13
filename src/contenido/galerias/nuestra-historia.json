@@ -15,6 +15,22 @@
     {
       "foto": "/fotos/luisa-plato.webp",
       "alt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-salon-lleno.jpg",
+      "alt": "Salón de El Abasto lleno de gente cenando, entre paredes de madera, relojes y estantes con vinos"
+    },
+    {
+      "foto": "/fotos/web-anterior/abasto-cava-de-vinos.jpg",
+      "alt": "Estanterías de madera de El Abasto con botellas de vino hasta el techo"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-salon-y-cava.jpg",
+      "alt": "Salón de Las Barricas del Abasto con manteles rojos frente a una pared entera de botellas de vino"
+    },
+    {
+      "foto": "/fotos/web-anterior/barricas-patio.jpg",
+      "alt": "Patio de Las Barricas de noche, con una barrica, mesas y el cartel iluminado en la pared de madera"
     }
   ]
 }
