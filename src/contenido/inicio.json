@@ -64,8 +64,8 @@
     "etiqueta": "Nuestra historia",
     "titulo": "Un bodegón con esencia argentina, a metros de la plaza",
     "parrafos": [
-      "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto. Desde 2021 servimos platos absolutamente caseros, con la calidez de un almacén de los de antes.",
-      "[Espacio para que cuenten más: cómo empezó, quién está en la cocina, por qué el nombre. Este texto lo pueden cambiar ustedes.]"
+      "En el centro de San Martín de los Andes, a metros de la Plaza Sarmiento, está El Abasto. Desde 2021 servimos platos absolutamente caseros, con esencia argentina y la calidez de un almacén de los de antes.",
+      "En julio de 2023 la familia creció: abrimos Las Barricas del Abasto en una casa histórica del centro, llena de buenos recuerdos y leyendas. Una propuesta distinta, con la misma calidad y el mismo servicio de siempre. Y sobre Av. San Martín está Luisa del Abasto, cafetería, restaurante y bar para los encuentros de todo el día."
     ],
     "galeria": "Nuestra historia",
     "boton": {
@@ -81,19 +81,19 @@
     "platos": [
       {
         "titulo": "Pastas caseras",
-        "texto": "Las hacemos a mano todos los días: tallarines, ñoquis y rellenas con sabores de la Patagonia, como trucha, ciervo y cordero.",
+        "texto": "Las hacemos a mano todos los días: tallarines, ñoquis y pastas rellenas con sabores de la Patagonia, como trucha, ciervo, jabalí y cordero. En Las Barricas, no te vayas sin probar los raviolones de ciervo.",
         "foto": "/fotos/luisa-plato.webp",
         "fotoAlt": "Plato de pasta casera con salsa de tomate, albahaca y láminas de queso"
       },
       {
         "titulo": "Platos regionales",
-        "texto": "Ciervo, cordero, trucha y cortes como bife de chorizo y ojo de bife. Y de postre, nuestro famoso \"El volcán\".",
+        "texto": "Ciervo, cordero, trucha a la manteca negra, osobuco braseado con risotto, paella de mariscos y cortes como bife de chorizo y ojo de bife. Y de postre, nuestro famoso \"El volcán\".",
         "foto": "/fotos/el-abasto-salon.webp",
         "fotoAlt": "Salón de El Abasto con el pizarrón de los platos regionales del día"
       },
       {
         "titulo": "Bebidas y cava",
-        "texto": "Cócteles propios, cervezas artesanales, opciones sin alcohol y una cava de tintos, blancos, rosados y champán para acompañar cada plato.",
+        "texto": "Cócteles de autor, cervezas artesanales, opciones sin alcohol y una cava de tintos, blancos, rosados y espumantes. Si no sabés cuál elegir, preguntanos: te ayudamos a encontrar el vino para tu plato.",
         "foto": "/fotos/las-barricas-cava.webp",
         "fotoAlt": "Cava de Las Barricas con estantes de madera llenos de botellas de vino"
       }
@@ -110,7 +110,7 @@
     "mostrar": true,
     "fondo": "papel",
     "titulo": "Tres casas, una misma cocina",
-    "bajada": "",
+    "bajada": "El Abasto, Luisa del Abasto y Las Barricas del Abasto: tres casas en el centro de San Martín de los Andes, con la misma cocina casera.",
     "mostrarAbierto": true
   },
   "mapa": {
@@ -154,7 +154,7 @@
       },
       {
         "pregunta": "¿Hay que reservar?",
-        "respuesta": "[Contar si hace falta reservar y en qué épocas conviene hacerlo. Se reserva por teléfono: El Abasto (02972) 42-1454, Luisa del Abasto (02972) 41-2223 y Las Barricas del Abasto (02972) 42-3122.]"
+        "respuesta": "Te recomendamos reservar, sobre todo en temporada alta y a la noche: Las Barricas suele llenarse. Se reserva por teléfono: El Abasto (02972) 42-1454, Luisa del Abasto (02972) 41-2223 y Las Barricas del Abasto (02972) 42-3122."
       },
       {
         "pregunta": "¿Qué horarios tienen?",
@@ -167,6 +167,10 @@
       {
         "pregunta": "¿Dónde están?",
         "respuesta": "Los tres locales están en el centro de San Martín de los Andes, Neuquén: El Abasto en Av. San Martín 1234, Luisa del Abasto en Av. San Martín 545 y Las Barricas del Abasto en Rivadavia 759."
+      },
+      {
+        "pregunta": "¿Qué platos típicos de la Patagonia puedo probar?",
+        "respuesta": "Ciervo, cordero y trucha, en platos regionales y en pastas caseras rellenas. Algunos de los favoritos: la trucha a la manteca negra, los raviolones de ciervo de Las Barricas y, de postre, el volcán de El Abasto."
       }
     ]
   },
