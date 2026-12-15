@@ -1,7 +1,7 @@
 {
   "seo": {
     "titulo": "Dónde comer en San Martín de los Andes | Familia El Abasto",
-    "descripcion": "Cocina patagónica casera en San Martín de los Andes: pastas, ciervo, cordero y trucha en El Abasto, Luisa del Abasto y Las Barricas del Abasto.",
+    "descripcion": "Cocina patagónica casera en San Martín de los Andes: pastas, ciervo, cordero y trucha en El Abasto, Luisa del Abasto y Las Barricas del Abasto.\nes una prueba",
     "imagen": "/fotos/el-abasto-salon.webp",
     "imagenAlt": "Salón de El Abasto en San Martín de los Andes, con la barra, el pizarrón y las estanterías llenas de vinos"
   },
@@ -45,17 +45,7 @@
   "aviso": {
     "mostrar": false,
     "fondo": "vino",
-    "etiqueta": "Novedad",
-    "titulo": "",
-    "texto": "",
-    "boton": {
-      "texto": "",
-      "link": ""
-    },
-    "foto": "",
-    "fotoAlt": "",
-    "desde": "",
-    "hasta": ""
+    "etiqueta": "Novedad"
   },
   "historia": {
     "mostrar": true,
@@ -116,24 +106,21 @@
   "mapa": {
     "mostrar": true,
     "fondo": "pizarron",
-    "titulo": "Dónde estamos",
-    "bajada": ""
+    "titulo": "Dónde estamos"
   },
   "resenas": {
     "mostrar": true,
     "fondo": "pizarron",
     "titulo": "Lo que dicen de nosotros",
     "estrellasMinimas": 4,
-    "cantidad": 6,
-    "manuales": []
+    "cantidad": 6
   },
   "instagram": {
     "mostrar": true,
     "fondo": "papel",
     "titulo": "Seguinos en Instagram",
     "cuenta": "https://www.instagram.com/elabasto.restaurant/",
-    "cantidad": 6,
-    "manuales": []
+    "cantidad": 6
   },
   "notas": {
     "mostrar": true,
