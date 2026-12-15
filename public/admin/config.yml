@@ -5,15 +5,18 @@
 # OJO: "branch: dev" es para que la prueba no publique en producción.
 # Al pasar este panel a main, cambiarlo por "branch: main".
 #
-# "auth_methods: [token]": solo se entra con un token de GitHub. Cuando esté el Worker
-# sveltia-cms-auth, sumar "base_url" y "oauth" a la lista.
+# Login: "oauth" es el botón "Iniciar sesión con GitHub" (cada persona con su cuenta, tiene que ser
+# colaboradora del repo con permiso Write); pasa por el Worker sveltia-cms-auth de "base_url".
+# "token" deja entrar con un token de acceso (lo usa Herni).
 
 backend:
   name: github
   repo: familiaelabasto/familia-el-abasto
   branch: dev
   # branch: main   # Al hacer el merge a main (lo decide Herni): activar esta línea y borrar "branch: dev".
+  base_url: https://sveltia-cms-auth.familiaelabasto.workers.dev
   auth_methods:
+    - oauth
     - token
 
 media_folder: public/fotos

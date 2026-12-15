@@ -229,11 +229,12 @@ Segundo panel, para compararlo con Pages CMS. Edita los mismos archivos; Pages C
 Vive en `public/admin/` (`index.html` y `config.yml`) y no se indexa.
 
 - **Vista previa de `dev`:** `https://dev-familia-el-abasto.familiaelabasto.workers.dev/admin`,
-  botón "Iniciar sesión con un token de acceso".
+  botón "Iniciar sesión con GitHub": cada persona entra con su usuario y contraseña de GitHub.
+  Herni también puede usar "Iniciar sesión con un token de acceso".
 - **En local:** `npm run dev` y abrir `http://localhost:4321/admin/index.html` en Chrome o Edge
   (en local, `/admin` a secas da 404), botón "Trabajar con un repositorio local" y elegir la carpeta del repo.
   No hace commits: después hay que revisar `git diff`.
-- **Token para la demo:** GitHub → Settings → Developer settings → Fine-grained tokens, solo para
+- **Token (opcional):** GitHub → Settings → Developer settings → Fine-grained tokens, solo para
   `familiaelabasto/familia-el-abasto`, permiso Contents: Read and write, vencimiento 7 días. Se crea
   desde la cuenta dueña del repositorio. No compartirlo.
 - **Guarda en `dev`**, no publica. Al pasar el panel a `main`, cambiar `branch: dev` por `branch: main`
@@ -254,10 +255,21 @@ páginas y notas pueden cambiar las comillas.
 
 **Versión:** Sveltia está fija en 5.1.0, con verificación de integridad en `index.html`.
 
-**Login definitivo (si se elige Sveltia):** publicar el Worker
-[`sveltia-cms-auth`](https://github.com/sveltia/sveltia-cms-auth), crear una OAuth App en GitHub con el
-callback que indica su README, cargar las variables y, en el `backend` de `config.yml`, sumar `base_url`
-y `oauth` en `auth_methods`.
+**Login con GitHub:** lo resuelve el Worker
+[`sveltia-cms-auth`](https://github.com/sveltia/sveltia-cms-auth), publicado en la cuenta de Cloudflare
+de `familia-el-abasto` como `https://sveltia-cms-auth.familiaelabasto.workers.dev` (`base_url` en
+`config.yml`). Su código está fuera de este repo (en la PC de Herni, `~/Documentos/sveltia-cms-auth`;
+se vuelve a publicar con `npx wrangler deploy` desde esa carpeta).
+
+- **OAuth App de GitHub:** cuenta `familiaelabasto` → Settings → Developer settings → OAuth Apps →
+  "Panel Familia El Abasto". Callback: `https://sveltia-cms-auth.familiaelabasto.workers.dev/callback`.
+- **Variables del Worker:** `GITHUB_CLIENT_ID` y `GITHUB_CLIENT_SECRET` (secretos, se cargan con
+  `npx wrangler secret put` o desde el dashboard; nunca en el repo) y `ALLOWED_DOMAINS`
+  (en su `wrangler.toml`): `elabastorestaurant.com.ar, *.elabastorestaurant.com.ar,
+  dev-familia-el-abasto.familiaelabasto.workers.dev`. Si cambia el dominio de la vista previa, sumarlo ahí.
+- **Sumar a una persona:** que cree su cuenta en github.com; desde `familiaelabasto`, repo → Settings →
+  Collaborators → Add people → su usuario, con permiso **Write**. Acepta la invitación por mail y ya puede
+  entrar. **Sacarla:** en la misma pantalla, Remove. Sin ser colaboradora puede iniciar sesión pero no guardar.
 
 ## Datos pendientes
 
