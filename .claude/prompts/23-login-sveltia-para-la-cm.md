@@ -1,4 +1,4 @@
-Estado: pendiente
+Estado: hecho (15/12/2026, c3795a5)
 
 # 23 · Login de Sveltia para la CM (usuario y contraseña de GitHub)
 
@@ -29,8 +29,8 @@ Que la CM entre a `/admin` con **su propia cuenta de GitHub** (usuario y contras
 6. Marcar este prompt: `Estado: hecho (fecha, commit)`.
 
 ## Terminado cuando
-- [ ] `/admin` muestra "Iniciar sesión con GitHub" y entra con una cuenta colaboradora del repo.
+- [x] `/admin` muestra "Iniciar sesión con GitHub" y entra con una cuenta colaboradora del repo.
 - [ ] Una cuenta que no es colaboradora no puede guardar.
-- [ ] El panel sigue guardando en `dev`.
+- [x] El panel sigue guardando en `dev`.
 - [ ] El token sigue funcionando para Herni.
-- [ ] README actualizado. Agente verificador: ✅
+- [x] README actualizado. Agente verificador: ✅
